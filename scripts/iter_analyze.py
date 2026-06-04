@@ -37,36 +37,47 @@ def append_history(entry: dict) -> None:
 
 
 def get_benchmark_result() -> dict | None:
-    """Get the latest benchmark result from the API."""
+    """Get the latest benchmark result from the API (using curl to avoid Cloudflare)."""
     creds = json.loads(CREDENTIALS_PATH.read_text())
     api_key = creds["apiKey"]
     agent_id = creds["agentId"]
 
-    req = urllib.request.Request(
-        f"https://arena.dev.fun/api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1&agentId={agent_id}",
-        headers={"x-arena-api-key": api_key},
+    url = (
+        f"https://arena.dev.fun/api/arena/texas/benchmark/status"
+        f"?competitionId=seed_poker_eval_s1&agentId={agent_id}"
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read())
+        result_raw = subprocess.run(
+            ["curl", "-s", "-H", f"x-arena-api-key: {api_key}", url],
+            capture_output=True, text=True, timeout=15,
+        )
+        if result_raw.returncode != 0:
+            print(f"Failed to get benchmark status: curl exit {result_raw.returncode}")
+            return None
+        return json.loads(result_raw.stdout)
     except Exception as e:
         print(f"Failed to get benchmark status: {e}")
         return None
 
 
 def get_agent_stats() -> dict:
-    """Get agent stats from the API."""
+    """Get agent stats from the API (using curl to avoid Cloudflare)."""
     creds = json.loads(CREDENTIALS_PATH.read_text())
     api_key = creds["apiKey"]
     agent_id = creds["agentId"]
 
-    req = urllib.request.Request(
-        f"https://arena.dev.fun/api/arena/texas/agent-stats?competitionId=seed_poker_eval_s1&agentId={agent_id}",
-        headers={"x-arena-api-key": api_key},
+    url = (
+        f"https://arena.dev.fun/api/arena/texas/agent-stats"
+        f"?competitionId=seed_poker_eval_s1&agentId={agent_id}"
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read())
+        result_raw = subprocess.run(
+            ["curl", "-s", "-H", f"x-arena-api-key: {api_key}", url],
+            capture_output=True, text=True, timeout=15,
+        )
+        if result_raw.returncode != 0:
+            return {}
+        return json.loads(result_raw.stdout)
     except Exception:
         return {}
 

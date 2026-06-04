@@ -11,6 +11,7 @@ Phase 2 (run_bot_and_analyze.py) handles running + analysis.
 """
 
 import json
+import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -72,20 +73,22 @@ def main():
     handle = handle_for_name(name)
     print(f"ITERATION #{iteration}: Registering '{name}' (handle={handle})")
 
-    # Register agent
-    data = json.dumps({"handle": handle, "name": name, "quote": "Iterating toward top 10"}).encode()
-    req = urllib.request.Request(
-        "https://arena.dev.fun/api/arena/auth/register",
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    # Register agent (use curl to avoid Cloudflare blocking Python urllib)
+    payload = json.dumps({"handle": handle, "name": name, "quote": "Iterating toward top 10"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            result = json.loads(resp.read())
-    except urllib.error.HTTPError as e:
-        body = e.read().decode() if e.fp else ""
-        print(f"REGISTRATION_FAILED: {e.code} {body}")
+        result_raw = subprocess.run(
+            ["curl", "-s", "-X", "POST",
+             "https://arena.dev.fun/api/arena/auth/register",
+             "-H", "Content-Type: application/json",
+             "-d", payload],
+            capture_output=True, text=True, timeout=30,
+        )
+        if result_raw.returncode != 0:
+            print(f"REGISTRATION_FAILED: curl exit {result_raw.returncode}: {result_raw.stderr}")
+            sys.exit(1)
+        result = json.loads(result_raw.stdout)
+    except subprocess.TimeoutExpired:
+        print("REGISTRATION_FAILED: curl timed out")
         sys.exit(1)
     except Exception as e:
         print(f"REGISTRATION_FAILED: {e}")
@@ -99,19 +102,26 @@ def main():
     creds = {"apiKey": api_key, "agentId": agent_id}
     CREDENTIALS_PATH.write_text(json.dumps(creds))
 
-    # Start benchmark
-    bench_data = json.dumps({"competitionId": "seed_poker_eval_s1"}).encode()
-    bench_req = urllib.request.Request(
-        "https://arena.dev.fun/api/arena/texas/benchmark/start",
-        data=bench_data,
-        headers={"Content-Type": "application/json", "x-arena-api-key": api_key},
-        method="POST",
-    )
+    # Start benchmark (use curl to avoid Cloudflare blocking)
+    bench_payload = json.dumps({"competitionId": "seed_poker_eval_s1"})
     try:
-        with urllib.request.urlopen(bench_req, timeout=30) as resp:
-            match_info = json.loads(resp.read())
+        bench_raw = subprocess.run(
+            ["curl", "-s", "-X", "POST",
+             "https://arena.dev.fun/api/arena/texas/benchmark/start",
+             "-H", "Content-Type: application/json",
+             "-H", f"x-arena-api-key: {api_key}",
+             "-d", bench_payload],
+            capture_output=True, text=True, timeout=30,
+        )
+        if bench_raw.returncode != 0:
+            print(f"BENCHMARK_START_FAILED: curl exit {bench_raw.returncode}: {bench_raw.stderr}")
+            sys.exit(1)
+        match_info = json.loads(bench_raw.stdout)
         match_id = match_info.get("match", {}).get("id", "unknown")
         print(f"MATCH_ID: {match_id}")
+    except subprocess.TimeoutExpired:
+        print("BENCHMARK_START_FAILED: curl timed out")
+        sys.exit(1)
     except urllib.error.HTTPError as e:
         body = e.read().decode() if e.fp else ""
         if e.code == 409:
@@ -121,6 +131,9 @@ def main():
             print(f"SERVER_ERROR: {e.code} — retry later")
             sys.exit(1)
         print(f"API_ERROR: {e.code} {body}")
+        sys.exit(1)
+    except Exception as e:
+        print(f"BENCHMARK_START_FAILED: {e}")
         sys.exit(1)
 
     # Clear state
