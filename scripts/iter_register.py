@@ -11,6 +11,8 @@ Phase 2 (run_bot_and_analyze.py) handles running + analysis.
 """
 
 import json
+import random
+import string
 import subprocess
 import sys
 import urllib.request
@@ -37,13 +39,13 @@ ANIMALS = [
 def name_for_iteration(iteration: int) -> str:
     adj = ADJECTIVES[iteration % len(ADJECTIVES)]
     animal = ANIMALS[(iteration // len(ADJECTIVES)) % len(ANIMALS)]
-    if iteration >= len(ADJECTIVES) * len(ANIMALS):
-        return f"{adj} {animal} {iteration}"
-    return f"{adj} {animal}"
+    return f"{adj} {animal} {iteration}"
 
 
 def handle_for_name(name: str) -> str:
-    return name.lower().replace(" ", "_").replace("-", "_")[:30]
+    # Add short random suffix to avoid handle collisions on re-registration
+    suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
+    return name.lower().replace(" ", "_").replace("-", "_")[:26] + f"_{suffix}"
 
 
 def load_tracking() -> dict:
@@ -87,6 +89,9 @@ def main():
             print(f"REGISTRATION_FAILED: curl exit {result_raw.returncode}: {result_raw.stderr}")
             sys.exit(1)
         result = json.loads(result_raw.stdout)
+        if "error" in result:
+            print(f"REGISTRATION_FAILED: API error: {result['error']}")
+            sys.exit(1)
     except subprocess.TimeoutExpired:
         print("REGISTRATION_FAILED: curl timed out")
         sys.exit(1)
