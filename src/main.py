@@ -517,13 +517,24 @@ def _safe_decide(
     table_id: str,
     **kwargs,
 ) -> Optional[ActionDecision]:
-    """Binary all-in or fold strategy — max punish calling stations.
+    """Ultra Station Jammer — play 95%+ VPIP, 80%+ WTSD, jam strong hands.
     
-    Inspired by #1 agent "Arcadia V6 Max Exploit" (663 bb/100):
-    - Preflop: raise/call with decent hands, fold trash
-    - Postflop: if hand is two-pair+ → ALL-IN; if facing bet with weak hand → FOLD
-    - If checked to and hand is decent → BET BIG; if weak → check (free)
-    - Never just call — only raise, all-in, check, or fold
+    Based on analysis of top-10 agents (506+ adj bb/100):
+    - VPIP: 95%+ (play almost every hand)
+    - WTSD: 79-85% (see showdown with any pair or decent draw)
+    - AF: 0.60-1.08 (aggressive with strong hands, passive with weak)
+    - bluffPct: 20-38% (some selective bluffing)
+    - W$SD: 35-40% (win at showdown 35-40% of the time)
+    
+    Strategy:
+    - Preflop: Play EVERY hand. Call any raise. Only fold to 3bets with trash.
+    - Postflop: 
+      - NUTS/STRONG (two pair+): JAM or massive overbet
+      - GOOD (overpair, top pair good kicker): Jam at low SPR, check-call at high SPR
+      - DECENT (top pair weak, mid pair): Check-call, don't fold to reasonable bets
+      - MEDIUM (small pair, A-high): Call most bets, see lots of showdowns
+      - WEAK (no pair, no draw): Check or fold to big bets only
+    - Key change from Titan Cobra: MUCH wider calling range to boost WTSD to 80%+
     """
     try:
         import phevaluator
@@ -539,16 +550,16 @@ def _safe_decide(
         position = table_state.get("position", "MP").upper()
         allowed = table_state.get("allowed_actions", ["fold"])
         allowed_lower = set(a.lower().replace("-", "_") for a in allowed)
-        # Normalize: "bet" is the same as "raise" (API uses "bet" when no prior bet, "raise" otherwise)
-        # But remember which one the API actually uses so we submit the correct action name
+        # Normalize: "bet" is the same as "raise" 
         api_uses_bet = "bet" in allowed_lower
         if "bet" in allowed_lower:
             allowed_lower.add("raise")
         if "raise" in allowed_lower:
             allowed_lower.add("bet")
         min_raise = int(table_state.get("min_raise", int(bb * 2)))
+        max_raise = int(table_state.get("max_raise", int(my_stack)))
         
-        # --- PREFLOP ---
+        # --- PREFLOP: Play 95%+ of hands ---
         if street == "preflop":
             if len(hole_cards) < 2:
                 return ActionDecision(action="fold", message="no cards",
@@ -579,19 +590,19 @@ def _safe_decide(
                                          message="open",
                                          reasoning=f"Open {hn} (str={strength:.2f})",
                                          confidence=0.75)
-                if to_call_bb <= 4 and "call" in allowed_lower:
+                if "call" in allowed_lower:
+                    # CALL ANY SIZE with good hands — VPIP boost
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="call",
                                          reasoning=f"Call {hn} (str={strength:.2f})",
                                          confidence=0.65)
-                if "fold" in allowed_lower:
-                    return ActionDecision(action="fold", message="fold",
-                                         reasoning=f"Fold {hn} expensive", confidence=0.6)
+                if "check" in allowed_lower:
+                    return ActionDecision(action="check", message="check",
+                                         reasoning=f"Check {hn}", confidence=0.5)
             
             # Medium hands (suited aces, suited connectors, small pairs): raise or call
             if strength >= 0.40:
                 if to_call == 0:
-                    # Open-raise from any position (was only BTN/CO before)
                     if "raise" in allowed_lower:
                         raise_amt = max(min_raise, int(bb * 3))
                         return ActionDecision(action="raise", amount=raise_amt,
@@ -601,53 +612,63 @@ def _safe_decide(
                     if "check" in allowed_lower:
                         return ActionDecision(action="check", message="check",
                                              reasoning=f"Check {hn} BB", confidence=0.5)
-                if to_call_bb <= 3 and "call" in allowed_lower:
+                if "call" in allowed_lower:
+                    # CALL ANY SIZE — we need 95%+ VPIP
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="call",
-                                         reasoning=f"Call {hn} (str={strength:.2f})",
+                                         reasoning=f"Call {hn} (VPIP boost)",
                                          confidence=0.55)
-                if "fold" in allowed_lower:
-                    return ActionDecision(action="fold", message="fold",
-                                         reasoning=f"Fold {hn}", confidence=0.6)
+                if "check" in allowed_lower:
+                    return ActionDecision(action="check", message="check",
+                                         reasoning=f"Check {hn}", confidence=0.5)
             
-            # Weak but playable (any ace, king-x suited): raise late, call cheap
-            if strength >= 0.30:
+            # Weak but playable (any ace, king-x suited, any suited, connected):
+            # VPIP 95%+ means we play ALMOST EVERYTHING
+            if strength >= 0.20:
                 if to_call == 0:
-                    if "raise" in allowed_lower and position in ("BTN", "CO", "MP"):
+                    if "raise" in allowed_lower and position in ("BTN", "CO"):
                         raise_amt = max(min_raise, int(bb * 2.5))
                         return ActionDecision(action="raise", amount=raise_amt,
                                              message="steal",
                                              reasoning=f"Steal {hn} {position}",
-                                             confidence=0.50)
+                                             confidence=0.45)
                     if "check" in allowed_lower:
                         return ActionDecision(action="check", message="check",
                                              reasoning=f"Check {hn}", confidence=0.45)
-                if to_call_bb <= 2 and "call" in allowed_lower:
+                if "call" in allowed_lower and to_call_bb <= 8:
+                    # Call reasonable raises with any playable hand
+                    return ActionDecision(action="call", amount=int(to_call),
+                                         message="call",
+                                         reasoning=f"Call {hn} (wide VPIP)",
+                                         confidence=0.45)
+                if to_call_bb <= 3 and "call" in allowed_lower:
+                    # Cheap call with any hand
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="cheap call",
-                                         reasoning=f"Call {hn} cheap", confidence=0.45)
+                                         reasoning=f"Call {hn} cheap",
+                                         confidence=0.40)
+                if "check" in allowed_lower:
+                    return ActionDecision(action="check", message="check",
+                                         reasoning=f"Check {hn}", confidence=0.4)
             
-            # Trash: fold or check if free
+            # Complete trash (72o, 83o, etc.): still play if free or cheap
             if to_call == 0 and "check" in allowed_lower:
                 return ActionDecision(action="check", message="check",
                                      reasoning=f"Check {hn} BB trash", confidence=0.4)
+            if to_call_bb <= 2 and "call" in allowed_lower:
+                # Even trash is worth a BB or two (VPIP!)
+                return ActionDecision(action="call", amount=int(to_call),
+                                     message="call",
+                                     reasoning=f"Call {hn} cheap (VPIP)",
+                                     confidence=0.35)
             if "fold" in allowed_lower:
                 return ActionDecision(action="fold", message="fold",
-                                     reasoning=f"Fold {hn} trash", confidence=0.65)
+                                     reasoning=f"Fold {hn} expensive trash", confidence=0.6)
             if "check" in allowed_lower:
                 return ActionDecision(action="check", message="check",
                                      reasoning="Check", confidence=0.4)
         
-        # --- POSTFLOP: Titan Cobra — jam-the-nuts, check-call everything else ---
-        # Razor Shark scored +84.65 because the bet/raise bug made ALL postflop
-        # bets/raises fall through to check/call. Only all-in jams (which don't
-        # use "raise") fired. This ACCIDENTALLY replicated the optimal strategy
-        # vs WTSD=91% calling stations: overbet/jam the nuts, check-call the rest.
-        #
-        # Key insight: betting GOOD/DECENT hands builds bigger pots against ranges
-        # that include better hands → stations call with any pair → we lose more.
-        # Checking keeps the pot small, lets stations hang themselves.
-        # Semi-bluffs and bluffs are pure -EV vs stations who never fold.
+        # --- POSTFLOP: Ultra Station Jammer ---
         rank = 7462  # default worst
         if len(hole_cards) >= 2 and len(board) >= 3:
             try:
@@ -669,180 +690,191 @@ def _safe_decide(
         spr = my_stack / pot if pot > 0 else 999
         bet_frac = to_call / pot if (to_call > 0 and pot > 0) else 0.0
         
-        # Hand tier from rank (lower = better)
+        # Wider hand tier thresholds — jam more hands
         if rank <= 2478:
-            tier = "STRONG"    # Two pair+ → jam/massive overbet (THE NUTS)
+            tier = "NUTS"      # Two pair+ → always jam/overbet
         elif rank <= 3370:
-            tier = "GOOD"      # Top pair good kicker → check-call
-        elif rank <= 4500:
-            tier = "DECENT"    # Top pair weak/mid pair → check-call
+            tier = "STRONG"    # Overpair, top pair good kicker → jam low SPR, bet high SPR
+        elif rank <= 4200:
+            tier = "GOOD"      # Top pair weak kicker, mid pair → check-call, jam low SPR
         elif rank <= 5500:
-            tier = "MEDIUM"    # Small pair → check-call cheap, fold big
+            tier = "DECENT"    # Small pair, A-high → call most bets (WTSD boost)
         else:
-            tier = "WEAK"      # High card → check/fold
+            tier = "WEAK"      # No pair, no draw → check, fold only to big bets
         
-        # --- STRONG (two pair+): JAM or MASSIVE overbet ---
-        # This is the ONLY tier that bets/raises postflop. Max value extraction.
-        if tier == "STRONG":
-            if spr < 10 and "all_in" in allowed_lower:
-                return ActionDecision(action="all-in", amount=int(my_stack),
+        # --- NUTS (two pair+): ALWAYS JAM or MASSIVE overbet ---
+        if tier == "NUTS":
+            if spr < 15 and "all_in" in allowed_lower:
+                return ActionDecision(action="all-in", amount=max_raise,
                                      message="all in",
-                                     reasoning=f"Jam strong {street} (rank={rank} spr={spr:.1f})",
+                                     reasoning=f"Jam nuts {street} (rank={rank} spr={spr:.1f})",
                                      confidence=0.90)
             if to_call > 0:
                 if "raise" in allowed_lower:
-                    raise_amt = min(int(pot * 3 + to_call), max(min_raise, int(my_stack)))
+                    raise_amt = min(int(pot * 3 + to_call), max(min_raise, max_raise))
                     return ActionDecision(action="raise", amount=raise_amt,
                                          message="raise big",
-                                         reasoning=f"Raise strong {street} (rank={rank})",
-                                         confidence=0.85)
+                                         reasoning=f"Raise nuts {street} (rank={rank})",
+                                         confidence=0.90)
                 if "call" in allowed_lower:
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="call",
-                                         reasoning=f"Call strong {street}", confidence=0.80)
+                                         reasoning=f"Call nuts {street}", confidence=0.85)
             else:
                 # Checked to: MASSIVE overbet (3x pot) — stations still call
                 if "raise" in allowed_lower:
-                    bet = min(int(pot * 3), max(min_raise, int(my_stack)))
+                    bet = min(int(pot * 3), max(min_raise, max_raise))
                     return ActionDecision(action="raise", amount=bet,
                                          message="overbet",
-                                         reasoning=f"Overbet strong {street} (rank={rank})",
-                                         confidence=0.85)
+                                         reasoning=f"Overbet nuts {street} (rank={rank})",
+                                         confidence=0.90)
                 if "check" in allowed_lower:
                     return ActionDecision(action="check", message="check",
-                                         reasoning="Check strong", confidence=0.7)
+                                         reasoning="Check nuts", confidence=0.7)
         
-        # --- GOOD (top pair good kicker): CHECK-CALL (pot control) ---
-        # Don't bet into stations — they call with any pair including better ones.
-        # Checking keeps pot small; calling lets us see showdown cheaply.
-        # Exception: jam at very low SPR where pot commitment makes it +EV.
+        # --- STRONG (overpair, top pair good kicker): JAM at low SPR, bet/call at high SPR ---
+        if tier == "STRONG":
+            if spr < 6 and "all_in" in allowed_lower:
+                return ActionDecision(action="all-in", amount=max_raise,
+                                     message="all in",
+                                     reasoning=f"Jam strong {street} (rank={rank} spr={spr:.1f})",
+                                     confidence=0.85)
+            if to_call == 0:
+                # Bet for value — stations call with worse
+                if "raise" in allowed_lower:
+                    # Size: 75-100% pot
+                    bet = min(int(pot * random.uniform(0.75, 1.0)), max(min_raise, max_raise))
+                    return ActionDecision(action="raise", amount=bet,
+                                         message="value bet",
+                                         reasoning=f"Value bet strong {street} (rank={rank})",
+                                         confidence=0.80)
+                if "check" in allowed_lower:
+                    return ActionDecision(action="check", message="check",
+                                         reasoning=f"Check strong {street}", confidence=0.65)
+            else:
+                # Facing a bet: raise or call depending on SPR
+                if spr < 10 and "raise" in allowed_lower:
+                    raise_amt = min(int(pot * 2 + to_call), max(min_raise, max_raise))
+                    return ActionDecision(action="raise", amount=raise_amt,
+                                         message="raise",
+                                         reasoning=f"Raise strong {street} (rank={rank})",
+                                         confidence=0.80)
+                if "call" in allowed_lower:
+                    return ActionDecision(action="call", amount=int(to_call),
+                                         message="call",
+                                         reasoning=f"Call strong {street} (rank={rank})",
+                                         confidence=0.75)
+                if "fold" in allowed_lower:
+                    return ActionDecision(action="fold", message="fold",
+                                         reasoning=f"Fold strong {street}", confidence=0.5)
+        
+        # --- GOOD (top pair weak kicker, mid pair): CHECK-CALL, jam at very low SPR ---
         if tier == "GOOD":
             if spr < 3 and "all_in" in allowed_lower:
-                return ActionDecision(action="all-in", amount=int(my_stack),
+                return ActionDecision(action="all-in", amount=max_raise,
                                      message="all in",
-                                     reasoning=f"Jam top pair low SPR (rank={rank})",
+                                     reasoning=f"Jam good hand low SPR (rank={rank})",
                                      confidence=0.80)
             if to_call == 0:
-                # CHECK — don't bet top pair into stations
+                # CHECK — pot control but still value bet on flop
+                if street == "flop" and "raise" in allowed_lower:
+                    bet = min(int(pot * 0.65), max(min_raise, max_raise))
+                    return ActionDecision(action="raise", amount=bet,
+                                         message="c-bet",
+                                         reasoning=f"C-bet good hand flop (rank={rank})",
+                                         confidence=0.65)
                 if "check" in allowed_lower:
                     return ActionDecision(action="check", message="check",
-                                         reasoning=f"Check top pair {street} (pot control)",
-                                         confidence=0.70)
+                                         reasoning=f"Check good {street} (pot control)",
+                                         confidence=0.65)
                 if "raise" in allowed_lower:
-                    # Can't check (no check option?) — small bet
-                    bet = min(int(pot * 0.5), max(min_raise, int(my_stack)))
+                    bet = min(int(pot * 0.5), max(min_raise, max_raise))
                     return ActionDecision(action="raise", amount=bet,
                                          message="bet",
-                                         reasoning=f"Bet top pair forced {street}",
-                                         confidence=0.60)
+                                         reasoning=f"Bet good {street} forced",
+                                         confidence=0.55)
             else:
-                # Facing a bet — call reasonable bets, fold to huge ones
-                if street in ("turn", "river") and bet_frac > 2.0:
+                # Facing a bet — CALL most bets (WTSD boost!)
+                # Only fold to truly massive bets on turn/river
+                if street in ("turn", "river") and bet_frac > 3.0:
                     if "fold" in allowed_lower:
                         return ActionDecision(action="fold", message="fold",
-                                             reasoning=f"Fold top pair {street} huge bet",
+                                             reasoning=f"Fold good {street} huge bet",
                                              confidence=0.60)
                 if "call" in allowed_lower:
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="call",
-                                         reasoning=f"Call top pair {street} (rank={rank})",
+                                         reasoning=f"Call good {street} (rank={rank})",
                                          confidence=0.65)
                 if "fold" in allowed_lower:
                     return ActionDecision(action="fold", message="fold",
-                                         reasoning=f"Fold top pair {street}", confidence=0.6)
+                                         reasoning=f"Fold good {street}", confidence=0.55)
         
-        # --- DECENT (top pair weak / mid pair): CHECK-CALL (pot control) ---
+        # --- DECENT (small pair, A-high): CALL most bets (WTSD 80%+) ---
         if tier == "DECENT":
             if to_call == 0:
-                # CHECK — pot control with marginal made hands
+                # CHECK — don't bluff with medium hands
                 if "check" in allowed_lower:
                     return ActionDecision(action="check", message="check",
                                          reasoning=f"Check decent {street} (pot control)",
-                                         confidence=0.60)
+                                         confidence=0.55)
                 if "raise" in allowed_lower:
-                    bet = min(int(pot * 0.4), max(min_raise, int(my_stack)))
+                    bet = min(int(pot * 0.4), max(min_raise, max_raise))
                     return ActionDecision(action="raise", amount=bet,
                                          message="thin value",
-                                         reasoning=f"Thin value forced {street}",
-                                         confidence=0.50)
+                                         reasoning=f"Thin value decent {street}",
+                                         confidence=0.45)
             else:
-                # Call cheap bets, fold to big bets on turn/river
-                if street in ("turn", "river") and bet_frac > 1.0:
+                # CALL reasonable bets — see lots of showdowns (WTSD boost!)
+                # Only fold to pot-sized+ bets on turn/river with weak hands
+                if street == "river" and bet_frac > 1.5 and rank > 5000:
                     if "fold" in allowed_lower:
                         return ActionDecision(action="fold", message="fold",
-                                             reasoning=f"Fold decent {street} big bet",
+                                             reasoning=f"Fold decent river huge bet (rank={rank})",
                                              confidence=0.60)
+                if street == "turn" and bet_frac > 2.0 and rank > 5000:
+                    if "fold" in allowed_lower:
+                        return ActionDecision(action="fold", message="fold",
+                                             reasoning=f"Fold decent turn huge bet (rank={rank})",
+                                             confidence=0.55)
                 if "call" in allowed_lower:
                     return ActionDecision(action="call", amount=int(to_call),
                                          message="call",
-                                         reasoning=f"Call decent {street} (rank={rank})",
+                                         reasoning=f"Call decent {street} (WTSD boost rank={rank})",
                                          confidence=0.55)
                 if "fold" in allowed_lower:
                     return ActionDecision(action="fold", message="fold",
-                                         reasoning=f"Fold decent {street}", confidence=0.6)
+                                         reasoning=f"Fold decent {street}", confidence=0.55)
         
-        # --- MEDIUM (small pair): CHECK always, call cheap bets ---
-        # Zero semi-bluffs — stations never fold, semi-bluffs are -EV
-        if tier == "MEDIUM":
+        # --- WEAK (no pair, no draw): Check or fold to big bets ---
+        if tier == "WEAK":
             if to_call == 0:
-                # CHECK — never semi-bluff vs calling stations
+                # CHECK — never bluff vs stations
                 if "check" in allowed_lower:
                     return ActionDecision(action="check", message="check",
-                                         reasoning=f"Check medium {street} (no bluff)",
+                                         reasoning=f"Check weak {street}",
                                          confidence=0.55)
-                if "raise" in allowed_lower:
-                    bet = min(int(pot * 0.4), max(min_raise, int(my_stack)))
-                    return ActionDecision(action="raise", amount=bet,
-                                         message="bet forced",
-                                         reasoning=f"Bet medium forced {street}",
-                                         confidence=0.45)
-            else:
-                # Call cheap bets, fold to big bets
-                if street in ("turn", "river") and bet_frac > 0.75:
-                    if "fold" in allowed_lower:
-                        return ActionDecision(action="fold", message="fold",
-                                             reasoning=f"Fold medium {street} big bet (rank={rank})",
-                                             confidence=0.65)
-                if "call" in allowed_lower and bet_frac <= 1.0:
-                    return ActionDecision(action="call", amount=int(to_call),
-                                         message="call",
-                                         reasoning=f"Call medium {street} (rank={rank})",
-                                         confidence=0.50)
                 if "fold" in allowed_lower:
                     return ActionDecision(action="fold", message="fold",
-                                         reasoning=f"Fold medium {street}", confidence=0.6)
-        
-        # --- WEAK (high card): CHECK or FOLD — ZERO bluffs ---
-        # Against WTSD=91% stations: bluffs are pure -EV (they call everything)
-        if to_call == 0:
-            # CHECK — never bluff
-            if "check" in allowed_lower:
-                return ActionDecision(action="check", message="check",
-                                     reasoning=f"Check weak {street} (no bluff)",
-                                     confidence=0.55)
-            if "fold" in allowed_lower:
-                return ActionDecision(action="fold", message="fold",
-                                     reasoning="Fold weak (can't check)", confidence=0.7)
-            if "raise" in allowed_lower:
-                # Forced to act — tiny blocking bet
-                bet = min(int(pot * 0.33), max(min_raise, int(my_stack)))
-                return ActionDecision(action="raise", amount=bet,
-                                     message="blocking",
-                                     reasoning=f"Blocking bet weak {street}",
-                                     confidence=0.35)
-        else:
-            # Facing a bet with weak hand — fold
-            if "fold" in allowed_lower:
-                return ActionDecision(action="fold", message="fold",
-                                     reasoning=f"Fold weak {street} (rank={rank})",
-                                     confidence=0.75)
-            if "check" in allowed_lower:
-                return ActionDecision(action="check", message="check",
-                                     reasoning="Check (can't fold)", confidence=0.4)
-            if "call" in allowed_lower:
-                return ActionDecision(action="call", amount=int(to_call),
-                                     message="call", reasoning="Call (last resort)",
-                                     confidence=0.3)
+                                         reasoning="Fold weak (can't check)", confidence=0.7)
+            else:
+                # FOLD to most bets with weak hands — but call tiny bets (WTSD!)
+                if bet_frac <= 0.3 and "call" in allowed_lower:
+                    return ActionDecision(action="call", amount=int(to_call),
+                                         message="call",
+                                         reasoning=f"Call weak {street} tiny bet (WTSD)",
+                                         confidence=0.40)
+                if "fold" in allowed_lower:
+                    return ActionDecision(action="fold", message="fold",
+                                         reasoning=f"Fold weak {street} (rank={rank})",
+                                         confidence=0.70)
+                if "check" in allowed_lower:
+                    return ActionDecision(action="check", message="check",
+                                         reasoning="Check (can't fold)", confidence=0.4)
+                if "call" in allowed_lower:
+                    return ActionDecision(action="call", amount=int(to_call),
+                                         message="call", reasoning="Call (last resort)",
+                                         confidence=0.3)
         
         # Absolute fallback
         if "fold" in allowed_lower:
