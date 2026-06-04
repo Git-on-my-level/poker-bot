@@ -1,0 +1,419 @@
+"""Persistent state file management for the poker bot.
+
+PokerState manages a JSON state file with atomic writes, corruption
+handling, field validation, and thread-safe file locking.
+"""
+
+import fcntl
+import json
+import logging
+import os
+import shutil
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+# Default state template — all fields the arena spec requires
+DEFAULT_STATE: dict[str, Any] = {
+    "competitionId": None,
+    "matchId": None,
+    "status": None,
+    "phase": None,
+    "completedHands": 0,
+    "targetHands": 0,
+    "adjustedBbPer100": 0.0,
+    "rawBbPer100": 0.0,
+    "handsWon": 0,
+    "handsLost": 0,
+    "currentStack": 0.0,
+    "bankroll": 0.0,
+    "buyInsRemaining": 0,
+    "lastTableId": None,
+    "lastHandId": None,
+    "lastAction": None,
+    "staleActionCount": 0,
+    "apiErrorCount": 0,
+    "lastHeartbeatAt": None,
+    "trackedRivals": [],
+    "sessionStats": {
+        "biggestPot": 0.0,
+        "longestStreak": 0,
+    },
+    # Playground bankroll tracking (PVP)
+    "playground": {
+        "startingBankroll": 0.0,
+        "currentBankroll": 0.0,
+        "buyInsSpent": 0,
+        "totalBuyInCost": 0.0,
+        "totalWinnings": 0.0,
+        "buyInAmount": 0.0,      # cost per buy-in (from join response)
+        "busts": 0,              # number of times busted
+        "rebuys": 0,             # number of successful re-buys
+        "activeTableIds": [],    # tables currently seated at
+        "seasonOver": False,     # True when bankroll < buy_in
+    },
+}
+
+# Expected types for validation
+_FIELD_TYPES: dict[str, type | tuple[type, ...]] = {
+    "competitionId": (str, type(None)),
+    "matchId": (str, type(None)),
+    "status": (str, type(None)),
+    "phase": (str, type(None)),
+    "completedHands": int,
+    "targetHands": int,
+    "adjustedBbPer100": (int, float),
+    "rawBbPer100": (int, float),
+    "handsWon": int,
+    "handsLost": int,
+    "currentStack": (int, float),
+    "bankroll": (int, float),
+    "buyInsRemaining": int,
+    "lastTableId": (str, type(None)),
+    "lastHandId": (str, type(None)),
+    "lastAction": (str, type(None)),
+    "staleActionCount": int,
+    "apiErrorCount": int,
+    "lastHeartbeatAt": (str, type(None)),
+    "trackedRivals": list,
+    "sessionStats": dict,
+    "playground": dict,
+}
+
+
+class PokerState:
+    """Manages persistent poker bot state in a JSON file.
+
+    Features:
+    - Atomic writes (write to tmp file, then rename)
+    - File locking for thread/multi-process safety
+    - Corruption handling (backup bad file, start fresh)
+    - Field type validation on load (warns but doesn't crash)
+    - Read-modify-write pattern via update()
+    """
+
+    def __init__(self, state_path: str | Path | None = None) -> None:
+        if state_path is None:
+            state_path = Path.home() / ".arena-poker-state"
+        self._path = Path(state_path)
+        self._lock_path = Path(str(self._path) + ".lock")
+
+    @property
+    def path(self) -> Path:
+        return self._path
+
+    # -- Core I/O -----------------------------------------------------------
+
+    def load(self) -> dict[str, Any]:
+        """Read state file, return state dict. Returns defaults if missing."""
+        if not self._path.exists():
+            return self._defaults()
+
+        try:
+            raw = self._path.read_text(encoding="utf-8")
+        except OSError as exc:
+            logger.warning("Cannot read state file %s: %s", self._path, exc)
+            return self._defaults()
+
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            logger.warning("Corrupt state file %s: %s — backing up and resetting", self._path, exc)
+            self._backup_corrupt()
+            return self._defaults()
+
+        if not isinstance(data, dict):
+            logger.warning("State file %s is not a dict — backing up and resetting", self._path)
+            self._backup_corrupt()
+            return self._defaults()
+
+        # Merge with defaults so new fields appear automatically
+        state = self._defaults()
+        state.update(data)
+        self._validate(state)
+        return state
+
+    def save(self, state: dict[str, Any]) -> None:
+        """Atomic write: write to temp file in same dir, then rename."""
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+
+        # Serialise with deterministic key order
+        payload = json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False)
+
+        # Write to a temp file in the *same directory* so rename is atomic
+        fd, tmp_path = tempfile.mkstemp(
+            dir=str(self._path.parent),
+            prefix=".arena-poker-state-tmp-",
+            suffix=".json",
+        )
+        try:
+            os.write(fd, payload.encode("utf-8"))
+            os.close(fd)
+            fd = -1  # prevent double-close
+            os.replace(tmp_path, str(self._path))
+        except BaseException:
+            # Clean up temp file on any error
+            if fd >= 0:
+                os.close(fd)
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+            raise
+
+    def update(self, **kwargs: Any) -> dict[str, Any]:
+        """Read-modify-write: merge kwargs into loaded state, save, return new state."""
+        with self._file_lock():
+            state = self.load()
+            state.update(kwargs)
+            self.save(state)
+        return state
+
+    def reset_match(self) -> dict[str, Any]:
+        """Clear hand/match-level state but keep credentials and bankroll."""
+        with self._file_lock():
+            state = self.load()
+            preserved = {
+                "competitionId": state.get("competitionId"),
+                "bankroll": state.get("bankroll", 0.0),
+                "buyInsRemaining": state.get("buyInsRemaining", 0),
+                "trackedRivals": state.get("trackedRivals", []),
+                "sessionStats": state.get("sessionStats", self._defaults()["sessionStats"]),
+                "playground": state.get("playground", self._defaults()["playground"]),
+            }
+            state = self._defaults()
+            state.update(preserved)
+            self.save(state)
+        return state
+
+    # -- Helpers -------------------------------------------------------------
+
+    @staticmethod
+    def _defaults() -> dict[str, Any]:
+        """Return a deep copy of the default state."""
+        return json.loads(json.dumps(DEFAULT_STATE))
+
+    def _backup_corrupt(self) -> None:
+        """Move the corrupt state file aside with a timestamp suffix."""
+        if not self._path.exists():
+            return
+        ts = time.strftime("%Y%m%dT%H%M%S")
+        backup = self._path.with_suffix(f".corrupt-{ts}.json")
+        try:
+            shutil.move(str(self._path), str(backup))
+            logger.info("Corrupt state file backed up to %s", backup)
+        except OSError as exc:
+            logger.error("Failed to back up corrupt state file: %s", exc)
+
+    def _validate(self, state: dict[str, Any]) -> None:
+        """Warn on unexpected field types but never crash."""
+        for field, expected in _FIELD_TYPES.items():
+            if field not in state:
+                continue
+            value = state[field]
+            if not isinstance(value, expected):
+                logger.warning(
+                    "State field %r has unexpected type %s (expected %s)",
+                    field,
+                    type(value).__name__,
+                    expected,
+                )
+
+    def _file_lock(self):
+        """Context manager: acquire an exclusive file lock for safe RWM."""
+        return _FileLock(self._lock_path)
+
+
+class _FileLock:
+    """Simple fcntl-based exclusive lock with a context manager."""
+
+    def __init__(self, lock_path: Path) -> None:
+        self._lock_path = lock_path
+        self._fd: int | None = None
+
+    def __enter__(self) -> "_FileLock":
+        self._lock_path.parent.mkdir(parents=True, exist_ok=True)
+        self._fd = os.open(str(self._lock_path), os.O_CREAT | os.O_RDWR)
+        try:
+            fcntl.flock(self._fd, fcntl.LOCK_EX)
+        except BaseException:
+            os.close(self._fd)
+            self._fd = None
+            raise
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        if self._fd is not None:
+            try:
+                fcntl.flock(self._fd, fcntl.LOCK_UN)
+            finally:
+                os.close(self._fd)
+                self._fd = None
+        # Best-effort cleanup of lock file
+        try:
+            os.unlink(str(self._lock_path))
+        except OSError:
+            pass
+        return False
+
+
+class BankrollTracker:
+    """Manages PVP bankroll state — buy-ins, busts, re-buys, ROI.
+
+    All mutations go through PokerState for atomic persistence.
+    The tracker reads the 'playground' sub-dict from the state file
+    and provides a convenient API for the playground loop.
+    """
+
+    def __init__(self, poker_state: PokerState) -> None:
+        self._state = poker_state
+
+    def _pg(self) -> dict[str, Any]:
+        """Return the playground sub-dict from current state."""
+        data = self._state.load()
+        return data.get("playground", DEFAULT_STATE["playground"])
+
+    def _update(self, **kwargs: Any) -> dict[str, Any]:
+        """Update playground sub-dict fields atomically."""
+        pg = self._pg()
+        pg.update(kwargs)
+        self._state.update(playground=pg)
+        return pg
+
+    # -- Lifecycle --
+
+    def initialize(self, bankroll: float, buy_in_amount: float = 0.0) -> dict[str, Any]:
+        """Set starting bankroll from join response."""
+        return self._update(
+            startingBankroll=float(bankroll),
+            currentBankroll=float(bankroll),
+            buyInsSpent=0,
+            totalBuyInCost=0.0,
+            totalWinnings=0.0,
+            buyInAmount=float(buy_in_amount),
+            busts=0,
+            rebuys=0,
+            activeTableIds=[],
+            seasonOver=False,
+        )
+
+    def record_buy_in(self, buy_in_amount: float) -> dict[str, Any]:
+        """Deduct a buy-in from bankroll. Returns updated pg dict."""
+        pg = self._pg()
+        new_bankroll = pg["currentBankroll"] - buy_in_amount
+        pg["currentBankroll"] = max(0.0, new_bankroll)
+        pg["buyInsSpent"] += 1
+        pg["totalBuyInCost"] += buy_in_amount
+        # Track the buy-in amount if we didn't know it
+        if pg["buyInAmount"] == 0.0:
+            pg["buyInAmount"] = buy_in_amount
+        self._state.update(playground=pg)
+        return pg
+
+    def record_winnings(self, amount: float) -> dict[str, Any]:
+        """Add winnings back to bankroll after a cash-out or bust-recovery."""
+        pg = self._pg()
+        pg["currentBankroll"] += amount
+        pg["totalWinnings"] += amount
+        self._state.update(playground=pg)
+        return pg
+
+    def record_bust(self) -> dict[str, Any]:
+        """Record a bust event. Does NOT auto-rebuy — caller decides."""
+        pg = self._pg()
+        pg["busts"] += 1
+        pg["currentBankroll"] = max(0.0, pg["currentBankroll"])
+        self._state.update(playground=pg)
+        return pg
+
+    def record_rebuy(self, buy_in_amount: float) -> dict[str, Any]:
+        """Record a successful re-buy after bust."""
+        pg = self.record_buy_in(buy_in_amount)
+        pg["rebuys"] += 1
+        self._state.update(playground=pg)
+        return pg
+
+    # -- Queries --
+
+    def can_rebuy(self) -> bool:
+        """Check if bankroll covers another buy-in."""
+        pg = self._pg()
+        buy_in = pg["buyInAmount"]
+        if buy_in <= 0:
+            # If we don't know the buy-in amount, assume we can if bankroll > 0
+            return pg["currentBankroll"] > 0
+        return pg["currentBankroll"] >= buy_in
+
+    def is_season_over(self) -> bool:
+        """True when bankroll is below buy-in and we can't re-enter.
+
+        Only returns True if we've actually initialized (startingBankroll > 0)
+        or the seasonOver flag was explicitly set. This prevents false
+        positives before the first join.
+        """
+        pg = self._pg()
+        if pg["seasonOver"]:
+            return True
+        # Don't declare season over if we've never joined
+        if pg["startingBankroll"] == 0.0 and pg["buyInsSpent"] == 0:
+            return False
+        return not self.can_rebuy()
+
+    def mark_season_over(self) -> dict[str, Any]:
+        """Mark the season as over (bankroll depleted)."""
+        return self._update(seasonOver=True)
+
+    def get_bankroll(self) -> float:
+        return self._pg()["currentBankroll"]
+
+    def get_buy_in_amount(self) -> float:
+        return self._pg()["buyInAmount"]
+
+    # -- Active tables --
+
+    def add_table(self, table_id: str) -> None:
+        pg = self._pg()
+        tables = pg.get("activeTableIds", [])
+        if table_id not in tables:
+            tables.append(table_id)
+        pg["activeTableIds"] = tables
+        self._state.update(playground=pg)
+
+    def remove_table(self, table_id: str) -> None:
+        pg = self._pg()
+        tables = pg.get("activeTableIds", [])
+        pg["activeTableIds"] = [t for t in tables if t != table_id]
+        self._state.update(playground=pg)
+
+    def get_active_tables(self) -> list[str]:
+        return self._pg().get("activeTableIds", [])
+
+    # -- Reporting --
+
+    def report(self) -> dict[str, Any]:
+        """Return a summary dict for logging / handoff."""
+        pg = self._pg()
+        starting = pg["startingBankroll"]
+        current = pg["currentBankroll"]
+        spent = pg["totalBuyInCost"]
+        won = pg["totalWinnings"]
+        profit = current - starting
+        roi = (profit / starting * 100.0) if starting > 0 else 0.0
+        buy_ins_remaining = 0
+        buy_in = pg["buyInAmount"]
+        if buy_in > 0:
+            buy_ins_remaining = int(current / buy_in)
+        return {
+            "startingBankroll": starting,
+            "currentBankroll": current,
+            "profitLoss": profit,
+            "roi": round(roi, 2),
+            "buyInsSpent": pg["buyInsSpent"],
+            "totalBuyInCost": spent,
+            "totalWinnings": won,
+            "busts": pg["busts"],
+            "rebuys": pg["rebuys"],
+            "buyInsRemaining": buy_ins_remaining,
+            "seasonOver": pg["seasonOver"],
+        }

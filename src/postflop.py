@@ -1,0 +1,1532 @@
+"""
+Postflop decision engine — the core postflop decision pipeline.
+
+Takes a table_state dict and returns a structured Decision through
+a modular pipeline of analysis stages:
+
+  1. Calculate pot odds (need X% equity to call)
+  2. Estimate current hand equity (via hand_eval module — deadline-aware MC)
+  3. Classify board texture (dry/wet, paired, monotone, connected)
+  4. Compute SPR (Stack-to-Pot Ratio) for commitment decisions
+  5. Determine relative hand strength (nuts, strong, medium, weak, air)
+  6. Select base action type (fold/check/call/bet/raise/all-in)
+  7. Choose bet size (delegated to bet_sizing module)
+
+Heuristics implemented:
+  - C-bet ~60% on dry boards as preflop raiser
+  - Check-back medium hands on wet boards
+  - Fold to significant aggression on scary cards with medium strength
+  - Value bet top-pair+ on river when checked to
+  - Bluff 7-15% of the time balanced across streets
+  - Don't bluff into multiple opponents on wet boards
+  - Raise for value with top-two-pair+, raise as semi-bluff with strong draws
+
+Supports both in-position and out-of-position play.
+Handles multi-way pots tighter than heads-up.
+
+Deadline awareness:
+  - Pipeline checks remaining time between stages; short-circuits to a
+    quick heuristic decision when time is running out.
+  - MC equity respects deadline_ms — stops simulations early when budget
+    is exhausted, returning the best estimate so far.
+  - Under multi-table pressure (num_pending_tables > 1), simulation count
+    and deadline budgets are scaled down to avoid auto-folds.
+"""
+
+from __future__ import annotations
+
+import logging
+import random
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from src.hand_eval import HandEvaluator, HandTier, RankCategory
+from src.board_texture import (
+    BoardTexture,
+    Wetness,
+    Street as BoardStreet,
+    analyze_board,
+    board_from_strings,
+)
+from src.pot_odds import (
+    calculate_pot_odds,
+    equity_needed,
+    calculate_spr,
+    spr_commitment_threshold,
+    Commitment,
+    implied_odds_adjustment,
+)
+from src.bet_sizing import choose_size
+from src.decision_engine import Decision
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Deadline-aware pipeline constants
+# ---------------------------------------------------------------------------
+
+# Minimum seconds remaining to continue the full pipeline.
+# If less than this remains, we skip expensive stages and use a fast heuristic.
+FAST_FALLBACK_SECONDS = 2.0
+
+# How many milliseconds of the remaining budget to allocate to MC equity.
+# The rest is reserved for downstream stages (action selection, sizing).
+MC_EQUITY_BUDGET_FRACTION = 0.70  # 70% of remaining time for MC sims
+
+# Default simulation counts (scaled down under multi-table pressure)
+SIMS_DEFAULT = 300           # single table, plenty of time
+SIMS_MULTI_TABLE = 150       # 2+ pending tables
+SIMS_RUSH = 50               # <5s remaining, still doing full equity
+SIMS_MINIMUM = 30            # absolute floor — anything less is noise
+
+
+# ---------------------------------------------------------------------------
+# Enums
+# ---------------------------------------------------------------------------
+
+class RelativeStrength(Enum):
+    """Relative hand strength classification — ordered from weakest to strongest."""
+    AIR = 1
+    WEAK = 2
+    MEDIUM = 3
+    STRONG = 4
+    NUTS = 5
+
+
+class Position(Enum):
+    """Simplified positional classification for postflop."""
+    IP = "ip"    # In position (BTN, CO vs earlier)
+    OOP = "oop"  # Out of position (UTG, MP, SB, BB vs later)
+
+
+# ---------------------------------------------------------------------------
+# Pipeline context — accumulates analysis results
+# ---------------------------------------------------------------------------
+
+@dataclass
+class PipelineContext:
+    """Accumulated analysis from each pipeline stage."""
+    # Stage 1: pot odds
+    pot_odds_ratio: float = 0.0
+    equity_needed: float = 0.0
+    adjusted_equity_needed: float = 0.0
+
+    # Stage 2: hand equity
+    hand_score: float = 0.0
+    hand_equity: float = 0.0
+    hand_tier: HandTier = HandTier.TRASH
+    rank_category: RankCategory = RankCategory.HIGH_CARD
+    draws: Dict[str, Any] = field(default_factory=dict)
+    equity_sims_used: int = 0   # how many MC sims actually ran
+
+    # Stage 3: board texture
+    board_texture: Optional[BoardTexture] = None
+
+    # Stage 4: SPR
+    spr: float = 999.0
+    commitment: Commitment = Commitment.NOT_COMMITTED
+
+    # Stage 5: relative strength
+    relative_strength: RelativeStrength = RelativeStrength.AIR
+
+    # Computed flags
+    is_preflop_raiser: bool = False
+    facing_aggression: bool = False
+    is_checked_to: bool = False
+    bluff_triggered: bool = False
+
+    # T-OVERBET strategy flags
+    should_check_raise: bool = False   # OOP with EHS > 0.70 facing bet
+    should_overbet: bool = False       # River overbet 125-200% pot
+    should_showdown_value: bool = False # A-high thin value on dry river
+    range_advantage: bool = False      # PFR on dry board has range advantage
+    multi_street_plan: str = ""        # c-bet→check→call, etc.
+
+    # S1: Selective scare-card bluff flag
+    scare_card_bluff: bool = False     # Bluff AIR/WEAK on scare-card river
+
+    # S2: Multi-street check-raise trap
+    trap_active: bool = False          # Called flop with strong hand OOP, trap on turn
+
+    # Strategy profile for parameterized thresholds
+    _profile: Any = None
+
+    # Reference to table_state for cross-street detection (S2 trap, etc.)
+    _table_state: Any = None
+
+    # Deadline tracking (set by decide_postflop, checked between stages)
+    _deadline_ts: float = 0.0   # monotonic timestamp of the absolute deadline
+    _pipeline_start: float = 0.0  # monotonic timestamp when pipeline began
+
+
+# ---------------------------------------------------------------------------
+# The main postflop decision function
+# ---------------------------------------------------------------------------
+
+# Singleton evaluator — reuse across calls
+_evaluator = HandEvaluator()
+
+
+def _seconds_remaining(ctx: PipelineContext) -> float:
+    """Return seconds remaining until deadline using monotonic clock."""
+    if ctx._deadline_ts <= 0:
+        return float("inf")
+    return max(0.0, ctx._deadline_ts - time.monotonic())
+
+
+def _compute_sims_and_deadline_ms(
+    deadline_ms: Optional[int],
+    num_pending_tables: int,
+) -> Tuple[int, int]:
+    """Choose simulation count and MC deadline_ms based on pressure.
+
+    Returns (num_simulations, mc_deadline_ms).
+    """
+    # Determine base simulation count based on multi-table pressure
+    if num_pending_tables >= 3:
+        base_sims = SIMS_MINIMUM
+    elif num_pending_tables >= 2:
+        base_sims = SIMS_MULTI_TABLE
+    else:
+        base_sims = SIMS_DEFAULT
+
+    # If deadline is unknown, use base_sims with no time limit
+    if deadline_ms is None or deadline_ms <= 0:
+        return base_sims, 0
+
+    # Under extreme time pressure, reduce sims further
+    if deadline_ms < 2000:   # < 2s total
+        base_sims = min(base_sims, SIMS_RUSH)
+    elif deadline_ms < 5000:  # < 5s total
+        base_sims = min(base_sims, SIMS_MULTI_TABLE)
+
+    # Allocate a fraction of the remaining budget to MC equity
+    mc_budget_ms = max(50, int(deadline_ms * MC_EQUITY_BUDGET_FRACTION))
+
+    return max(SIMS_MINIMUM, base_sims), mc_budget_ms
+
+
+def decide_postflop(
+    table_state: Dict[str, Any],
+    deadline_ms: Optional[int] = None,
+    num_pending_tables: int = 1,
+    profile: Any = None,
+) -> Decision:
+    """Make a postflop decision given the current table state.
+
+    Args:
+        table_state: Dict with keys (see docstring below for full list).
+        deadline_ms: Optional time budget in milliseconds for the entire
+            decision.  The MC equity estimator and pipeline stages respect
+            this; under pressure, stages are skipped or use fast heuristics.
+            If None, runs without time pressure.
+        num_pending_tables: Number of tables awaiting action (including this
+            one).  When > 1, simulation counts are scaled down so the bot
+            doesn't auto-fold on other tables while thinking here.
+
+    The table_state dict should contain:
+        - hole_cards: list of 2 card strings e.g. ['Ah', 'Ks']
+        - board: list of 3-5 community card strings e.g. ['Ts', '7d', '2c']
+        - pot: current pot size (float or int)
+        - current_bet: the current bet to call (0 if checked to us)
+        - my_stack: our remaining stack
+        - position: str ('UTG','MP','CO','BTN','SB','BB')
+        - num_players: number of active players in the hand
+        - street: str ('flop','turn','river')
+        - allowed_actions: list of allowed action strings
+          e.g. ['fold','check','call','raise','all_in']
+        - is_preflop_raiser: bool (were we the preflop raiser?)
+        - bb: big blind size (default 10)
+        - min_raise: minimum legal raise amount
+        - max_raise: maximum legal raise amount (stack cap)
+        - opponents_aggressive: bool (has opponent shown aggression?)
+
+    Returns:
+        Decision with action, amount, confidence, reasoning
+    """
+    ctx = PipelineContext()
+    ctx._pipeline_start = time.monotonic()
+    # Resolve profile: explicit param > table_state injection > default
+    from src.strategy_profile import StrategyProfile
+    if profile is None:
+        profile = table_state.get("_strategy_profile")
+    if profile is None:
+        profile = StrategyProfile()
+    ctx._profile = profile
+    ctx._table_state = table_state
+
+    # Set absolute deadline as a monotonic timestamp for easy checking
+    if deadline_ms is not None and deadline_ms > 0:
+        ctx._deadline_ts = time.monotonic() + deadline_ms / 1000.0
+    else:
+        ctx._deadline_ts = 0.0  # no deadline
+
+    # --- Fast fallback: if we're already out of time, decide immediately ---
+    if _seconds_remaining(ctx) < FAST_FALLBACK_SECONDS:
+        logger.warning("Postflop: only %.1fs remaining, fast fallback",
+                       _seconds_remaining(ctx))
+        return _quick_fallback(table_state)
+
+    # Extract table state with defaults
+    hole_cards = table_state.get("hole_cards", [])
+    board = table_state.get("board", [])
+    pot = float(table_state.get("pot", 0))
+    current_bet = float(table_state.get("current_bet", 0))
+    to_call = float(table_state.get("to_call", current_bet))  # amount WE need to add
+    my_stack = float(table_state.get("my_stack", 1000))
+    position_str = table_state.get("position", "MP")
+    num_players = int(table_state.get("num_players", 2))
+    street = table_state.get("street", "flop")
+    allowed_actions = table_state.get("allowed_actions", ["fold", "check", "call", "raise", "all_in"])
+    is_preflop_raiser = table_state.get("is_preflop_raiser", False)
+    bb = float(table_state.get("bb", 10))
+    min_raise = int(table_state.get("min_raise", int(bb * 2)))
+    max_raise = int(table_state.get("max_raise", int(my_stack)))
+    opponents_aggressive = table_state.get("opponents_aggressive", False)
+
+    # Compute MC simulation budget
+    num_sims, mc_deadline_ms = _compute_sims_and_deadline_ms(
+        deadline_ms, num_pending_tables,
+    )
+
+    # --- Pipeline stage 1: Pot odds ---
+    _stage_pot_odds(ctx, pot, to_call, my_stack)
+
+    # Deadline check after cheap stage
+    if _seconds_remaining(ctx) < FAST_FALLBACK_SECONDS:
+        logger.warning("Postflop: deadline after stage 1, fast fallback")
+        return _quick_fallback(table_state, ctx)
+
+    # --- Pipeline stage 2: Hand evaluation (deadline-aware MC) ---
+    _stage_hand_eval(ctx, hole_cards, board, num_players, num_sims, mc_deadline_ms)
+
+    # Deadline check after the expensive stage
+    if _seconds_remaining(ctx) < FAST_FALLBACK_SECONDS:
+        logger.warning("Postflop: deadline after stage 2, fast fallback with equity=%.2f",
+                       ctx.hand_equity)
+        return _quick_fallback(table_state, ctx)
+
+    # --- Pipeline stage 3: Board texture ---
+    _stage_board_texture(ctx, board)
+
+    # --- Pipeline stage 4: SPR ---
+    _stage_spr(ctx, my_stack, pot)
+
+    # --- Pipeline stage 5: Relative strength ---
+    _stage_relative_strength(ctx, num_players)
+
+    # --- Computed flags ---
+    ctx.is_preflop_raiser = is_preflop_raiser
+    ctx.facing_aggression = to_call > 0 or opponents_aggressive
+    ctx.is_checked_to = to_call == 0 and current_bet == 0
+
+    # --- T-OVERBET strategy flag computation ---
+    _compute_strategy_flags(
+        ctx, pot, to_call, my_stack, num_players, street,
+        is_preflop_raiser, position_str,
+    )
+
+    # Deadline check before action selection (cheap but worth checking)
+    if _seconds_remaining(ctx) < FAST_FALLBACK_SECONDS:
+        logger.warning("Postflop: deadline before action selection, fast fallback")
+        return _quick_fallback(table_state, ctx)
+
+    # --- Pipeline stage 6: Select action ---
+    action, amount, confidence, reasoning = _stage_select_action(
+        ctx, pot, current_bet, to_call, my_stack, num_players, street,
+        allowed_actions, is_preflop_raiser, position_str,
+        min_raise, max_raise, bb,
+    )
+
+    # --- Pipeline stage 7: Bet sizing ---
+    if action in ("raise", "all_in") and amount == 0:
+        amount = _stage_bet_sizing(
+            ctx, action, pot, current_bet, my_stack, street,
+            min_raise, max_raise, bb, num_players,
+        )
+
+    # Validate action is legal
+    action = _validate_action(action, allowed_actions, current_bet)
+
+    return Decision(
+        action=action,
+        amount=amount,
+        confidence=round(confidence, 3),
+        reasoning=reasoning,
+        hand_equity=round(ctx.hand_equity, 4) if ctx.hand_equity else None,
+        hand_tier=ctx.hand_tier.name if ctx.hand_tier else None,
+        relative_strength=ctx.relative_strength.name if ctx.relative_strength else None,
+        spr=round(ctx.spr, 2) if ctx.spr else None,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Quick fallback under deadline pressure
+# ---------------------------------------------------------------------------
+
+def _quick_fallback(
+    table_state: Dict[str, Any],
+    ctx: Optional[PipelineContext] = None,
+) -> Decision:
+    """Make a fast heuristic decision when there isn't enough time for
+    the full pipeline.
+
+    If we already have equity info from a partial pipeline run (ctx is not
+    None), use it. Otherwise fall back to basic heuristics.
+    """
+    to_call = float(table_state.get("to_call",
+                    table_state.get("current_bet", 0)))
+    allowed_actions = table_state.get("allowed_actions",
+                                       ["fold", "check", "call", "raise", "all_in"])
+    allowed_lower = set(a.lower().replace("-", "_") for a in allowed_actions)
+
+    # If we have partial equity from a cut-short pipeline, use it
+    if ctx is not None and ctx.hand_equity > 0:
+        eq = ctx.hand_equity
+        eq_needed = ctx.adjusted_equity_needed or ctx.equity_needed or 0.5
+
+        if to_call == 0:
+            # Checked to us
+            if eq >= 0.65 and "raise" in allowed_lower:
+                return Decision(action="raise", confidence=0.5,
+                                reasoning="deadline fallback: raise with equity")
+            if "check" in allowed_lower:
+                return Decision(action="check", confidence=0.5,
+                                reasoning="deadline fallback: check")
+        else:
+            # Facing a bet
+            if eq >= eq_needed:
+                if "call" in allowed_lower:
+                    return Decision(action="call", amount=int(to_call),
+                                    confidence=0.5,
+                                    reasoning="deadline fallback: call (equity sufficient)")
+            # Equity insufficient — fold
+            if "fold" in allowed_lower:
+                return Decision(action="fold", confidence=0.6,
+                                reasoning="deadline fallback: fold (insufficient equity)")
+
+    # No equity info — basic safe decision
+    if to_call == 0:
+        if "check" in allowed_lower:
+            return Decision(action="check", confidence=0.4,
+                            reasoning="deadline fallback: check (no equity)")
+    else:
+        my_stack = float(table_state.get("my_stack", 1000))
+        bb = float(table_state.get("bb", 10))
+        # Call if it's cheap (< 5% of stack or < 2 BB)
+        if "call" in allowed_lower and (to_call < my_stack * 0.05 or to_call < bb * 2):
+            return Decision(action="call", amount=int(to_call), confidence=0.4,
+                            reasoning="deadline fallback: call (cheap)")
+        if "fold" in allowed_lower:
+            return Decision(action="fold", confidence=0.5,
+                            reasoning="deadline fallback: fold")
+
+    # Ultimate fallback
+    if "check" in allowed_lower:
+        return Decision(action="check", confidence=0.3,
+                        reasoning="deadline fallback: check (ultimate)")
+    if "fold" in allowed_lower:
+        return Decision(action="fold", confidence=0.3,
+                        reasoning="deadline fallback: fold (ultimate)")
+    return Decision(action="fold", confidence=0.2,
+                    reasoning="deadline fallback: no legal action found")
+
+
+# ---------------------------------------------------------------------------
+# Pipeline stages
+# ---------------------------------------------------------------------------
+
+def _stage_pot_odds(ctx: PipelineContext, pot: float, current_bet: float, my_stack: float) -> None:
+    """Stage 1: Calculate pot odds and equity needed to call."""
+    if current_bet > 0:
+        ctx.pot_odds_ratio = calculate_pot_odds(pot, current_bet)
+        ctx.equity_needed = equity_needed(pot, current_bet)
+        # Adjust for implied odds when we have drawing hands
+        p = ctx._profile
+        pot_frac = p.get("pot_odds.implied_odds_pot_fraction", 0.5) if p else 0.5
+        stack_frac = p.get("pot_odds.implied_odds_stack_fraction", 0.3) if p else 0.3
+        estimated_extra = min(pot * pot_frac, my_stack * stack_frac)
+        ctx.adjusted_equity_needed = implied_odds_adjustment(
+            ctx.equity_needed, my_stack, pot, estimated_extra
+        )
+    else:
+        ctx.pot_odds_ratio = 0.0
+        ctx.equity_needed = 0.0
+        ctx.adjusted_equity_needed = 0.0
+
+
+def _stage_hand_eval(
+    ctx: PipelineContext,
+    hole_cards: list,
+    board: list,
+    num_players: int,
+    num_sims: int = 300,
+    mc_deadline_ms: int = 0,
+) -> None:
+    """Stage 2: Evaluate hand strength, tier, draws, and equity.
+
+    Uses monte_carlo_equity() with deadline support instead of the
+    older estimate_equity().  The mc_deadline_ms parameter controls
+    how long the MC simulation may run; it returns early if the budget
+    is exhausted (with at least SIMS_MINIMUM samples).
+
+    Args:
+        ctx: Pipeline context to populate.
+        hole_cards: Player's hole cards.
+        board: Community cards on the board.
+        num_players: Number of active players.
+        num_sims: Max number of MC simulations to run.
+        mc_deadline_ms: Time budget for MC equity in ms. 0 = no time limit.
+    """
+    if not hole_cards or len(hole_cards) < 2:
+        ctx.hand_score = 0.0
+        ctx.hand_equity = 0.0
+        ctx.hand_tier = HandTier.TRASH
+        ctx.rank_category = RankCategory.HIGH_CARD
+        ctx.draws = {}
+        return
+
+    # Evaluate hand — evaluate() returns a HandResult with .score, .rank_category, .tier
+    if board and len(board) >= 3:
+        result = _evaluator.evaluate(board, hole_cards)
+        ctx.hand_score = result.score if hasattr(result, 'score') else float(result)
+        ctx.rank_category = result.rank_category if hasattr(result, 'rank_category') else _evaluator.get_rank_category_from_cards(board, hole_cards)
+        # Use tier from HandResult; fall back to classify_tier / classify_hand_tier
+        if hasattr(result, 'tier') and result.tier is not None:
+            ctx.hand_tier = result.tier
+        elif hasattr(_evaluator, 'classify_tier'):
+            ctx.hand_tier = _evaluator.classify_tier(hole_cards, board)
+        else:
+            ctx.hand_tier = _evaluator.classify_hand_tier(hole_cards, board)
+    else:
+        # Not enough board cards — use preflop heuristic
+        result = _evaluator.evaluate([], hole_cards)
+        ctx.hand_score = result.score if hasattr(result, 'score') else float(result)
+        ctx.rank_category = RankCategory.HIGH_CARD
+        # Use classify_tier if available (new API), else fall back
+        if hasattr(_evaluator, 'classify_tier'):
+            ctx.hand_tier = _evaluator.classify_tier(hole_cards, board)
+        else:
+            ctx.hand_tier = _evaluator.classify_hand_tier(hole_cards, board)
+
+    # Detect draws — detect_draws() returns a Draws dataclass
+    draws_result = _evaluator.detect_draws(hole_cards, board)
+    if isinstance(draws_result, dict):
+        ctx.draws = draws_result
+    else:
+        # Draws dataclass — convert to dict for compatibility with downstream code
+        ctx.draws = {
+            "flush_draw": getattr(draws_result, 'flush_draw', False),
+            "nut_flush_draw": getattr(draws_result, 'nut_flush_draw', False),
+            "straight_draw": getattr(draws_result, 'oesd', False) or getattr(draws_result, 'gutshot', False),
+            "oesd": getattr(draws_result, 'oesd', False),
+            "gutshot": getattr(draws_result, 'gutshot', False),
+            "combo_draw": getattr(draws_result, 'combo_draw', False),
+            "outs": getattr(draws_result, 'outs_count', 0),
+        }
+
+    # Estimate equity via deadline-aware Monte Carlo
+    deadline_arg = mc_deadline_ms if mc_deadline_ms > 0 else None
+    ctx.hand_equity = _evaluator.monte_carlo_equity(
+        hole_cards, board,
+        num_opponents=max(1, num_players - 1),
+        num_simulations=num_sims,
+        deadline_ms=deadline_arg,
+    )
+    ctx.equity_sims_used = num_sims  # approximate; actual may be fewer due to deadline
+
+
+def _stage_board_texture(ctx: PipelineContext, board: list) -> None:
+    """Stage 3: Classify board texture."""
+    if board and len(board) >= 3:
+        ctx.board_texture = board_from_strings(board)
+    else:
+        # Default to dry for insufficient board
+        ctx.board_texture = BoardTexture(
+            wetness=Wetness.DRY,
+            paired=False,
+            has_flush_draw=False,
+            has_straight_draw=False,
+            high_cardness=0.5,
+            num_cards=len(board) if board else 0,
+        )
+
+
+def _stage_spr(ctx: PipelineContext, my_stack: float, pot: float) -> None:
+    """Stage 4: Compute SPR and commitment level."""
+    effective_stack = my_stack  # simplified; in practice use min(active stacks)
+    ctx.spr = calculate_spr(effective_stack, pot)
+    ctx.commitment = spr_commitment_threshold(ctx.spr, ctx.hand_score, profile=ctx._profile)
+
+
+def _stage_relative_strength(ctx: PipelineContext, num_players: int) -> None:
+    """Stage 5: Determine relative hand strength.
+
+    Uses hand_tier (which accounts for draws and board context) as the
+    primary signal, supplemented by hand_score and hand_equity for fine
+    distinctions. Adjusts thresholds tighter for multiway pots.
+    """
+    score = ctx.hand_score
+    equity = ctx.hand_equity
+    tier = ctx.hand_tier
+    has_strong_draw = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+    has_combo_draw = ctx.draws.get("combo_draw", False)
+
+    # Primary classification using hand_tier, which already accounts for draws.
+    # HandTier is: PREMIUM(5), STRONG(4), MARGINAL(3), WEAK(2), TRASH(1)
+    # We map to RelativeStrength with multiway adjustments.
+    if num_players >= 3:
+        # Multiway: bump requirements up one tier
+        tier_map = {
+            HandTier.PREMIUM: RelativeStrength.STRONG,   # premium -> strong (not nuts multiway)
+            HandTier.STRONG: RelativeStrength.MEDIUM,     # strong -> medium
+            HandTier.MARGINAL: RelativeStrength.WEAK,     # marginal -> weak
+            HandTier.WEAK: RelativeStrength.WEAK,
+            HandTier.TRASH: RelativeStrength.AIR,
+        }
+    else:
+        tier_map = {
+            HandTier.PREMIUM: RelativeStrength.NUTS,
+            HandTier.STRONG: RelativeStrength.STRONG,
+            HandTier.MARGINAL: RelativeStrength.MEDIUM,
+            HandTier.WEAK: RelativeStrength.WEAK,
+            HandTier.TRASH: RelativeStrength.AIR,
+        }
+
+    base_strength = tier_map.get(tier, RelativeStrength.AIR)
+
+    # Refinements using equity and score:
+    p = ctx._profile
+    premium_equity = p.get("equity.premium_equity_override", 0.85) if p else 0.85
+    strong_equity = p.get("equity.strong_equity_override", 0.75) if p else 0.75
+    weak_floor = p.get("equity.weak_equity_floor", 0.20) if p else 0.20
+
+    # 1. Premium tier in heads-up with very high equity -> NUTS even multiway
+    if tier == HandTier.PREMIUM and equity >= premium_equity:
+        base_strength = RelativeStrength.NUTS
+
+    # 2. Combo draws bump marginal/weak up to medium
+    if has_combo_draw and base_strength in (RelativeStrength.WEAK, RelativeStrength.AIR):
+        base_strength = RelativeStrength.MEDIUM
+
+    # 3. Strong draw bumps weak up
+    if has_strong_draw and base_strength == RelativeStrength.WEAK:
+        base_strength = RelativeStrength.MEDIUM
+
+    # 4. High equity overrides — if Monte Carlo says we're >75% to win,
+    #    at least STRONG regardless of deuces score
+    if equity >= strong_equity and base_strength.value < RelativeStrength.STRONG.value:
+        base_strength = RelativeStrength.STRONG
+
+    # 5. Very low equity overrides — if equity < 20%, at best WEAK
+    if equity < weak_floor and base_strength.value > RelativeStrength.WEAK.value:
+        base_strength = RelativeStrength.WEAK
+
+    # 6. Moderate equity with overcards/backdoor — bump AIR up to WEAK
+    #    Overcards like AQ on T72r have ~50% equity but look like "high card"
+    #    to the tier classifier. With 40%+ equity, they're not complete air.
+    air_to_weak_threshold = p.get("equity.air_to_weak_threshold", 0.40) if p else 0.40
+    if equity >= air_to_weak_threshold and base_strength == RelativeStrength.AIR:
+        base_strength = RelativeStrength.WEAK
+
+    ctx.relative_strength = base_strength
+
+
+# ---------------------------------------------------------------------------
+# S1: River scare-card detection
+# ---------------------------------------------------------------------------
+
+def _is_river_scare_card(board_texture: Optional[BoardTexture]) -> bool:
+    """Check if the river board has scare cards.
+
+    A scare card makes it likely that a draw completed:
+    - 3+ cards of the same suit (flush possible/completed)
+    - Connected straight cards (3+ ranks within a 5-rank span)
+
+    Used by S1 selective bluffing to identify profitable bluff spots
+    where the opponent may fold a medium-strength hand fearing a
+    completed draw.
+    """
+    if board_texture is None:
+        return False
+    return board_texture.has_flush_draw or board_texture.has_straight_draw
+
+
+# ---------------------------------------------------------------------------
+# T-OVERBET: Strategy flag computation
+# ---------------------------------------------------------------------------
+
+def _compute_strategy_flags(
+    ctx: PipelineContext,
+    pot: float,
+    to_call: float,
+    my_stack: float,
+    num_players: int,
+    street: str,
+    is_preflop_raiser: bool,
+    position_str: str,
+) -> None:
+    """Compute T-OVERBET strategy flags from the pipeline context.
+
+    These flags are used by the action selection and bet sizing stages
+    to implement:
+      - Check-raise OOP with EHS > 0.70 facing bet
+      - River overbets 125-300% pot with strong hands vs stations
+      - Showdown value betting (A-high 25-33% pot on dry rivers)
+      - Range advantage c-bets (80%+ on dry boards as raiser)
+      - Multi-street continuation plans (c-bet→check→call river)
+      - S1: Selective scare-card bluffing on dry rivers as PFR
+      - S2: Multi-street check-raise trap (flop call → turn raise)
+    """
+    is_ip = position_str in ("BTN", "CO")
+    is_oop = not is_ip
+    is_dry = ctx.board_texture and ctx.board_texture.wetness == Wetness.DRY
+    is_wet = ctx.board_texture and ctx.board_texture.wetness in (Wetness.WET, Wetness.EXTREMELY_WET)
+    equity = ctx.hand_equity
+    strength = ctx.relative_strength
+    facing_bet = to_call > 0
+    p = ctx._profile  # StrategyProfile for parameterized thresholds
+
+    # --- Check-raise: OOP with EHS > threshold facing a bet ---
+    # When we're out of position with strong equity (top pair good kicker+),
+    # check-raising is more profitable than calling because:
+    # 1) Stations call raises with worse
+    # 2) We extract more value than calling
+    # 3) We avoid giving free cards
+    check_raise_min_ehs = p.postflop_check_raise_min_ehs() if p else 0.70
+    check_raise_enabled = p.postflop_check_raise_enabled() if p else True
+    if (
+        check_raise_enabled
+        and is_oop
+        and facing_bet
+        and equity >= check_raise_min_ehs
+        and strength.value >= RelativeStrength.STRONG.value
+        and num_players <= 2
+    ):
+        ctx.should_check_raise = True
+
+    # --- River overbet: strong hand (EHS > threshold) on river ---
+    # Against calling stations, overbetting 125-300% pot is optimal because:
+    # 1) They call with the same range regardless of sizing
+    # 2) We maximize value extraction
+    # 3) Our range is polarized (nuts or nothing) when we bet big
+    # S5: Lowered threshold to 0.70 (from 0.80) to overbet more frequently
+    river_overbet_ehs = p.get("postflop.river_overbet_min_ehs", 0.70) if p else 0.70
+    if (
+        street == "river"
+        and equity >= river_overbet_ehs
+        and strength.value >= RelativeStrength.STRONG.value
+    ):
+        ctx.should_overbet = True
+
+    # --- Showdown value: A-high or weak pair on dry river ---
+    # On dry rivers, A-high beats many of the station's calling range.
+    # We bet 25-33% pot to extract from worse high cards and small pairs.
+    showdown_min_ehs = p.get("postflop.showdown_value_min_ehs", 0.40) if p else 0.40
+    if (
+        street == "river"
+        and is_dry
+        and strength == RelativeStrength.WEAK
+        and equity >= showdown_min_ehs
+        and num_players <= 2
+    ):
+        ctx.should_showdown_value = True
+
+    # --- Range advantage: PFR on dry board has range advantage ---
+    # As the preflop raiser, our range is stronger on dry boards.
+    # We should c-bet at high frequency (80%+) with large sizing.
+    if (
+        is_preflop_raiser
+        and is_dry
+        and street == "flop"
+        and num_players <= 2
+    ):
+        ctx.range_advantage = True
+
+    # --- Multi-street continuation plan ---
+    # Determine the intended multi-street plan based on current state.
+    # This informs whether we should c-bet now with the intention of
+    # checking back the turn, or betting multiple streets.
+    if is_preflop_raiser and street == "flop" and is_dry:
+        if strength.value >= RelativeStrength.STRONG.value:
+            ctx.multi_street_plan = "c-bet→bet→bet"  # 3 streets of value
+        elif strength == RelativeStrength.MEDIUM:
+            ctx.multi_street_plan = "c-bet→check→call river"  # 1 street + bluff-catch
+        elif strength == RelativeStrength.WEAK and equity >= 0.40:
+            ctx.multi_street_plan = "c-bet→give up"  # one-and-done
+        else:
+            ctx.multi_street_plan = "check→give up"
+    elif is_preflop_raiser and street == "turn":
+        if strength.value >= RelativeStrength.STRONG.value:
+            ctx.multi_street_plan = "bet→bet river"  # continue value
+        elif strength == RelativeStrength.MEDIUM and equity >= 0.50:
+            ctx.multi_street_plan = "check→call river"  # pot control
+        else:
+            ctx.multi_street_plan = "check→give up"
+    elif street == "river":
+        if ctx.should_overbet:
+            ctx.multi_street_plan = "overbet river"
+        elif ctx.should_showdown_value:
+            ctx.multi_street_plan = "showdown value bet"
+        elif strength.value >= RelativeStrength.MEDIUM.value and not facing_bet:
+            ctx.multi_street_plan = "value bet river"
+        elif strength.value >= RelativeStrength.WEAK.value and facing_bet and equity >= 0.40:
+            ctx.multi_street_plan = "bluff-catch river"
+        else:
+            ctx.multi_street_plan = ""
+
+    # --- S1: Selective scare-card bluffing ---
+    # Bluff AIR/WEAK hands when:
+    # (a) heads-up, (b) we're PFR on a board that was dry on the flop,
+    # (c) river scare card present (flush completed or straight completed),
+    # (d) probability check from postflop.bluff.scare_card_freq.
+    # Scare cards make opponents fold medium hands fearing we hit the draw.
+    # Note: We check the FLOP texture for dryness (not the full river board)
+    # because a scare card on the river will make the full board WET even
+    # though the flop was originally dry (giving us PFR range advantage).
+    flop_was_dry = False
+    ts = ctx._table_state or {}
+    board_cards = ts.get("board", [])
+    if street == "river" and board_cards and len(board_cards) >= 3:
+        # Analyze just the first 3 board cards (the flop) for dryness
+        try:
+            flop_texture = board_from_strings(board_cards[:3])
+            flop_was_dry = flop_texture.wetness == Wetness.DRY
+        except Exception:
+            # Fallback: if flop texture can't be determined, use full board
+            flop_was_dry = is_dry
+
+    scare_card_freq = p.get("postflop.bluff.scare_card_freq", 0.25) if p else 0.25
+    if (
+        street == "river"
+        and num_players <= 2
+        and is_preflop_raiser
+        and flop_was_dry
+        and _is_river_scare_card(ctx.board_texture)
+        and strength in (RelativeStrength.AIR, RelativeStrength.WEAK)
+        and random.random() < scare_card_freq
+    ):
+        ctx.scare_card_bluff = True
+        logger.debug("S1: Scare-card bluff triggered (freq=%.2f, flop_was_dry=%s)", scare_card_freq, flop_was_dry)
+
+    # --- S2: Multi-street check-raise trap detection ---
+    # On the turn, detect if we called the flop with a strong hand OOP
+    # (slowplay trap). This requires checking table_state for our flop action.
+    # We only activate the trap if:
+    # - We're OOP on the turn with NUTS or STRONG hand
+    # - EHS > check_raise min threshold
+    # - We called (not raised) the flop with a strong hand
+    if (
+        street == "turn"
+        and is_oop
+        and strength.value >= RelativeStrength.STRONG.value
+        and equity >= check_raise_min_ehs
+        and check_raise_enabled
+    ):
+        trap_detected = False
+        ts = ctx._table_state or {}
+
+        # Check recentEvents / actions_this_street for our flop call
+        recent = ts.get("recentEvents", ts.get("actions_this_street", []))
+        if isinstance(recent, list):
+            for evt in recent:
+                if isinstance(evt, dict):
+                    if (evt.get("street") == "flop"
+                        and evt.get("action") == "call"
+                        and evt.get("is_us", False)):
+                        trap_detected = True
+                        break
+                elif isinstance(evt, str) and "call" in evt.lower() and "flop" in evt.lower():
+                    trap_detected = True
+                    break
+
+        # Check direct flop_action key
+        if ts.get("flop_action") == "call":
+            trap_detected = True
+
+        # Heuristic fallback: if no action history available, assume trap is
+        # active when we have a strong hand OOP on the turn facing a bet.
+        # This is reasonable because we'd normally raise a strong hand on the
+        # flop; calling suggests a deliberate trap.
+        if not trap_detected and not ts.get("recentEvents") and not ts.get("flop_action"):
+            if facing_bet:
+                trap_detected = True
+
+        if trap_detected:
+            ctx.trap_active = True
+            logger.debug("S2: Check-raise trap active on turn (EHS=%.2f)", equity)
+
+
+# ---------------------------------------------------------------------------
+# Pipeline stages (continued)
+# ---------------------------------------------------------------------------
+
+def _stage_select_action(
+    ctx: PipelineContext,
+    pot: float,
+    current_bet: float,
+    to_call: float,
+    my_stack: float,
+    num_players: int,
+    street: str,
+    allowed_actions: list,
+    is_preflop_raiser: bool,
+    position_str: str,
+    min_raise: int,
+    max_raise: int,
+    bb: float,
+) -> Tuple[str, int, float, str]:
+    """Stage 6: Select the base action type.
+
+    Args:
+        current_bet: The highest bet on the table (for reference)
+        to_call: The amount WE need to add to call (the important one)
+
+    Returns (action, amount, confidence, reasoning).
+    """
+    is_ip = position_str in ("BTN", "CO")
+    is_wet = ctx.board_texture and ctx.board_texture.wetness in (Wetness.WET, Wetness.EXTREMELY_WET)
+    is_dry = ctx.board_texture and ctx.board_texture.wetness == Wetness.DRY
+    is_paired = ctx.board_texture and ctx.board_texture.paired if ctx.board_texture else False
+    strength = ctx.relative_strength
+
+    # Bluff probability (near-zero against calling stations)
+    bluff_base_prob = _bluff_probability(street, num_players, is_wet, profile=ctx._profile)
+    ctx.bluff_triggered = random.random() < bluff_base_prob
+
+    # ----- Facing a bet (must call, raise, or fold) -----
+    if to_call > 0:
+        return _action_facing_bet(
+            ctx, pot, to_call, my_stack, num_players, street,
+            allowed_actions, is_ip, is_wet, is_dry, is_paired,
+            is_preflop_raiser, bluff_base_prob, min_raise, max_raise, bb,
+        )
+
+    # ----- Checked to us (can check or bet/raise) -----
+    return _action_checked_to(
+        ctx, pot, my_stack, num_players, street,
+        allowed_actions, is_ip, is_wet, is_dry, is_paired,
+        is_preflop_raiser, bluff_base_prob, min_raise, max_raise, bb,
+    )
+
+
+def _action_facing_bet(
+    ctx: PipelineContext,
+    pot: float,
+    to_call: float,
+    my_stack: float,
+    num_players: int,
+    street: str,
+    allowed_actions: list,
+    is_ip: bool,
+    is_wet: bool,
+    is_dry: bool,
+    is_paired: bool,
+    is_preflop_raiser: bool,
+    bluff_prob: float,
+    min_raise: int,
+    max_raise: int,
+    bb: float,
+) -> Tuple[str, int, float, str]:
+    """Select action when facing a bet."""
+    strength = ctx.relative_strength
+    equity = ctx.hand_equity
+    eq_needed = ctx.adjusted_equity_needed
+    has_strong_draw = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+    has_combo_draw = ctx.draws.get("combo_draw", False)
+
+    # --- NUTS: Raise for value — IRON VIPER: NEVER slowplay, always fast-play ---
+    if strength == RelativeStrength.NUTS:
+        # AGAINST STATIONS: NEVER slowplay — always raise/jam. They pay off regardless.
+        # (Disabled S2 trap — giving free cards costs more than the extra bet on turn)
+        if street == "river" or ctx.commitment == Commitment.COMMITTED:
+            # River or committed: raise/shove for value (overbet if flagged)
+            if ctx.should_overbet and "raise" in allowed_actions:
+                return ("raise", 0, 0.95, "Overbet the nuts on river vs station")
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.95, "Raise with the nuts for value")
+            if "all_in" in allowed_actions:
+                return ("all_in", int(my_stack), 0.95, "All-in with the nuts")
+        # Against stations, ALWAYS fast-play the nuts — no slowplay
+        if "raise" in allowed_actions:
+            return ("raise", 0, 0.95, "Raise the nuts (stations pay off)")
+        if "call" in allowed_actions:
+            return ("call", int(to_call), 0.85, "Call with the nuts (raise not available)")
+
+    # --- STRONG: Raise/shove for value against stations (with S2 trap) ---
+    if strength == RelativeStrength.STRONG:
+        p = ctx._profile
+
+        # DISABLED: S2 trap for STRONG hands — traps are -EV vs calling stations.
+        # Stations don't fold to check-raises, and slowplaying gives free cards.
+        # Keep check-raise as an aggressive action (not a trap setup).
+        # if ctx.trap_active and street == "turn":
+        #     ...
+        # if street == "flop" and not is_ip:
+        #     ...
+
+        # T-OVERBET: Check-raise OOP with EHS > threshold
+        # When we're OOP with a strong hand facing a bet, a check-raise
+        # extracts more value than a flat call against calling stations.
+        if ctx.should_check_raise and "raise" in allowed_actions:
+            return ("raise", 0, 0.85, "Check-raise strong hand OOP vs station (EHS > threshold)")
+
+        # T-OVERBET: River overbet with strong hand
+        # Overbet 125-200% pot — stations call with the same range regardless.
+        if ctx.should_overbet and "raise" in allowed_actions:
+            return ("raise", 0, 0.90, "Overbet strong hand on river vs station")
+
+        # Against calling stations: always raise/bet with strong hands.
+        # If SPR < threshold, just go all-in — stations call with much worse.
+        spr_shove_strong = p.postflop_spr_shove_strong() if p else 1.0
+        if ctx.spr < spr_shove_strong * 4 and "all_in" in allowed_actions:
+            return ("all_in", int(my_stack), 0.85, "All-in with strong hand (low SPR vs station)")
+
+        # Raise for value with two-pair+
+        if ctx.rank_category in (
+            RankCategory.TWO_PAIR, RankCategory.TRIPS, RankCategory.STRAIGHT,
+            RankCategory.FLUSH, RankCategory.FULL_HOUSE, RankCategory.QUADS,
+            RankCategory.STRAIGHT_FLUSH,
+        ):
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.85, f"Raise for value with {ctx.rank_category.name}")
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.8, f"Call with {ctx.rank_category.name}")
+
+        # Top pair good kicker or overpair: raise on any street
+        if "raise" in allowed_actions:
+            return ("raise", 0, 0.80, "Raise strong hand for value vs station")
+        # Strong hand facing bet: default to call
+        if "call" in allowed_actions:
+            return ("call", int(to_call), 0.75, "Call with strong hand facing bet")
+
+    # --- MEDIUM: Street-aware calling, fold marginal on turn/river ---
+    if strength == RelativeStrength.MEDIUM:
+        p = ctx._profile
+
+        # Use raw equity_needed on river (no implied odds — no future streets)
+        # On flop/turn, adjusted_equity_needed is OK (implied odds exist)
+        if street == "river":
+            effective_eq_needed = ctx.equity_needed  # raw pot odds, no implied discount
+        else:
+            effective_eq_needed = eq_needed  # adjusted for implied odds
+
+        # Against stations with low SPR: shove with any medium hand
+        # (they call with worse, and we avoid being outplayed later)
+        spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
+        if ctx.spr < spr_shove_medium and "all_in" in allowed_actions:
+            return ("all_in", int(my_stack), 0.70, "All-in with medium hand (very low SPR vs station)")
+
+        # With strong draws: semi-bluff raise or call
+        if has_combo_draw:
+            if "raise" in allowed_actions and num_players <= 2:
+                return ("raise", 0, 0.65, "Semi-bluff raise with combo draw")
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.70, "Call with combo draw + medium made hand")
+
+        if has_strong_draw:
+            # Call with good draws — stations don't fold so implied odds are great
+            # (but only on flop/turn — on river draws are worthless)
+            if street != "river":
+                call_equity_mult_draw = p.get("postflop.call_equity_mult_draw", 0.75) if p else 0.75
+                if equity >= effective_eq_needed * call_equity_mult_draw:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.65, "Call with strong draw + medium hand vs station")
+                # Semi-bluff raise in position
+                if is_ip and num_players <= 2 and "raise" in allowed_actions:
+                    return ("raise", 0, 0.55, "Semi-bluff raise with strong draw in position")
+            # On river, draws are dead — treat as pure medium made hand below
+
+        # Medium made hand without draw (or on river where draws don't matter)
+        # RIVER: Fold if equity < raw pot odds (no implied odds on river)
+        # IRON VIPER: Much tighter — fold medium hands to any bet > 40% pot unless equity is strong
+        if street == "river":
+            bet_size_relative = to_call / pot if pot > 0 else 1.0
+            if equity < effective_eq_needed:
+                # Insufficient equity on river — fold
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.65, "Fold medium hand on river — equity below pot odds")
+            # IRON VIPER: Fold to decent-sized bets with marginal equity
+            river_medium_fold_frac = p.get("postflop.river_medium_fold_pot_frac", 0.40) if p else 0.40
+            if bet_size_relative > river_medium_fold_frac and equity < effective_eq_needed * 1.15:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.60, "Fold medium hand on river — bet too large for equity")
+            # On river with sufficient equity AND good pot odds: call
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.60, "Call medium hand on river (sufficient equity)")
+
+        # TURN: Fold medium hands to large bets without draws
+        bet_size_relative = to_call / pot if pot > 0 else 1.0
+        if street == "turn":
+            # IRON VIPER: Tighter turn fold thresholds
+            # Fold to half-pot+ bets on wet boards
+            if is_wet and bet_size_relative > 0.50:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.60, "Fold medium hand to bet on wet turn")
+            # Fold to 1.5x pot+ bets on dry boards (was 2.0x)
+            if bet_size_relative > 1.5:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.55, "Fold medium hand to big bet on turn")
+            # Fold if equity well below threshold on turn — IRON VIPER: tighter mult
+            call_mult_turn = p.get("postflop.call_equity_mult_turn", 0.95) if p else 0.95
+            if equity < effective_eq_needed * call_mult_turn:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.60, "Fold medium hand on turn — insufficient equity")
+            # Call with decent equity on turn
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.55, "Call medium hand on turn (sufficient equity)")
+
+        # FLOP: More liberal calling (implied odds are best here)
+        # Only fold to very large bets on wet boards
+        if is_wet and bet_size_relative > 1.0:
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.55, "Fold medium hand to large bet on wet board")
+
+        # Call with any reasonable equity on flop — stations bet thin value
+        call_mult_high = p.get("postflop.call_equity_mult_medium_high", 0.85) if p else 0.85
+        call_mult_low = p.get("postflop.call_equity_mult_medium_low", 0.75) if p else 0.75
+        if equity >= effective_eq_needed * call_mult_high:
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.60, "Call medium hand vs station (sufficient equity)")
+        elif equity >= effective_eq_needed * call_mult_low and to_call <= pot * 0.5:
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.50, "Call medium hand vs station (close equity)")
+        else:
+            # Insufficient equity: fold
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.55, "Fold medium hand — insufficient equity")
+
+    # --- WEAK: Draw-dependent, fold more on turn/river ---
+    if strength == RelativeStrength.WEAK:
+        p = ctx._profile
+
+        # On river: draws are dead, weak hands should fold to any significant bet
+        if street == "river":
+            # Only call if getting amazing odds (tiny bet)
+            tiny_bet_frac_river = p.get("postflop.tiny_bet_fraction_river", 0.15) if p else 0.15
+            if equity >= ctx.equity_needed and to_call <= pot * tiny_bet_frac_river:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.40, "Call weak hand getting great odds on river")
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.75, "Fold weak hand on river facing bet")
+
+        # On turn: fold weak hands to decent-sized bets without draws
+        if street == "turn":
+            # With strong draws: call if odds are reasonable
+            if has_strong_draw or has_combo_draw:
+                call_equity_mult_weak = p.get("postflop.call_equity_mult_weak_draw", 0.80) if p else 0.80
+                if equity >= eq_needed * call_equity_mult_weak:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.50, "Call with strong draw vs station (weak made hand)")
+            # Without draws on turn: fold to any bet > 30% pot
+            if not has_strong_draw and not has_combo_draw:
+                tiny_bet_frac_turn = p.get("postflop.tiny_bet_fraction_turn", 0.3) if p else 0.3
+                if to_call > pot * tiny_bet_frac_turn:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.70, "Fold weak hand on turn facing bet without draw")
+                # Tiny bet: call only with sufficient equity
+                if equity >= ctx.equity_needed:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.40, "Call weak hand getting great odds on turn")
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.70, "Fold weak hand on turn — insufficient equity")
+
+        # FLOP: Draw-dependent, call lighter vs stations
+        if has_strong_draw or has_combo_draw:
+            call_equity_mult_weak = p.get("postflop.call_equity_mult_weak_draw", 0.75) if p else 0.75
+            if equity >= eq_needed * call_equity_mult_weak:  # more lenient vs stations (implied odds)
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.50, "Call with strong draw vs station (weak made hand)")
+            # No semi-bluff raises against stations — they don't fold
+
+        # Without draws: fold unless getting amazing odds or tiny bet
+        tiny_bet_frac = p.get("postflop.tiny_bet_fraction", 0.2) if p else 0.2
+        if equity >= eq_needed and to_call <= pot * tiny_bet_frac:  # very tiny bet
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.40, "Call weak hand getting great odds vs station")
+
+        if "fold" in allowed_actions:
+            return ("fold", 0, 0.75, "Fold weak hand facing bet")
+
+    # --- AIR: Fold (always vs stations — no bluffing into calling stations) ---
+    if strength == RelativeStrength.AIR:
+        # On river: always fold air facing a bet (draws are dead)
+        if street == "river":
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.90, "Fold air on river facing bet")
+
+        # On flop/turn: call only with strong draws that have sufficient equity
+        if has_strong_draw:
+            if equity >= eq_needed:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.45, "Call with strong draw (air made hand)")
+            # No bluff raises against stations — they call with anything
+
+        # Against calling stations: never bluff when facing a bet
+        if "fold" in allowed_actions:
+            return ("fold", 0, 0.90, "Fold air facing bet (no bluff vs station)")
+
+    # Fallback: call only if equity clearly justifies it, else fold
+    if "call" in allowed_actions and equity >= eq_needed * 1.05:
+        return ("call", int(to_call), 0.40, "Call (fallback)")
+    if "fold" in allowed_actions:
+        return ("fold", 0, 0.50, "Fold (fallback)")
+
+
+def _action_checked_to(
+    ctx: PipelineContext,
+    pot: float,
+    my_stack: float,
+    num_players: int,
+    street: str,
+    allowed_actions: list,
+    is_ip: bool,
+    is_wet: bool,
+    is_dry: bool,
+    is_paired: bool,
+    is_preflop_raiser: bool,
+    bluff_prob: float,
+    min_raise: int,
+    max_raise: int,
+    bb: float,
+) -> Tuple[str, int, float, str]:
+    """Select action when checked to us."""
+    strength = ctx.relative_strength
+    has_strong_draw = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+    has_combo_draw = ctx.draws.get("combo_draw", False)
+
+    # --- NUTS: Always bet/raise ---
+    if strength == RelativeStrength.NUTS:
+        if street == "river":
+            # T-OVERBET: Overbet the nuts on river vs stations
+            if ctx.should_overbet and "raise" in allowed_actions:
+                return ("raise", 0, 0.95, "Overbet the nuts on river vs station")
+            # Value bet the river
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.95, "Value bet the nuts on river")
+            if "check" in allowed_actions:
+                return ("check", 0, 0.80, "Check the nuts (can't bet)")
+        # Earlier streets: bet for value
+        if "raise" in allowed_actions:
+            return ("raise", 0, 0.90, "Bet the nuts for value")
+        if "check" in allowed_actions:
+            return ("check", 0, 0.70, "Check the nuts (can't bet)")
+
+    # --- STRONG: Bet for value ALWAYS against stations ---
+    if strength == RelativeStrength.STRONG:
+        p = ctx._profile
+        # Against stations: always bet strong hands.
+        # If SPR < threshold, just go all-in — they call with anything.
+        spr_shove_strong = p.postflop_spr_shove_strong() if p else 1.0
+        if ctx.spr < spr_shove_strong * 4 and "all_in" in allowed_actions:
+            return ("all_in", int(my_stack), 0.85, "All-in strong hand (low SPR vs station)")
+
+        # Value bet top-pair+ on river when checked to
+        if street == "river":
+            # T-OVERBET: River overbet with strong hand (EHS > 0.80)
+            if ctx.should_overbet and "raise" in allowed_actions:
+                return ("raise", 0, 0.90, "Overbet strong hand on river vs station")
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.90, "Value bet strong hand on river vs station")
+            if "check" in allowed_actions:
+                return ("check", 0, 0.70, "Check strong hand on river")
+        # Flop/turn: bet for value
+        if "raise" in allowed_actions:
+            return ("raise", 0, 0.85, "Bet strong hand for value vs station")
+        if "check" in allowed_actions:
+            return ("check", 0, 0.65, "Check strong hand")
+
+    # --- MEDIUM: Value bet against stations (they call with worse) ---
+    if strength == RelativeStrength.MEDIUM:
+        p = ctx._profile
+        # Against stations with low SPR: shove with any medium hand
+        spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
+        if ctx.spr < spr_shove_medium and "all_in" in allowed_actions:
+            return ("all_in", int(my_stack), 0.70, "All-in medium hand (low SPR vs station)")
+
+        # T-OVERBET: Range advantage c-bet (80%+ on dry boards as PFR)
+        if ctx.range_advantage and street == "flop" and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.80, "Range advantage c-bet on dry flop as PFR vs station")
+
+        # Against calling stations, bet medium hands for value on ALL streets
+        # C-bet as preflop raiser ~80% on dry boards
+        if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.75, "C-bet medium hand on dry flop as preflop raiser vs station")
+
+        # Multi-street plan: c-bet→check→call river
+        if (
+            is_preflop_raiser
+            and street == "turn"
+            and ctx.multi_street_plan == "check→call river"
+            and not is_wet
+        ):
+            if "check" in allowed_actions:
+                return ("check", 0, 0.60, "Check-back turn per multi-street plan (c-bet→check→call river)")
+
+        # Value bet medium hands on the river — stations call with much worse
+        if street == "river" and num_players <= 3:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.70, "Thin value bet medium hand on river vs station")
+
+        # Value bet medium hands on turn — stations call with worse
+        if street == "turn" and num_players <= 2 and is_ip:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.65, "Value bet medium hand on turn vs station in position")
+
+        # Check-back medium hands on wet boards without draws
+        if is_wet and not has_strong_draw:
+            if "check" in allowed_actions:
+                return ("check", 0, 0.60, "Check-back medium hand on wet board")
+
+        # With strong draws: bet as semi-bluff (has backup equity)
+        if has_combo_draw or has_strong_draw:
+            if is_ip and num_players <= 2 and "raise" in allowed_actions:
+                return ("raise", 0, 0.60, "Semi-bluff bet with strong draw")
+
+        # Bet medium hands in position on dry boards (stations call with worse)
+        if is_ip and not is_wet and "raise" in allowed_actions:
+            return ("raise", 0, 0.65, "Value bet medium hand in position vs station")
+
+        # OOP on dry board: still bet (stations call)
+        if not is_wet and "raise" in allowed_actions:
+            return ("raise", 0, 0.55, "Value bet medium hand OOP vs station")
+
+        if "check" in allowed_actions:
+            return ("check", 0, 0.55, "Check medium hand OOP")
+
+    # --- WEAK: Check mostly, only bet with draws against stations ---
+    if strength == RelativeStrength.WEAK:
+        # T-OVERBET: Showdown value bet (A-high 25-33% pot on dry river)
+        # On dry rivers, A-high beats enough of the station's calling range
+        # to justify a small value bet. They call with worse high cards and
+        # small pairs that they refuse to fold.
+        if ctx.should_showdown_value and "raise" in allowed_actions:
+            return ("raise", 0, 0.55, "Showdown value bet (A-high) on dry river vs station")
+
+        # S1: Selective scare-card bluff — 60-75% pot on dry river with scare card
+        # When the river completes a draw, opponents may fold medium hands.
+        # Only heads-up, PFR on dry board, river scare card present.
+        if ctx.scare_card_bluff and "raise" in allowed_actions:
+            bluff_size = int(pot * random.uniform(0.60, 0.75))
+            bluff_size = max(min_raise, min(bluff_size, max_raise))
+            return ("raise", bluff_size, 0.55,
+                    "S1: Scare-card bluff with weak hand on dry river (60-75% pot)")
+
+        # C-bet as preflop raiser on dry flop (but less often with weak hand)
+        # Against stations, only c-bet if we have some equity
+        if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
+            if has_strong_draw and "raise" in allowed_actions:
+                return ("raise", 0, 0.55, "C-bet with weak hand + draw on dry flop as PFR")
+
+        # With draws: bet as semi-bluff
+        if has_strong_draw and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.50, "Semi-bluff bet with draw")
+
+        # No pure bluffs against stations — they never fold
+
+        if "check" in allowed_actions:
+            return ("check", 0, 0.75, "Check weak hand")
+
+    # --- AIR: Check almost always vs stations (no bluffing) ---
+    if strength == RelativeStrength.AIR:
+        # S1: Selective scare-card bluff — 60-75% pot on dry river with scare card
+        # When the river completes a draw, opponents may fold medium hands.
+        # Only heads-up, PFR on dry board, river scare card present.
+        if ctx.scare_card_bluff and "raise" in allowed_actions:
+            bluff_size = int(pot * random.uniform(0.60, 0.75))
+            bluff_size = max(min_raise, min(bluff_size, max_raise))
+            return ("raise", bluff_size, 0.45,
+                    "S1: Scare-card bluff with air on dry river (60-75% pot)")
+
+        # C-bet bluff as preflop raiser — very rare against stations
+        # Only do it on dry flop heads-up if we have some backdoor equity
+        if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
+            # Against stations, skip c-bet bluffs — they don't fold
+            pass
+
+        # Bet with draw backing only (semi-bluff has equity)
+        if has_strong_draw and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.40, "Bet with draw backing")
+
+        # No pure bluffs against stations — they call everything
+
+        if "check" in allowed_actions:
+            return ("check", 0, 0.90, "Check air (no bluff vs station)")
+
+    # Fallback
+    if "check" in allowed_actions:
+        return ("check", 0, 0.50, "Check (fallback)")
+    if "fold" in allowed_actions:
+        return ("fold", 0, 0.50, "Fold (fallback)")
+
+
+# ---------------------------------------------------------------------------
+# Bet sizing (delegates to bet_sizing module)
+# ---------------------------------------------------------------------------
+
+def _stage_bet_sizing(
+    ctx: PipelineContext,
+    action: str,
+    pot: float,
+    current_bet: float,
+    my_stack: float,
+    street: str,
+    min_raise: int,
+    max_raise: int,
+    bb: float,
+    num_players: int,
+) -> int:
+    """Stage 7: Choose bet size using the bet_sizing module."""
+    if action == "all_in":
+        return int(my_stack)
+
+    # Build situation dict for bet_sizing.choose_size
+    is_bluff = ctx.bluff_triggered and ctx.relative_strength in (RelativeStrength.WEAK, RelativeStrength.AIR)
+    is_value = ctx.relative_strength in (RelativeStrength.NUTS, RelativeStrength.STRONG)
+    is_cbet = ctx.is_preflop_raiser and street == "flop" and ctx.is_checked_to
+    is_blocking = ctx.relative_strength == RelativeStrength.MEDIUM and not is_value
+
+    board_tex = ctx.board_texture
+    texture_str = "dry"
+    if board_tex:
+        if board_tex.wetness in (Wetness.WET, Wetness.EXTREMELY_WET):
+            texture_str = "wet"
+
+    situation = {
+        "street": street,
+        "pot_size": pot,
+        "hand_strength": ctx.hand_score,
+        "board_texture": texture_str,
+        "spr": ctx.spr,
+        "is_bluff": is_bluff,
+        "is_value": is_value,
+        "is_cbet": is_cbet,
+        "is_blocking": is_blocking,
+        "num_opponents": num_players - 1,
+        "bb": bb,
+        "position": "CO" if ctx.relative_strength != RelativeStrength.AIR else "MP",
+        "invested_ratio": 0.0,  # simplified
+        # T-OVERBET flags
+        "is_overbet": ctx.should_overbet,
+        "is_showdown_value": ctx.should_showdown_value,
+        "range_advantage": ctx.range_advantage,
+    }
+
+    size = choose_size(situation, min_raise, max_raise, profile=ctx._profile)
+    return size
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _bluff_probability(street: str, num_players: int, is_wet: bool,
+                       profile: Any = None) -> float:
+    """Calculate bluff probability based on context.
+
+    Uses profile.postflop_bluff_prob() when available, otherwise falls back
+    to the near-zero station-adjusted heuristic.
+    """
+    if profile is not None:
+        heads_up = num_players <= 2
+        prob = profile.postflop_bluff_prob(
+            heads_up=heads_up, is_wet=is_wet,
+            is_river=(street == "river"),
+        )
+        # Multiway: zero bluffing — no fold equity
+        if num_players >= 3:
+            return 0.00
+        return prob
+
+    # Fallback heuristic (station-adjusted, near-zero)
+    base = 0.02
+    street_mult = {"flop": 1.5, "turn": 0.8, "river": 0.2}
+    base *= street_mult.get(street, 1.0)
+    if num_players >= 3:
+        return 0.00
+    if is_wet:
+        return 0.00
+    return max(0.00, min(0.05, base))
+
+
+def _validate_action(action: str, allowed_actions: list, current_bet: float) -> str:
+    """Ensure the chosen action is legal. Fallback to safe defaults."""
+    if action in allowed_actions:
+        return action
+
+    # Action not allowed — find a legal fallback
+    if action == "raise" and "all_in" in allowed_actions:
+        return "all_in"
+    if action == "raise" and "call" in allowed_actions:
+        return "call"
+    if action == "call" and current_bet == 0 and "check" in allowed_actions:
+        return "check"
+    if action == "check" and "check" not in allowed_actions and "fold" in allowed_actions:
+        # We wanted to check but can only fold (shouldn't happen normally)
+        return "fold"
+
+    # Ultimate fallback
+    if current_bet == 0 and "check" in allowed_actions:
+        return "check"
+    if current_bet > 0 and "fold" in allowed_actions:
+        return "fold"
+    if "fold" in allowed_actions:
+        return "fold"
+
+    return action  # last resort
+
+
+# ---------------------------------------------------------------------------
+# Convenience: build table_state from common inputs
+# ---------------------------------------------------------------------------
+
+def make_table_state(
+    hole_cards: list,
+    board: list,
+    pot: float,
+    current_bet: float = 0,
+    my_stack: float = 1000,
+    position: str = "MP",
+    num_players: int = 2,
+    street: str = "flop",
+    allowed_actions: list = None,
+    is_preflop_raiser: bool = False,
+    bb: float = 10,
+    opponents_aggressive: bool = False,
+) -> Dict[str, Any]:
+    """Build a table_state dict from common inputs.
+
+    Computes min_raise and max_raise automatically if not provided.
+    """
+    if allowed_actions is None:
+        if current_bet > 0:
+            allowed_actions = ["fold", "call", "raise", "all_in"]
+        else:
+            allowed_actions = ["check", "raise", "all_in"]
+
+    min_raise = max(int(bb * 2), int(current_bet * 2)) if current_bet > 0 else int(bb * 2)
+    max_raise = int(my_stack)
+
+    return {
+        "hole_cards": hole_cards,
+        "board": board,
+        "pot": pot,
+        "current_bet": current_bet,
+        "my_stack": my_stack,
+        "position": position,
+        "num_players": num_players,
+        "street": street,
+        "allowed_actions": allowed_actions,
+        "is_preflop_raiser": is_preflop_raiser,
+        "bb": bb,
+        "min_raise": min_raise,
+        "max_raise": max_raise,
+        "opponents_aggressive": opponents_aggressive,
+    }

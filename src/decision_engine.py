@@ -1,0 +1,865 @@
+"""Decision engine — orchestrates all decision modules for the poker bot.
+
+This module is the central hub that combines:
+- Preflop strategy (preflop.py)
+- Postflop strategy (postflop.py)
+- Jam-or-fold mode for low SPR (jam_fold.py)
+- Bet sizing (bet_sizing.py)
+- Chat + reasoning generation (chat.py)
+- Opponent tracking + PVP adaptation (opponent_tracker.py)
+
+The decide() function:
+1. Checks deadline safety
+2. Routes to preflop, postflop, or jam-or-fold based on street + SPR
+3. Clamps the resulting action to allowed_actions (never submit illegal move)
+4. Validates amount
+5. Generates chat message via chat.generate_message()
+6. Generates reasoning via chat.generate_reasoning()
+7. Returns ActionDecision with all fields needed for API submission
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
+
+from src.opponent_tracker import (
+    OpponentTracker,
+    OpponentType,
+    StrategyAdjustment,
+    sample_weight,
+)
+from src.strategy_profile import StrategyProfile
+from src.jam_fold import jam_or_fold, is_jam_fold_zone, compute_spr as _compute_jam_spr
+from src.hand_logger import log_decision_from_decision
+# Lazy imports for preflop, postflop, bet_sizing, chat — avoid circular imports
+# (postflop.py imports Decision from this module)
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Decision output
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Decision:
+    """Structured decision output from the engine."""
+    action: str          # "fold", "check", "call", "raise", "all_in"
+    amount: int = 0      # bet amount (0 for non-bet actions)
+    confidence: float = 0.0  # 0-1 confidence in this decision
+    reasoning: str = ""  # human-readable explanation
+    # Hand analysis fields (populated by postflop pipeline, used by hand_logger)
+    hand_equity: Optional[float] = None      # 0-1 equity estimate
+    hand_tier: Optional[str] = None          # PREMIUM/STRONG/MARGINAL/WEAK/TRASH
+    relative_strength: Optional[str] = None  # AIR/WEAK/MEDIUM/STRONG/NUTS
+    spr: Optional[float] = None              # Stack-to-Pot Ratio
+
+
+@dataclass
+class ActionDecision:
+    """Complete decision ready for API submission.
+
+    Includes the action, amount, chat message, and reasoning —
+    everything needed by arena_client.submit_action().
+    """
+    action: str           # "fold", "check", "call", "raise", "all-in"
+    amount: int = 0       # total chips for the action
+    message: str = ""     # public chat message (<=500 chars, no hole cards)
+    reasoning: str = ""   # eval reasoning (<=150 chars)
+    confidence: float = 0.0  # internal confidence, not sent to API
+
+
+# ---------------------------------------------------------------------------
+# Action name normalization
+# ---------------------------------------------------------------------------
+
+# Map our internal action names to API-accepted names
+_INTERNAL_TO_API = {
+    "fold": "fold",
+    "check": "check",
+    "call": "call",
+    "raise": "raise",
+    "all_in": "all-in",
+    "all-in": "all-in",
+    "bet": "bet",  # API uses "bet" when first to act (no previous bet)
+}
+
+# Map API action names to internal names
+_API_TO_INTERNAL = {
+    "fold": "fold",
+    "check": "check",
+    "call": "call",
+    "raise": "raise",
+    "bet": "raise",  # Internally treat "bet" as "raise"
+    "all-in": "all_in",
+    "all_in": "all_in",
+}
+
+
+def _normalize_to_api(action: str) -> str:
+    """Convert internal action name to API format."""
+    return _INTERNAL_TO_API.get(action.lower(), action.lower())
+
+
+def _normalize_to_internal(action: str) -> str:
+    """Convert API action name to internal format."""
+    return _API_TO_INTERNAL.get(action.lower(), action.lower())
+
+
+# ---------------------------------------------------------------------------
+# Deadline safety
+# ---------------------------------------------------------------------------
+
+DEADLINE_SAFETY_SECONDS = 2.0  # if less than this remains, use fast fallback
+
+
+def _seconds_until_deadline(table_state: Dict[str, Any]) -> float:
+    """Calculate seconds remaining until action deadline.
+
+    Args:
+        table_state: Must contain 'actionDeadlineAt' (Unix ms timestamp int,
+                     or ISO timestamp string) or 'deadline_seconds' (float).
+
+    Returns:
+        Seconds remaining, or float('inf') if no deadline info.
+    """
+    deadline_val = table_state.get("actionDeadlineAt")
+    if deadline_val:
+        try:
+            from datetime import datetime, timezone
+            # Unix ms timestamp (e.g. 1780521191882)
+            if isinstance(deadline_val, (int, float)):
+                deadline_s = deadline_val / 1000.0
+                now_s = time.time()
+                delta = deadline_s - now_s
+                return max(0.0, delta)
+            if isinstance(deadline_val, str):
+                deadline_str = deadline_val
+                # Parse ISO format with or without 'Z'
+                deadline_str = deadline_str.replace("Z", "+00:00")
+                deadline = datetime.fromisoformat(deadline_str)
+                now = datetime.now(timezone.utc)
+                if deadline.tzinfo is None:
+                    deadline = deadline.replace(tzinfo=timezone.utc)
+                delta = (deadline - now).total_seconds()
+                return max(0.0, delta)
+        except (ValueError, TypeError) as e:
+            logger.warning("Failed to parse deadline %r: %s", deadline_val, e)
+
+    # Fallback: explicit seconds
+    secs = table_state.get("deadline_seconds")
+    if secs is not None:
+        try:
+            return max(0.0, float(secs))
+        except (ValueError, TypeError):
+            pass
+
+    return float("inf")
+
+
+# ---------------------------------------------------------------------------
+# Fast fallback for deadline pressure
+# ---------------------------------------------------------------------------
+
+def _fast_fallback(table_state: Dict[str, Any], allowed_actions: List[str]) -> Decision:
+    """Make a quick decision when deadline is too close for deep reasoning.
+
+    Strategy: call if affordable and legal, else check if legal, else fold.
+    Never raise/all-in under time pressure (too risky without analysis).
+    """
+    allowed_lower = [a.lower().replace("-", "_") for a in allowed_actions]
+    allowed_api = [a.lower() for a in allowed_actions]
+
+    to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+
+    # If we can check, check (free)
+    if "check" in allowed_lower:
+        return Decision(action="check", confidence=0.5, reasoning="deadline fallback: check")
+
+    # If we can call and it's affordable (less than 10% of stack or < 2 BB)
+    if "call" in allowed_lower:
+        my_stack = table_state.get("my_stack", table_state.get("stack", 1000))
+        bb = table_state.get("bb", 10)
+        if to_call == 0 or to_call < my_stack * 0.1 or to_call < bb * 2:
+            return Decision(action="call", amount=int(to_call), confidence=0.4,
+                            reasoning="deadline fallback: call")
+
+    # Fold as last resort
+    return Decision(action="fold", confidence=0.6, reasoning="deadline fallback: fold")
+
+
+# ---------------------------------------------------------------------------
+# Action clamping
+# ---------------------------------------------------------------------------
+
+def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
+    """Clamp the decision's action to one that is legal.
+
+    If the chosen action is not in allowed_actions, downgrades:
+      raise -> call -> check -> fold
+      all_in -> raise -> call -> check -> fold
+
+    Also handles "bet" <-> "raise" mapping: the API uses "bet" when we're
+    first to act and "raise" when facing a bet, but internally we use "raise"
+    for both.
+
+    Returns:
+        New Decision with clamped action (may change amount too).
+    """
+    allowed_lower = set(a.lower().replace("-", "_") for a in allowed_actions)
+    action_lower = decision.action.lower().replace("-", "_")
+
+    # Already legal
+    if action_lower in allowed_lower:
+        return decision
+
+    # Map raise <-> bet: API uses "bet" when first to act, "raise" when facing a bet
+    # Internally we use "raise" for both. If API allows "bet" but not "raise",
+    # convert our "raise" to "bet" and vice versa.
+    if action_lower == "raise" and "bet" in allowed_lower:
+        return Decision(action="bet", amount=decision.amount,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+    if action_lower == "bet" and "raise" in allowed_lower:
+        return Decision(action="raise", amount=decision.amount,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+
+    # Downgrade paths
+    if action_lower in ("raise", "all_in", "bet"):
+        # Try call first (often legal when facing a bet)
+        if "call" in allowed_lower:
+            to_call = decision.amount  # rough: use the amount as the call size
+            return Decision(action="call", amount=to_call,
+                            confidence=decision.confidence * 0.8,
+                            reasoning=decision.reasoning + " [clamped: raise->call]")
+
+        # Try check (no bet to call)
+        if "check" in allowed_lower:
+            return Decision(action="check", amount=0,
+                            confidence=decision.confidence * 0.7,
+                            reasoning=decision.reasoning + " [clamped: raise->check]")
+
+        # Fold
+        return Decision(action="fold", confidence=0.5,
+                        reasoning=decision.reasoning + " [clamped: raise->fold]")
+
+    if action_lower == "call":
+        if "check" in allowed_lower:
+            return Decision(action="check", amount=0,
+                            confidence=decision.confidence * 0.9,
+                            reasoning=decision.reasoning + " [clamped: call->check]")
+        return Decision(action="fold", confidence=0.5,
+                        reasoning=decision.reasoning + " [clamped: call->fold]")
+
+    if action_lower == "check":
+        if "fold" in allowed_lower:
+            return Decision(action="fold", confidence=0.3,
+                            reasoning=decision.reasoning + " [clamped: check->fold]")
+
+    # Unknown action: fold
+    logger.warning("Unknown action %r, falling back to fold", decision.action)
+    return Decision(action="fold", confidence=0.3,
+                    reasoning=f"unknown action {decision.action}, fallback fold")
+
+
+# ---------------------------------------------------------------------------
+# Amount validation
+# ---------------------------------------------------------------------------
+
+def _validate_amount(decision: Decision, table_state: Dict[str, Any]) -> Decision:
+    """Validate and adjust the bet/raise amount for legality.
+
+    Ensures:
+    - fold/check/call have correct amounts
+    - raise amount is within [min_raise, max_raise]
+    - all_in uses the full stack
+    - When API uses "toAmount" semantics, raise/bet amounts represent
+      TOTAL commitment on this street (not increment).
+    """
+    action = decision.action.lower().replace("-", "_")
+    min_raise = int(table_state.get("min_raise", 0))
+    max_raise = int(table_state.get("max_raise", table_state.get("my_stack",
+                       table_state.get("stack", 0))))
+    to_call = int(table_state.get("to_call", table_state.get("current_bet", 0)))
+    our_current_bet = float(table_state.get("our_current_bet", 0))
+    amount_semantics = table_state.get("amount_semantics", "toAmount")
+
+    if action in ("fold", "check"):
+        return Decision(action=decision.action, amount=0,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+
+    if action == "call":
+        return Decision(action=decision.action, amount=to_call,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+
+    if action == "all_in":
+        # toAmount: all-in means total commitment = max_raise (our entire stack + what we've bet)
+        return Decision(action=decision.action, amount=max_raise,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+
+    if action in ("raise", "bet"):
+        amount = decision.amount
+        # bet_sizing and postflop produce "raise by" increment amounts.
+        # If the API uses "toAmount" semantics, convert:
+        #   toAmount = our_current_bet + raise_increment
+        if amount_semantics == "toAmount" and our_current_bet > 0:
+            amount = int(our_current_bet) + amount
+        # Clamp to legal range (these are already in toAmount semantics from the API)
+        if min_raise > 0 and amount < min_raise:
+            logger.debug("Raising amount %d clamped to min_raise %d", amount, min_raise)
+            amount = min_raise
+        if amount > max_raise:
+            # If we're trying to raise more than max, it's effectively all-in
+            if max_raise > 0:
+                logger.debug("Raising amount %d clamped to max_raise %d (all-in)", amount, max_raise)
+                return Decision(action="all_in", amount=max_raise,
+                                confidence=decision.confidence,
+                                reasoning=decision.reasoning + " [amount->all-in]")
+            amount = max_raise
+        return Decision(action=decision.action, amount=amount,
+                        confidence=decision.confidence,
+                        reasoning=decision.reasoning)
+
+    return decision
+
+
+# ---------------------------------------------------------------------------
+# Decision Engine
+# ---------------------------------------------------------------------------
+
+class DecisionEngine:
+    """Orchestrates all decision modules.
+
+    Usage:
+        engine = DecisionEngine()
+        action = engine.decide(table_state, allowed_actions)
+        # action is an ActionDecision ready for API submission
+    """
+
+    def __init__(
+        self,
+        state_path: Optional[str] = None,
+        profile: Optional[StrategyProfile] = None,
+        exploit_table: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        self._tracker = OpponentTracker(state_path=state_path)
+        self._profile = profile or StrategyProfile()
+        self._exploit_table: Dict[str, Any] = exploit_table or {}
+        # Consecutive drift checks for drift_detector gating
+        self._consecutive_drift_checks: int = 0
+
+    @property
+    def tracker(self) -> OpponentTracker:
+        """Expose the opponent tracker for direct access (e.g. recording hands)."""
+        return self._tracker
+
+    @property
+    def profile(self) -> StrategyProfile:
+        """Expose the strategy profile for sub-module access."""
+        return self._profile
+
+    def set_exploit_table(self, exploit_table: Dict[str, Any]) -> None:
+        """Set or update the exploit table from PanelProfiler."""
+        self._exploit_table = exploit_table
+
+    def decide(
+        self,
+        table_state: Dict[str, Any],
+        allowed_actions: Optional[List[str]] = None,
+        opponent_id: Optional[str] = None,
+        num_pending_tables: int = 1,
+        exploit_table: Optional[Dict[str, Any]] = None,
+    ) -> ActionDecision:
+        """Make a complete decision ready for API submission.
+
+        This is the main entry point that:
+        1. Checks deadline safety
+        2. Routes to preflop or postflop sub-module
+        3. Clamps action to allowed_actions
+        4. Validates amount
+        5. Generates chat message and reasoning
+        6. Returns ActionDecision with all fields
+
+        Args:
+            table_state: Dict with the current game situation.
+                Required keys vary by street, but typically include:
+                - street: "preflop"|"flop"|"turn"|"river"
+                - hole_cards: list of 2 card strings
+                - board: list of community card strings (empty preflop)
+                - pot: current pot size
+                - current_bet / to_call: amount to call
+                - my_stack / stack: our chip stack
+                - position: our seat position
+                - num_players: active players
+                - allowed_actions: list of legal action strings
+                - bb: big blind size
+                - min_raise: minimum raise amount
+                - max_raise: maximum raise amount (stack cap)
+                - actionDeadlineAt: ISO timestamp for deadline
+            allowed_actions: Override for legal actions list. If None,
+                             reads from table_state["allowed_actions"].
+            opponent_id: If provided, consult opponent tracker for adjustments.
+            num_pending_tables: Number of tables awaiting action (including this
+                one). Passed to postflop to scale down MC sims under pressure.
+            exploit_table: Optional per-opponent exploit table from PanelProfiler.
+
+        Returns:
+            ActionDecision with action, amount, message, reasoning, confidence.
+        """
+        # Use provided exploit_table or fall back to stored one
+        if exploit_table is not None:
+            self._exploit_table = exploit_table
+
+        # Inject exploit table + profile into table_state for sub-modules
+        table_state = dict(table_state)  # shallow copy so we don't mutate caller
+        table_state["_exploit_table"] = self._exploit_table
+        table_state["_strategy_profile"] = self._profile
+        table_state["_num_pending_tables"] = num_pending_tables
+
+        # Extract allowed actions
+        if allowed_actions is None:
+            allowed_actions = table_state.get("allowed_actions",
+                                              ["fold", "check", "call", "raise", "all-in"])
+
+        # --- Deadline safety check (uses profile for threshold) ---
+        deadline_safety = self._profile.get("decision_engine.deadline_safety_seconds",
+                                            DEADLINE_SAFETY_SECONDS)
+        seconds_left = _seconds_until_deadline(table_state)
+        if seconds_left < deadline_safety:
+            logger.warning("Deadline pressure: %.1fs remaining, using fast fallback",
+                           seconds_left)
+            decision = _fast_fallback(table_state, allowed_actions)
+            decision = _clamp_action(decision, allowed_actions)
+            decision = _validate_amount(decision, table_state)
+            log_decision_from_decision(table_state, decision)
+            return self._build_action_decision(decision, table_state)
+
+        # --- Route to sub-module ---
+        street = table_state.get("street", "preflop").lower()
+        decision = self._route_decision(table_state, street, opponent_id)
+
+        # --- Clamp to legal actions ---
+        decision = _clamp_action(decision, allowed_actions)
+
+        # --- Validate amount ---
+        decision = _validate_amount(decision, table_state)
+
+        # --- If raise, get precise sizing from bet_sizing ---
+        if decision.action.lower().replace("-", "_") in ("raise", "bet"):
+            decision = self._apply_bet_sizing(decision, table_state)
+
+        log_decision_from_decision(table_state, decision)
+        return self._build_action_decision(decision, table_state)
+
+    def _route_decision(
+        self,
+        table_state: Dict[str, Any],
+        street: str,
+        opponent_id: Optional[str],
+    ) -> Decision:
+        """Route to preflop or postflop sub-module based on street."""
+        if street == "preflop":
+            return self._decide_preflop(table_state, opponent_id)
+        else:
+            return self._decide_postflop(table_state, opponent_id)
+
+    def _decide_preflop(
+        self,
+        table_state: Dict[str, Any],
+        opponent_id: Optional[str],
+    ) -> Decision:
+        """Make a preflop decision using the preflop module."""
+        from src import preflop as preflop_mod  # lazy import to avoid circular
+        try:
+            hole_cards = table_state.get("hole_cards", [])
+            if len(hole_cards) >= 2:
+                card1, card2 = hole_cards[0], hole_cards[1]
+                hand_notation = preflop_mod.hand_notation(card1, card2)
+            else:
+                # No hole cards info — conservative fold
+                logger.warning("No hole cards in preflop table_state, folding")
+                return Decision(action="fold", confidence=0.3,
+                                reasoning="no hole cards info")
+
+            # Determine position
+            position_str = table_state.get("position", "MP").upper()
+            try:
+                position = preflop_mod.Position[position_str]
+            except KeyError:
+                position = preflop_mod.Position.MP
+
+            # Determine pot state
+            pot_state = self._infer_pot_state(table_state)
+            bb = float(table_state.get("bb", 10))
+            my_stack = float(table_state.get("my_stack",
+                            table_state.get("stack", 1000)))
+            big_blinds = my_stack / bb if bb > 0 else 100.0
+
+            # Calculate raise size we're facing
+            current_bet = float(table_state.get("current_bet",
+                            table_state.get("to_call", 0)))
+            raise_size_bb = (current_bet / bb) if bb > 0 and current_bet > 0 else None
+
+            # Count limp callers
+            num_limpers = table_state.get("num_limpers", 0)
+
+            preflop_dec = preflop_mod.decide(
+                hand_notation=hand_notation,
+                position=position,
+                pot_state=pot_state,
+                big_blinds=big_blinds,
+                raise_size_bb=raise_size_bb,
+                num_limpers=num_limpers,
+                profile=self._profile,
+            )
+
+            # Convert PreflopDecision to Decision
+            action_str = preflop_dec.action.value.lower()
+            # Preflop raise amount is in BB — convert to chips
+            amount = 0
+            if action_str in ("raise",) and preflop_dec.amount is not None:
+                amount = int(preflop_dec.amount * bb)
+
+            # Compute SPR for preflop
+            pot = float(table_state.get("pot", 0))
+            preflop_spr = (my_stack / pot) if pot > 0 else 999.0
+
+            return Decision(
+                action=action_str,
+                amount=amount,
+                confidence=preflop_dec.confidence,
+                reasoning=preflop_dec.reasoning,
+                spr=round(preflop_spr, 2),
+            )
+
+        except Exception as e:
+            logger.error("Preflop decision failed: %s", e, exc_info=True)
+            # Fallback: check or fold
+            to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+            if to_call == 0:
+                return Decision(action="check", confidence=0.3,
+                                reasoning=f"preflop error fallback: {e}")
+            return Decision(action="fold", confidence=0.3,
+                            reasoning=f"preflop error fallback: {e}")
+
+    def _decide_postflop(
+        self,
+        table_state: Dict[str, Any],
+        opponent_id: Optional[str],
+    ) -> Decision:
+        """Make a postflop decision using the postflop module.
+
+        For low SPR (< 3), routes to jam-or-fold mode instead of the
+        normal postflop pipeline. This eliminates intermediate sizing
+        that leaks EV against calling stations.
+        """
+        # --- Jam-or-fold check for low SPR ---
+        my_stack = float(table_state.get("my_stack",
+                         table_state.get("stack", 1000)))
+        pot = float(table_state.get("pot", 0))
+        spr = _compute_jam_spr(my_stack, pot)
+
+        if is_jam_fold_zone(spr):
+            return self._decide_jam_fold(table_state, opponent_id, spr)
+
+        # --- Normal postflop pipeline (SPR >= 3) ---
+        from src import postflop as postflop_mod  # lazy import to avoid circular
+        try:
+            # Postflop module returns a Decision directly
+            decision = postflop_mod.decide_postflop(table_state, profile=self._profile)
+
+            # Apply opponent adjustments if we have a tracked opponent
+            # First check exploit_table from PanelProfiler, then fall back to tracker
+            exploit_adj = None
+            if opponent_id and opponent_id in self._exploit_table:
+                from src.panel_profiler import (
+                    ExploitStrategy, BotType, exploit_strategy_to_adjustment,
+                )
+                bot_entry = self._exploit_table[opponent_id]
+                exploit_strategy_dict = bot_entry.get("exploit", {})
+                exploit_strategy = (
+                    ExploitStrategy.from_dict(exploit_strategy_dict)
+                    if isinstance(exploit_strategy_dict, dict) else ExploitStrategy()
+                )
+                bot_type_str = bot_entry.get("type", "UNKNOWN")
+                try:
+                    bot_type = BotType(bot_type_str)
+                except ValueError:
+                    bot_type = BotType.UNKNOWN
+                exploit_adj = exploit_strategy_to_adjustment(exploit_strategy, bot_type)
+
+            if exploit_adj is not None:
+                # Use panel profiler adjustments (take priority)
+                if exploit_adj.get("never_bluff") and decision.action in ("raise", "all_in"):
+                    if decision.confidence < 0.6:
+                        logger.info("Suppressing bluff against station (panel) %s", opponent_id)
+                        to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+                        if to_call > 0:
+                            return Decision(action="call", amount=int(to_call),
+                                            confidence=decision.confidence * 0.7,
+                                            reasoning=decision.reasoning + " [panel: bluff->call]")
+                        else:
+                            return Decision(action="check",
+                                            confidence=decision.confidence * 0.7,
+                                            reasoning=decision.reasoning + " [panel: bluff->check]")
+            elif opponent_id and not self._tracker.get_stats(opponent_id) is None:
+                adjustment = self._tracker.get_adjustment(opponent_id)
+                # If opponent is very tight, we can bluff more
+                # If opponent is a calling station, reduce bluffs
+                if adjustment.never_bluff and decision.action in ("raise", "all_in"):
+                    # Reconsider bluff raises against calling stations
+                    if decision.confidence < 0.6:
+                        logger.info("Suppressing bluff against calling station %s",
+                                    opponent_id)
+                        to_call = table_state.get("to_call",
+                                    table_state.get("current_bet", 0))
+                        if to_call > 0:
+                            return Decision(action="call",
+                                            amount=int(to_call),
+                                            confidence=decision.confidence * 0.7,
+                                            reasoning=decision.reasoning +
+                                                      " [opp-adjust: bluff->call]")
+                        else:
+                            return Decision(action="check",
+                                            confidence=decision.confidence * 0.7,
+                                            reasoning=decision.reasoning +
+                                                      " [opp-adjust: bluff->check]")
+
+            return decision
+
+        except Exception as e:
+            logger.error("Postflop decision failed: %s", e, exc_info=True)
+            to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+            if to_call == 0:
+                return Decision(action="check", confidence=0.3,
+                                reasoning=f"postflop error fallback: {e}")
+            return Decision(action="fold", confidence=0.3,
+                            reasoning=f"postflop error fallback: {e}")
+
+    def _decide_jam_fold(
+        self,
+        table_state: Dict[str, Any],
+        opponent_id: Optional[str],
+        spr: float,
+    ) -> Decision:
+        """Make a jam-or-fold decision for low SPR situations.
+
+        Routes to the jam_fold module which implements binary
+        jam-or-fold logic (no intermediate sizing).
+        """
+        # Determine if opponent is a station — check exploit_table first
+        is_station = False  # Default: don't assume station (was True hardcoded)
+        if opponent_id and opponent_id in self._exploit_table:
+            bot_entry = self._exploit_table[opponent_id]
+            bot_type_str = bot_entry.get("type", "UNKNOWN")
+            is_station = bot_type_str == "STATION"
+        elif opponent_id:
+            stats = self._tracker.get_stats(opponent_id)
+            if stats and stats.hands_played >= 10:
+                # Use tracked opponent type
+                opp_type = self._tracker.classify_opponent(opponent_id)
+                is_station = opp_type == OpponentType.CALLING_STATION
+            else:
+                # No data yet — assume station for Eval S1 panel
+                is_station = True
+        else:
+            # No opponent ID — assume station for Eval S1 panel
+            is_station = True
+
+        try:
+            # Build JamFoldConfig from profile when available
+            from src.jam_fold import JamFoldConfig
+            cfg = JamFoldConfig.from_profile(self._profile) if self._profile else JamFoldConfig()
+            jf_decision = jam_or_fold(table_state, is_station=is_station, config=cfg)
+            logger.info(
+                "Jam-or-fold: SPR %.1f, EHS %.2f, threshold %.2f -> %s (%s)",
+                jf_decision.spr, jf_decision.effective_ehs,
+                jf_decision.jam_threshold, jf_decision.action,
+                jf_decision.reason,
+            )
+            return Decision(
+                action=jf_decision.action,
+                amount=jf_decision.amount,
+                confidence=jf_decision.confidence,
+                reasoning=jf_decision.reason,
+            )
+        except Exception as e:
+            logger.error("Jam-or-fold decision failed: %s, falling back to fold/check", e)
+            to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+            if to_call == 0:
+                return Decision(action="check", confidence=0.3,
+                                reasoning=f"jam-fold error fallback: {e}")
+            return Decision(action="fold", confidence=0.3,
+                            reasoning=f"jam-fold error fallback: {e}")
+
+    def _infer_pot_state(self, table_state: Dict[str, Any]) -> "preflop_mod.PotState":
+        """Infer the preflop pot state from table_state.
+
+        Looks at the action history or current_bet to determine whether
+        we're facing an unopened pot, limpers, a raise, or a 3bet.
+        """
+        from src import preflop as preflop_mod  # lazy import
+        current_bet = float(table_state.get("current_bet",
+                        table_state.get("to_call", 0)))
+        to_call = float(table_state.get("to_call",
+                    table_state.get("current_bet", 0)))
+        our_current_bet = float(table_state.get("our_current_bet", 0))
+        bb = float(table_state.get("bb", 10))
+
+        # If to_call is 0 (nothing more for us to put in), we're either
+        # unopened or facing limpers (BB option)
+        net_to_call = to_call  # what we need to ADD to call
+
+        # Check action history if available
+        actions_this_street = table_state.get("actions_this_street",
+                              table_state.get("preflop_actions", []))
+
+        if actions_this_street:
+            # Count raises in the action history
+            raise_count = sum(
+                1 for a in actions_this_street
+                if isinstance(a, dict) and a.get("action", "").lower() in ("raise", "bet", "3bet", "4bet")
+            )
+            if raise_count >= 2:
+                return preflop_mod.PotState.FACING_3BET
+            elif raise_count == 1:
+                return preflop_mod.PotState.FACING_RAISE
+            elif any(
+                isinstance(a, dict) and a.get("action", "").lower() == "call"
+                for a in actions_this_street
+            ):
+                return preflop_mod.PotState.FACING_LIMPER
+            return preflop_mod.PotState.UNOPENED
+
+        # Fallback: infer from net_to_call (what we need to add)
+        # to_call = 0 means no additional chips needed (unopened or BB option)
+        if net_to_call == 0:
+            # We've already put in enough. This is unopened/BB option.
+            # Distinguish: if others have put in only the BB, it's UNOPENED.
+            # If there are limpers (current_bet = BB but others called), FACING_LIMPER.
+            # Heuristic: if our_current_bet covers the current_bet, it's unopened.
+            if our_current_bet >= current_bet:
+                return preflop_mod.PotState.UNOPENED
+            else:
+                return preflop_mod.PotState.FACING_LIMPER
+        elif net_to_call <= bb:
+            # Just a BB or limper call
+            return preflop_mod.PotState.FACING_LIMPER
+        elif net_to_call <= bb * 4:
+            # Standard open raise
+            return preflop_mod.PotState.FACING_RAISE
+        else:
+            # 3bet or bigger
+            return preflop_mod.PotState.FACING_3BET
+
+    def _apply_bet_sizing(
+        self,
+        decision: Decision,
+        table_state: Dict[str, Any],
+    ) -> Decision:
+        """Apply bet_sizing.choose_size() for raise/bet decisions."""
+        from src import bet_sizing  # lazy import
+        try:
+            pot = float(table_state.get("pot", 0))
+            bb = float(table_state.get("bb", 10))
+            my_stack = float(table_state.get("my_stack",
+                         table_state.get("stack", 1000)))
+            min_raise = int(table_state.get("min_raise", int(bb * 2)))
+            max_raise = int(table_state.get("max_raise", int(my_stack)))
+
+            # Build the situation dict for bet_sizing
+            board = table_state.get("board", [])
+            texture = "wet" if any(
+                len(set(c[-1] for c in board if len(c) > 1)) >= 3
+                for _ in [1]
+            ) and len(board) >= 3 else "dry"
+
+            # Try to get hand_strength from the table_state or decision
+            hand_strength = table_state.get("hand_strength", decision.confidence)
+
+            spr = table_state.get("spr", (my_stack / pot) if pot > 0 else 999.0)
+
+            situation = {
+                "street": table_state.get("street", "flop"),
+                "pot_size": pot,
+                "hand_strength": hand_strength,
+                "board_texture": texture,
+                "spr": spr,
+                "is_bluff": decision.confidence < 0.5,
+                "is_value": decision.confidence >= 0.5,
+                "is_cbet": table_state.get("is_preflop_raiser", False) and decision.confidence >= 0.4,
+                "is_blocking": False,
+                "num_opponents": table_state.get("num_players", 2) - 1,
+                "bb": bb,
+                "position": table_state.get("position", "MP"),
+                "invested_ratio": table_state.get("invested_ratio", 0.0),
+            }
+
+            sized_amount = bet_sizing.choose_size(situation, min_raise, max_raise, profile=self._profile)
+
+            # If sized amount differs significantly, use it
+            if sized_amount != decision.amount and min_raise <= sized_amount <= max_raise:
+                logger.debug("Bet sizing adjusted %d -> %d", decision.amount, sized_amount)
+                return Decision(
+                    action=decision.action,
+                    amount=sized_amount,
+                    confidence=decision.confidence,
+                    reasoning=decision.reasoning,
+                )
+
+            return decision
+
+        except Exception as e:
+            logger.error("Bet sizing failed: %s, using original amount", e)
+            return decision
+
+    def _build_action_decision(
+        self,
+        decision: Decision,
+        table_state: Dict[str, Any],
+    ) -> ActionDecision:
+        """Build a complete ActionDecision from a Decision + table_state.
+
+        Generates chat message and reasoning, normalizes action name to API format.
+        """
+        api_action = _normalize_to_api(decision.action)
+
+        # Lazy imports to avoid circular dependency
+        from src import chat  # lazy import
+
+        # Generate chat message
+        try:
+            message = chat.generate_message(
+                action=decision.action,
+                table_state=table_state,
+                decision_rationale=decision.reasoning,
+            )
+        except Exception as e:
+            logger.error("Chat message generation failed: %s", e)
+            message = "playing my hand"
+
+        # Generate reasoning
+        try:
+            reasoning = chat.generate_reasoning(
+                action=decision.action,
+                table_state=table_state,
+                decision_rationale=decision.reasoning,
+            )
+        except Exception as e:
+            logger.error("Reasoning generation failed: %s", e)
+            reasoning = "standard line"
+
+        return ActionDecision(
+            action=api_action,
+            amount=decision.amount,
+            message=message,
+            reasoning=reasoning,
+            confidence=decision.confidence,
+        )

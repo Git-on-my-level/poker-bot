@@ -1,0 +1,280 @@
+# strategy_profile.yaml — version-controlled, hot-reloadable
+# All decision thresholds for the Scaling Forever poker bot.
+# Modify values here and call StrategyProfile.reload_if_valid() (or restart) — no code changes needed.
+
+version: "v2-wide-vpip"
+description: "T-WIDE: 35-45% VPIP vs calling stations (Range Foundry E13 style)"
+
+# ---------------------------------------------------------------------------
+# Equity thresholds — used by decision_engine.py and postflop.py
+# ---------------------------------------------------------------------------
+equity:
+  mc_simulations: 300
+  mc_min_simulations: 50
+  all_in_threshold: 0.82
+  jam_threshold_spr3: 0.60          # jam threshold when SPR < 3
+  jam_threshold_spr2: 0.55          # jam threshold when SPR < 2
+  value_bet_threshold: 0.65
+  call_threshold: 0.50              # IRON VIPER: raised from 0.40 — fold more marginal hands
+  bluff_threshold: 0.15
+  min_bluff_freq: 0.03              # minimum 3% bluff frequency to prevent counter-exploitation
+  premium_equity_override: 0.85
+  strong_equity_override: 0.75
+  weak_equity_floor: 0.20
+  air_to_weak_threshold: 0.40         # equity threshold to promote AIR → WEAK
+
+# ---------------------------------------------------------------------------
+# Preflop — from preflop.py
+# ---------------------------------------------------------------------------
+preflop:
+  vpip_target_station: 0.40         # 40% VPIP vs stations
+  vpip_target_tag: 0.25
+  vpip_target_rock: 0.20
+  open_all_pairs: true              # open 22+ from every position vs stations
+  open_suited_aces: true
+  open_suited_connectors_ip: true
+
+  # Open-raise sizes by position (in big blinds)
+  open_sizes:
+    UTG: 3.0
+    MP: 2.75
+    CO: 2.5
+    BTN: 2.2
+    SB: 2.5
+    BB: 0                            # check option
+
+  3bet_multiplier_station: 4.5      # 4-5x vs stations
+  3bet_multiplier_standard: 3.0
+  iso_raise_per_limper: 2.5         # BB per limper for isolation
+
+  # T-WIDE: 3-bet sizing 4-5x vs stations (they don't fold, charge more)
+  threebet_multiplier: 4.0       # 4x the raise (was 3x)
+  fourbet_multiplier: 2.5        # 2.5x the 3bet
+
+  # T-WIDE: Iso-raises +2-3 BB per limper (thin the field vs stations)
+  # Base: 2 BB per limper, +0.5 BB per additional limper
+  limper_add_bb: 2.5             # avg +2-3 BB per limper (was 1.0)
+
+  # Stack-depth category thresholds (in big blinds)
+  short_stack_threshold: 20
+  deep_stack_threshold: 50
+
+  # Sklansky group caps by stack depth
+  short_stack_max_group: 4
+  deep_stack_max_group: 6
+
+# ---------------------------------------------------------------------------
+# Postflop — from postflop.py and bet_sizing.py
+# ---------------------------------------------------------------------------
+postflop:
+  cbet_freq:
+    dry_board_range_advantage: 0.80   # high c-bet with range advantage
+    dry_board_no_advantage: 0.55
+    wet_board: 0.40
+    # Legacy keys
+    dry: 0.75
+    wet: 0.45
+
+  jam_spr_threshold: 3.0              # enter jam-or-fold mode below this SPR
+
+  # Bet sizing as fraction of pot
+  sizing:
+    value_station: [0.75, 1.0, 1.25, 1.5, 2.0]   # pot multiples, overbet vs stations
+    value_standard: [0.50, 0.75, 1.0]
+    bluff: [0.33, 0.50]
+    river_overbet_station: [1.25, 1.5, 2.0]       # overbet river vs stations
+    river_thin_value: [0.25, 0.33, 0.50]          # showdown value bets (A-high etc)
+    showdown_value: [0.25, 0.33]                  # ace-high bets on dry rivers
+    # Legacy keys
+    value: [0.75, 1.0, 1.5]
+    jam_spr_threshold: 3.0
+
+  # All-in / shove triggers (from bet_sizing.py)
+  spr_shove_strong: 1.0                # SPR < this * 4 → shove strong hands
+  spr_shove_medium: 2.5                # SPR < this → shove medium hands
+  committed_ratio: 0.70
+
+  # Equity thresholds for shoving (from bet_sizing.py)
+  shove_strong_min_equity: 0.75        # min equity to shove with strong made hand
+  shove_draw_min_equity: 0.40          # min equity to shove with draw
+  shove_draw_max_equity: 0.75          # max equity for draw-shove zone
+  shove_committed_min_equity: 0.5      # min equity to shove when committed
+
+  # Call equity multipliers (from postflop.py)
+  call_equity_mult_draw: 0.75          # equity * eq_needed multiplier for draw calls
+  call_equity_mult_medium_high: 0.70   # multiplier for medium hand sufficient equity
+  call_equity_mult_medium_low: 0.55    # multiplier for medium hand close equity
+  call_equity_mult_weak_draw: 0.75     # multiplier for weak hand + draw calls
+  tiny_bet_fraction: 0.2               # pot fraction threshold for "tiny bet" calls
+
+  # Overbet and showdown value thresholds (from postflop.py)
+  river_overbet_min_ehs: 0.70          # min equity to trigger river overbet (S5: lowered from 0.80)
+  showdown_value_min_ehs: 0.40         # min equity for showdown value bet (A-high)
+
+  # Check-raise
+  check_raise:
+    enabled: true
+    min_ehs: 0.70
+    multiplier: 2.5                   # raise to 2.5x the bet
+
+  # Multi-street planning
+  multi_street:
+    enabled: true
+    pot_commitment_threshold: 0.40    # committed if invested >40% of stack
+
+  # Postflop bet sizing fractions by street + intent (from bet_sizing.py)
+  # These override the hardcoded fractions in bet_sizing._postflop_size()
+  sizing:
+    bluff_frac: 0.33                    # bluff sizing as fraction of pot
+    cbet_dry_advantage: 0.80            # range advantage c-bet on dry board
+    cbet_wet: 0.75                      # c-bet on wet board
+    cbet_dry: 0.65                      # c-bet on dry board
+    value_strong_flop: 0.80            # strong value bet on flop
+    value_flop: 0.70                    # standard value bet on flop
+    other_flop: 0.55                    # generic flop sizing
+    river_overbet_max: 3.0             # S5: max river overbet multiplier (was capped at 2.0)
+    turn:
+      value_base: 0.65
+      value_strength_scale: 0.30
+      blocking: 0.33
+      generic: 0.60
+    river:
+      value_strong_base: 0.90
+      value_strong_scale: 0.85
+      value_thin_base: 0.60
+      value_thin_scale: 0.30
+      blocking: 0.30
+      generic: 0.65
+    default: 0.50
+
+  flop:
+    cbet_dry: 0.42
+    cbet_wet: 0.58
+    value_strong: 0.62
+    bluff: 0.58
+    generic: 0.50
+
+  turn:
+    value_base: 0.50
+    value_strength_scale: 0.30
+    bluff: 0.65
+    blocking: 0.29
+    generic: 0.55
+
+  river:
+    value_strong_base: 0.75
+    value_strong_scale: 0.25
+    value_thin_base: 0.50
+    value_thin_scale: 0.16
+    bluff_base: 0.75
+    bluff_polarization: 0.75
+    blocking: 0.25
+    generic: 0.60
+
+  # Bluff frequency (from postflop.py _bluff_probability)
+  bluff:
+    base_prob_heads_up: 0.12
+    base_prob_multiway: 0.05
+    wet_modifier: 0.5
+    river_boost: 1.3
+    scare_card_freq: 0.15             # IRON VIPER: reduced from 0.25 — selective scare-card bluff only
+
+# ---------------------------------------------------------------------------
+# SPR commitment thresholds (from pot_odds.py)
+# ---------------------------------------------------------------------------
+spr:
+  low_threshold: 6.0
+  high_threshold: 13.0
+  committed_strength: 0.50
+  marginal_strength: 0.65
+  uncommitted_strength: 0.80
+
+# ---------------------------------------------------------------------------
+# Pot odds adjustments (from pot_odds.py)
+# ---------------------------------------------------------------------------
+pot_odds:
+  implied_odds_pot_fraction: 0.5
+  implied_odds_stack_fraction: 0.3
+  equity_discount_for_implied: 0.85
+
+# ---------------------------------------------------------------------------
+# Decision engine thresholds (from decision_engine.py)
+# ---------------------------------------------------------------------------
+decision_engine:
+  raise_threshold_no_bet: 0.70
+  semibluff_threshold_no_bet: 0.40
+  semibluff_bluff_mult_min: 1.0
+  raise_threshold_facing: 0.65
+  call_threshold_facing: 0.45        # IRON VIPER: raised from 0.35 — need more equity to call facing bet
+  all_in_threshold_facing: 0.0
+  value_width_modulation: 0.15
+  never_bluff_strength_factor: 0.3
+  bluff_boost_min_strength: 0.3
+  bluff_boost_max_strength: 0.5
+  bluff_boost_modulation: 0.1
+  raise_base_fraction: 0.5
+  raise_strength_scale: 0.5
+  cbet_frequency_mult_threshold: 1.0
+  cbet_size_modifier: 0.7
+
+# ---------------------------------------------------------------------------
+# Panel exploits — per bot-type adjustments
+# ---------------------------------------------------------------------------
+panel_exploits:
+  STATION:
+    value_sizing_multiplier: 1.5
+    bluff_freq_modifier: 0.3          # reduce bluffs to 30% of base
+    river_overbet_freq: 0.40
+    jam_width_modifier: 1.3           # jam 30% wider
+    description: "Calling stations — overbet value, reduce bluffs"
+
+  ROCK:
+    bluff_freq_modifier: 1.5
+    value_sizing_multiplier: 0.75
+    steal_wide: true
+    description: "Rocks — steal wide, bluff more"
+
+  TAG:
+    value_sizing_multiplier: 1.0
+    bluff_freq_modifier: 0.8
+    description: "TAGs — standard adjustments"
+
+  LAG:
+    call_down_lighter: true
+    trap_with_nuts: true
+    description: "LAGs — call down lighter, trap with nuts"
+
+  MANIAC:
+    tighten_preflop: true
+    value_sizing_multiplier: 1.3
+    description: "Maniacs — tighten preflop, bigger value bets"
+
+  # Legacy keys (for backward compat)
+  default_station:
+    value_sizing_multiplier: 1.5
+    bluff_freq_modifier: 0.5
+    river_overbet_freq: 0.40
+    description: "Calling stations — overbet value, reduce bluffs"
+
+  tight_folder:
+    bluff_freq_modifier: 1.5
+    value_sizing_multiplier: 0.75
+    description: "Tight folders — bluff more, smaller value"
+
+  lag_adjusted:
+    value_sizing_multiplier: 1.2
+    bluff_freq_modifier: 0.7
+    check_raise_freq: 0.30
+    description: "LAGs — tighten value, check-raise traps"
+
+  rock_adjusted:
+    bluff_freq_modifier: 2.0
+    steal_width: 1.5
+    respect_aggression: true
+    description: "Rocks — steal wide, respect their raises"
+
+# ---------------------------------------------------------------------------
+# Board texture thresholds (from board_texture.py)
+# ---------------------------------------------------------------------------
+board_texture:
+  high_rank_threshold: 8

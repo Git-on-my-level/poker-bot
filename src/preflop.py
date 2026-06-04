@@ -1,0 +1,769 @@
+"""
+Preflop strategy module — position-aware preflop decision making.
+
+Implements:
+- Sklansky-Karlsson hand groups (1-9) for hand strength classification
+- Position-aware ranges for UTG, MP, CO, BTN, SB, BB
+- Action-ahead logic: unopened, facing limper(s), facing raise, facing 3bet
+- Stack-depth adjustments
+- Wide VPIP (35-45%) strategy vs calling-station panel (Range Foundry E13 style)
+- Structured decision output: {action, amount, confidence, reasoning}
+
+Strategy notes (T-WIDE: Range Foundry E13 approach):
+- Open ALL pairs from ALL positions (set-mining vs stations that overpay)
+- ALL suited aces from any position (nut flush draw + wheel potential)
+- ALL suited connectors in position (cheap flops, huge implied odds vs stations)
+- 3-bet sizing 4-5x vs stations (they don't fold, so charge them more)
+- Iso-raises +2-3 BB per limper (thin the field, play HU with position)
+"""
+
+from __future__ import annotations
+
+import enum
+from dataclasses import dataclass
+from typing import Any, Optional
+
+
+# ---------------------------------------------------------------------------
+# Enums & data structures
+# ---------------------------------------------------------------------------
+
+class Position(enum.Enum):
+    """Table positions, ordered from earliest (UTG) to latest (BB)."""
+    UTG = "UTG"
+    MP = "MP"
+    CO = "CO"
+    BTN = "BTN"
+    SB = "SB"
+    BB = "BB"
+
+
+class ActionType(enum.Enum):
+    RAISE = "RAISE"
+    CALL = "CALL"
+    FOLD = "FOLD"
+    CHECK = "CHECK"  # BB option when unraised
+
+
+class PotState(enum.Enum):
+    """What has happened before it's our turn."""
+    UNOPENED = "UNOPENED"          # No action yet
+    FACING_LIMPER = "FACING_LIMPER"  # One or more limpers, no raise
+    FACING_RAISE = "FACING_RAISE"    # Someone open-raised
+    FACING_3BET = "FACING_3BET"     # Someone 3-bet
+
+
+@dataclass
+class PreflopDecision:
+    action: ActionType
+    amount: Optional[int]  # raise size in big blinds (None for FOLD/CHECK)
+    confidence: float      # 0.0 - 1.0
+    reasoning: str
+
+
+# ---------------------------------------------------------------------------
+# Card / Hand helpers
+# ---------------------------------------------------------------------------
+
+RANKS = "23456789TJQKA"
+RANK_VALUE = {r: i for i, r in enumerate(RANKS, 2)}  # '2'→2, 'A'→14
+SUITES = "schd"
+
+
+def _hand_key(rank1: str, rank2: str, suited: bool) -> str:
+    """
+    Normalize a two-card hand to a canonical key like 'AKs', 'T9o', 'JJ'.
+    Higher rank first, 's' for suited, 'o' for offsuit.
+    """
+    r1_val, r2_val = RANK_VALUE[rank1.upper()], RANK_VALUE[rank2.upper()]
+    if r1_val < r2_val:
+        r1_val, r2_val = r2_val, r1_val
+    hi = next(r for r, v in RANK_VALUE.items() if v == r1_val)
+    lo = next(r for r, v in RANK_VALUE.items() if v == r2_val)
+    if r1_val == r2_val:
+        return f"{hi}{hi}"  # pocket pair
+    suffix = "s" if suited else "o"
+    return f"{hi}{lo}{suffix}"
+
+
+def parse_hand(card1: str, card2: str) -> tuple[str, str, bool]:
+    """
+    Parse two card strings like 'Ah', 'Ks' → (rank_hi, rank_lo, suited).
+    Accepts 'Ah Ks', individual strings, or rank-only like 'A', 'K'.
+    """
+    def _parse(c: str) -> tuple[str, str]:
+        c = c.strip()
+        if len(c) == 2:
+            return c[0].upper(), c[1].lower()
+        elif len(c) == 1:
+            return c.upper(), "x"  # unknown suit
+        raise ValueError(f"Invalid card: {c}")
+
+    r1, s1 = _parse(card1)
+    r2, s2 = _parse(card2)
+    suited = (s1 != "x" and s2 != "x" and s1 == s2)
+    v1, v2 = RANK_VALUE[r1], RANK_VALUE[r2]
+    if v1 < v2:
+        r1, r2 = r2, r1
+    return r1, r2, suited
+
+
+def hand_notation(card1: str, card2: str) -> str:
+    """Return canonical hand notation like 'AKs', '72o', 'JJ'."""
+    hi, lo, suited = parse_hand(card1, card2)
+    return _hand_key(hi, lo, suited)
+
+
+# ---------------------------------------------------------------------------
+# Sklansky hand groups (1=best, 9=worst playable)
+# Group 1: AA, KK, QQ, JJ, AKs
+# Group 2: TT, AQs, AJs, KQs, AKo
+# Group 3: 99, JTs, QJs, KJs, ATs, AQo
+# Group 4: T9s, KQo, 88, QTs, 98s, J9s, AJ, KT
+# Group 5: 77, 87s, Q9s, T8s, KJ, QJ, JT, 76s, 97s, A7s, A8s, A6s, A5s, A4s, A3s, A2s, 65s
+# Group 6: 66, AT, 55, 86s, KT, QT, 54s, K9s, J8s, 75s
+# Group 7: 44, J9, 43s, 64s, 33, 98, 85s, J7s, 53s, 22, K8s, K7s, K6s, K5s, K4s, K3s, K2s, T7, Q8
+# Group 8: 87, 53, A9, Q9, 76, 97, 42s, 32s, 96s, 85s, J8, J6s, J5s, J4s, J3s, J2s, T6, T5
+# Group 9: All other playable hands
+# ---------------------------------------------------------------------------
+
+SKLANSKY_GROUPS: dict[str, int] = {}
+
+# Group 1
+for h in ["AA", "KK", "QQ", "JJ", "AKs"]:
+    SKLANSKY_GROUPS[h] = 1
+# Group 2
+for h in ["TT", "AQs", "AJs", "KQs", "AKo"]:
+    SKLANSKY_GROUPS[h] = 2
+# Group 3
+for h in ["99", "JTs", "QJs", "KJs", "ATs", "AQo"]:
+    SKLANSKY_GROUPS[h] = 3
+# Group 4
+for h in ["T9s", "KQo", "88", "QTs", "98s", "J9s", "AJo", "KTs"]:
+    SKLANSKY_GROUPS[h] = 4
+# Group 5
+for h in [
+    "77", "87s", "Q9s", "T8s", "KJo", "QJo", "JTo",
+    "76s", "97s", "A7s", "A8s", "A6s", "A5s", "A4s", "A3s", "A2s", "65s",
+]:
+    SKLANSKY_GROUPS[h] = 5
+# Group 6
+for h in ["66", "ATo", "55", "86s", "KTo", "QTo", "54s", "K9s", "J8s", "75s"]:
+    SKLANSKY_GROUPS[h] = 6
+# Group 7
+for h in [
+    "44", "J9o", "43s", "64s", "33", "98o", "85s", "J7s", "53s", "22",
+    "K8s", "K7s", "K6s", "K5s", "K4s", "K3s", "K2s", "T7o", "Q8s",
+]:
+    SKLANSKY_GROUPS[h] = 7
+# Group 8
+for h in [
+    "87o", "53o", "A9o", "Q9o", "76o", "97o", "42s", "32s",
+    "96s", "85s", "J8o", "J6s", "J5s", "J4s", "J3s", "J2s", "T6o", "T5s",
+]:
+    SKLANSKY_GROUPS[h] = 8
+
+
+def sklansky_group(hand: str) -> int:
+    """
+    Return the Sklansky group (1-9) for a hand in canonical notation.
+    9 = not in any group (trash).
+    """
+    return SKLANSKY_GROUPS.get(hand, 9)
+
+
+# ---------------------------------------------------------------------------
+# Position-aware ranges — T-WIDE (35-45% VPIP vs calling stations)
+# ---------------------------------------------------------------------------
+# Strategy: Range Foundry E13 (#4, 573 bb/100)
+# "high-VPIP station with selective postflop calls"
+#
+# Key principles vs calling-station panel (WTSD 91%+):
+# - ALL pairs from ALL positions (set-mining is hugely +EV vs stations)
+# - ALL suited aces from any position (nut flush draws + wheel draws)
+# - ALL suited connectors in position (cheap flops, massive implied odds)
+# - 3-bet sizing 4-5x vs stations (they don't fold, so charge more)
+# - Iso-raises +2-3 BB per limper (thin the field)
+# ---------------------------------------------------------------------------
+
+# Open-raise ranges by position (unopened pot)
+OPEN_RAISE_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {
+        # ALL pairs from ALL positions
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces from any position
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Suited broadway + connectors
+        "KQs", "KJs", "KTs", "K9s", "K8s",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s", "J8s",
+        "T9s", "T8s",
+        "98s", "97s", "87s", "86s",
+        "76s", "65s", "54s",
+        # Offsuit broadway + more offsuit aces
+        "AKo", "AQo", "AJo", "ATo", "A9o",
+        "KQo", "KJo", "KTo",
+        "QJo",
+    },
+    Position.MP: {
+        # ALL pairs from ALL positions
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces from any position
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Suited broadway + connectors + one-gappers
+        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "JTs", "J9s", "J8s",
+        "T9s", "T8s", "T7s",
+        "98s", "97s", "87s", "86s",
+        "76s", "65s", "54s", "43s",
+        # Offsuit broadway + more offsuit aces
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
+        "KQo", "KJo", "KTo",
+        "QJo", "QTo",
+        "JTo",
+    },
+    Position.CO: {
+        # ALL pairs from ALL positions
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces from any position
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # ALL suited connectors in position
+        "43s", "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
+        # Suited one-gappers + broadway
+        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s",
+        "QTs", "Q9s", "Q8s", "Q7s",
+        "J9s", "J8s", "J7s",
+        "T8s", "T7s", "T6s",
+        "97s", "96s",
+        "86s", "75s", "64s", "53s",
+        # Offsuit — wide CO opening
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o",
+        "KQo", "KJo", "KTo", "K9o",
+        "QJo", "QTo", "Q9o",
+        "JTo", "J9o",
+        "T9o", "T8o",
+        "98o",
+    },
+    Position.BTN: {
+        # ALL pairs from ALL positions
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces from any position
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # ALL suited connectors in position (including tiny)
+        "32s", "43s", "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
+        # Suited one-gappers + broadway + K/Q/Jxs
+        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s",
+        "QTs", "Q9s", "Q8s", "Q7s", "Q6s",
+        "J9s", "J8s", "J7s", "J6s",
+        "T8s", "T7s", "T6s",
+        "97s", "96s",
+        "86s", "75s", "64s", "53s",
+        # Offsuit (wide — BTN can open ~50%+ profitably vs stations)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o",
+        "KQo", "KJo", "KTo", "K9o", "K8o",
+        "QJo", "QTo", "Q9o", "Q8o",
+        "JTo", "J9o", "J8o",
+        "T9o", "T8o",
+        "98o", "97o",
+        "87o",
+    },
+    Position.SB: {
+        # ALL pairs from ALL positions
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces from any position
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # ALL suited connectors
+        "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
+        # Suited broadway + one-gappers
+        "KJs", "KTs", "K9s", "K8s", "K7s",
+        "QTs", "Q9s", "Q8s",
+        "J9s", "J8s",
+        "T8s", "T7s",
+        "97s", "86s", "75s",
+        # Offsuit
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
+        "KQo", "KJo", "KTo",
+        "QJo",
+    },
+    Position.BB: {
+        # BB open-raise is rare; mostly check option. But if we raise,
+        # do it with strong + medium hands.
+        "AA", "KK", "QQ", "JJ", "TT", "99",
+        "AKs", "AQs", "AJs", "ATs",
+        "AKo", "AQo", "AJo",
+        "KQs", "KJs",
+    },
+}
+
+# Calling range when facing a raise (cold call)
+# WIDENED vs calling stations — implied odds are huge.
+# They pay us off when we hit sets, flushes, straights.
+CALL_RAISE_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {
+        # ALL pairs (set-mine vs stations)
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces (nut flush potential)
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Top offsuit + suited broadway
+        "AKo", "AQo", "AJo",
+        "KQs", "KJs",
+        "QJs",
+        "JTs", "T9s", "98s",
+    },
+    Position.MP: {
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Offsuit + suited broadway/connectors
+        "AKo", "AQo", "AJo", "ATo",
+        "KQs", "KJs", "KTs",
+        "KQo", "KJo",
+        "QJs", "QTs",
+        "JTs", "J9s", "T9s",
+        "98s", "87s", "76s",
+    },
+    Position.CO: {
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Offsuit + suited broadway/connectors
+        "AKo", "AQo", "AJo", "ATo", "A9o",
+        "KQs", "KJs", "KTs", "K9s",
+        "KQo", "KJo", "KTo",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s",
+        "T9s", "T8s",
+        "98s", "97s", "87s", "76s", "65s",
+    },
+    Position.BTN: {
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Offsuit + suited — position + implied odds vs stations
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
+        "KQs", "KJs", "KTs", "K9s", "K8s",
+        "KQo", "KJo", "KTo", "K9o",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "QJo", "QTo",
+        "JTs", "J9s", "J8s",
+        "JTo",
+        "T9s", "T8s", "T7s",
+        "T9o",
+        "98s", "97s", "96s",
+        "87s", "86s",
+        "76s", "65s",
+    },
+    Position.SB: {
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Offsuit + suited
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
+        "KQs", "KJs", "KTs", "K9s", "K8s",
+        "KQo", "KJo", "KTo", "K9o",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "QJo", "QTo",
+        "JTs", "J9s", "J8s",
+        "JTo",
+        "T9s", "T8s", "T7s",
+        "T9o",
+        "98s", "97s", "87s", "86s",
+        "76s", "75s", "65s", "54s",
+    },
+    Position.BB: {
+        # BB gets discount; very wide defending range against calling stations.
+        # They rarely 3-bet light, so we can defend very wide getting 3:1+ odds.
+        # ALL pairs (set-mining vs stations is hugely +EV)
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # ALL suited aces (nut flush potential)
+        "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s", "A3s", "A2s",
+        # ALL offsuit aces (A-high has showdown value vs stations)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o",
+        # Suited broadway + connectors
+        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s",
+        "KQo", "KJo", "KTo", "K9o", "K8o",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "QJo", "QTo", "Q9o",
+        "JTs", "J9s", "J8s", "J7s",
+        "JTo", "J9o",
+        "T9s", "T8s", "T7s",
+        "T9o", "T8o",
+        "98s", "97s", "96s",
+        "98o",
+        "87s", "86s",
+        "87o",
+        "76s", "75s",
+        "65s",
+        "54s",
+        "43s",
+        # Additional offsuit connectors and gappers (BB is priced in)
+        "J8o",
+        "T7o",
+        "97o",
+        "86s",
+        "64s",
+        "53s",
+    },
+}
+
+# 3-betting ranges
+# Against calling stations: value-heavy 3bets (they don't fold to 3bets),
+# but we 3bet for value with strong hands since they call with worse.
+# Sizing 4-5x to charge their wide calls.
+THREEBET_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {
+        "AA", "KK", "QQ", "JJ", "TT",
+        "AKs", "AQs", "AKo",
+    },
+    Position.MP: {
+        "AA", "KK", "QQ", "JJ", "TT", "99",
+        "AKs", "AQs", "AJs",
+        "AKo", "AQo",
+    },
+    Position.CO: {
+        "AA", "KK", "QQ", "JJ", "TT", "99",
+        "AKs", "AQs", "AJs", "ATs",
+        "AKo", "AQo", "AJo",
+        "KQs",
+    },
+    Position.BTN: {
+        "AA", "KK", "QQ", "JJ", "TT", "99", "88",
+        "AKs", "AQs", "AJs", "ATs", "A5s",
+        "AKo", "AQo", "AJo", "ATo",
+        "KQs", "KJs", "QJs",
+        "JTs",
+    },
+    Position.SB: {
+        "AA", "KK", "QQ", "JJ", "TT",
+        "AKs", "AQs", "AJs",
+        "AKo", "AQo",
+        "KQs",
+    },
+    Position.BB: {
+        "AA", "KK", "QQ", "JJ", "TT", "99",
+        "AKs", "AQs", "AJs", "ATs",
+        "AKo", "AQo", "AJo",
+        "KQs", "KJs", "QJs",
+    },
+}
+
+# 4-betting ranges (value-heavy, very tight)
+FOURBET_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {"AA", "KK", "AKs", "AKo"},
+    Position.MP: {"AA", "KK", "QQ", "AKs", "AKo"},
+    Position.CO: {"AA", "KK", "QQ", "AKs", "AKo"},
+    Position.BTN: {"AA", "KK", "QQ", "JJ", "AKs", "AKo"},
+    Position.SB: {"AA", "KK", "QQ", "AKs", "AKo"},
+    Position.BB: {"AA", "KK", "QQ", "JJ", "AKs", "AKo"},
+}
+
+
+# ---------------------------------------------------------------------------
+# Sizing helpers
+# ---------------------------------------------------------------------------
+
+# Default open-raise sizes by position (in big blinds)
+OPEN_RAISE_SIZES: dict[Position, float] = {
+    Position.UTG: 2.5,
+    Position.MP: 2.5,
+    Position.CO: 2.5,
+    Position.BTN: 2.5,
+    Position.SB: 3.0,
+    Position.BB: 3.0,
+}
+
+# Multiplier over previous bet for 3bet / 4bet
+# T-WIDE: 3-bet sizing 4-5x vs stations (they don't fold, so charge more)
+THREEBET_MULTIPLIER = 4.0  # 4x the raise (was 3x)
+FOURBET_MULTIPLIER = 2.5   # 2.5x the 3bet
+
+
+# ---------------------------------------------------------------------------
+# Stack depth adjustments
+# ---------------------------------------------------------------------------
+
+def _stack_depth_category(big_blinds: float) -> str:
+    if big_blinds < 20:
+        return "short"
+    elif big_blinds < 50:
+        return "medium"
+    else:
+        return "deep"
+
+
+def _adjust_range_for_stack(
+    base_range: set[str],
+    stack_category: str,
+    hand: str,
+) -> set[str]:
+    """
+    Adjust a range based on stack depth.
+    - Short stack: tighten — drop speculative hands (suited connectors, small pairs, weak aces)
+    - Deep stack: widen — add suited connectors, small pairs, suited aces
+    """
+    if stack_category == "short":
+        # Remove hands with group >= 5 (speculative)
+        return {h for h in base_range if sklansky_group(h) <= 4}
+    elif stack_category == "deep":
+        # Add some speculative hands from group 5-6
+        extras = set()
+        group = sklansky_group(hand)
+        if group <= 6:
+            extras.add(hand)
+        return base_range | extras
+    return base_range
+
+
+# ---------------------------------------------------------------------------
+# Main decision function
+# ---------------------------------------------------------------------------
+
+def preflop_decision(
+    card1: str,
+    card2: str,
+    position: Position,
+    pot_state: PotState,
+    big_blinds: float = 100.0,
+    raise_size_bb: Optional[float] = None,   # size of the raise we're facing (if any)
+    num_limpers: int = 0,
+    profile: Any = None,
+) -> PreflopDecision:
+    """
+    Make a preflop decision.
+
+    Args:
+        card1, card2: Card strings like 'Ah', 'Ks' or rank-only 'A', 'K'
+        position: Our seat position
+        pot_state: What's happened before us
+        big_blinds: Our stack in big blinds
+        raise_size_bb: Size of raise/3bet we're facing (in BBs), if applicable
+        num_limpers: Number of limpers ahead (for UNOPENED/FACING_LIMPER)
+
+    Returns:
+        PreflopDecision with action, amount, confidence, reasoning
+    """
+    hi, lo, suited = parse_hand(card1, card2)
+    hand = _hand_key(hi, lo, suited)
+    group = sklansky_group(hand)
+    stack_cat = _stack_depth_category(big_blinds)
+
+    # --- Unopened pot (or just limpers) ---
+    if pot_state == PotState.UNOPENED or pot_state == PotState.FACING_LIMPER:
+        base_range = set(OPEN_RAISE_RANGES[position])
+        if stack_cat == "short":
+            adjusted_range = {h for h in base_range if sklansky_group(h) <= 4}
+        elif stack_cat == "deep" and position in (Position.CO, Position.BTN, Position.BB, Position.SB):
+            # Deep stack: add speculative hands from late positions only
+            if sklansky_group(hand) <= 6:
+                adjusted_range = base_range | {hand}
+            else:
+                adjusted_range = base_range
+        else:
+            adjusted_range = base_range
+
+        if hand in adjusted_range:
+            # Use profile for open size when available, else hardcoded default
+            if profile is not None:
+                size = profile.preflop_open_size(position.value)
+            else:
+                size = OPEN_RAISE_SIZES[position]
+            # T-WIDE: Iso-raises — use profile for limper adjustments
+            limper_add_bb = profile.preflop_limper_add_bb() if profile else 1.0
+            iso_per_limper = profile.preflop_iso_raise_per_limper() if profile else 2.5
+            limper_add = limper_add_bb + min(num_limpers, 3) * (iso_per_limper - limper_add_bb)
+            size += num_limpers * limper_add
+            # Return size in BBs (decision_engine multiplies by bb later)
+            confidence = _confidence_from_group(group, position, "raise")
+            return PreflopDecision(
+                action=ActionType.RAISE,
+                amount=round(size, 1),
+                confidence=confidence,
+                reasoning=f"Open-raise {hand} (group {group}) from {position.value}",
+            )
+        else:
+            # BB can check if unopened
+            if pot_state == PotState.UNOPENED and position == Position.BB:
+                return PreflopDecision(
+                    action=ActionType.CHECK,
+                    amount=None,
+                    confidence=0.5,
+                    reasoning=f"Check option with {hand} (group {group}) in BB",
+                )
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "fold"),
+                reasoning=f"Fold {hand} (group {group}) from {position.value} — not in open range",
+            )
+
+    # --- Facing a raise ---
+    elif pot_state == PotState.FACING_RAISE:
+        # Decide: 3bet, call, or fold
+        threebet_range = set(THREEBET_RANGES[position])
+        call_range = set(CALL_RAISE_RANGES[position])
+
+        # Stack adjustments
+        if stack_cat == "short":
+            threebet_range = {h for h in threebet_range if sklansky_group(h) <= 3}
+            call_range = {h for h in call_range if sklansky_group(h) <= 3}
+        elif stack_cat == "deep" and position in (Position.CO, Position.BTN, Position.BB):
+            # Deep stack: only widen from late positions
+            if sklansky_group(hand) <= 6:
+                call_range = call_range | {hand}
+
+        if hand in threebet_range:
+            facing = raise_size_bb or 3.0
+            # T-WIDE: 3-bet sizing from profile (4-5x vs stations, they don't fold)
+            threebet_mult = profile.preflop_threebet_multiplier(vs_station=True) if profile else THREEBET_MULTIPLIER
+            size = round(facing * threebet_mult, 1)
+            return PreflopDecision(
+                action=ActionType.RAISE,
+                amount=size,
+                confidence=_confidence_from_group(group, position, "3bet"),
+                reasoning=f"3-bet {hand} (group {group}) from {position.value} facing {facing}BB raise",
+            )
+        elif hand in call_range:
+            return PreflopDecision(
+                action=ActionType.CALL,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "call"),
+                reasoning=f"Call {hand} (group {group}) from {position.value} facing raise",
+            )
+        else:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "fold"),
+                reasoning=f"Fold {hand} (group {group}) from {position.value} facing raise — not in call/3bet range",
+            )
+
+    # --- Facing a 3bet ---
+    elif pot_state == PotState.FACING_3BET:
+        fourbet_range = FOURBET_RANGES[position]
+        call_range = CALL_RAISE_RANGES[position]
+
+        # Stack: short → only 4bet premium, tighten calls; deep → can call wider
+        if stack_cat == "short":
+            fourbet_range = {h for h in fourbet_range if sklansky_group(h) <= 2}
+            call_range = {h for h in call_range if sklansky_group(h) <= 2}
+        elif stack_cat == "deep":
+            call_range = call_range | {h for h in {hand} if sklansky_group(hand) <= 5}
+
+        if hand in fourbet_range:
+            facing = raise_size_bb or 9.0
+            fourbet_mult = profile.preflop_fourbet_multiplier() if profile else FOURBET_MULTIPLIER
+            size = round(facing * fourbet_mult, 1)
+            return PreflopDecision(
+                action=ActionType.RAISE,
+                amount=size,
+                confidence=_confidence_from_group(group, position, "4bet"),
+                reasoning=f"4-bet {hand} (group {group}) from {position.value} facing {facing}BB 3bet",
+            )
+        elif hand in call_range:
+            return PreflopDecision(
+                action=ActionType.CALL,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "call_3bet"),
+                reasoning=f"Call {hand} (group {group}) from {position.value} facing 3bet",
+            )
+        else:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "fold"),
+                reasoning=f"Fold {hand} (group {group}) from {position.value} facing 3bet — too weak",
+            )
+
+    # Shouldn't reach here
+    return PreflopDecision(
+        action=ActionType.FOLD,
+        amount=None,
+        confidence=0.0,
+        reasoning="Unknown pot state",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Confidence estimation
+# ---------------------------------------------------------------------------
+
+def _confidence_from_group(group: int, position: Position, action_type: str) -> float:
+    """
+    Rough confidence based on hand strength and action type.
+    Premium hands → high confidence; marginal → lower.
+    """
+    base = {
+        "raise": 0.85,
+        "3bet": 0.80,
+        "4bet": 0.90,
+        "call": 0.55,
+        "call_3bet": 0.50,
+        "fold": 0.75,
+        "check": 0.50,
+    }.get(action_type, 0.5)
+
+    # Adjust by group: group 1 adds confidence, group 8+ subtracts
+    group_adj = (5 - group) * 0.03  # group 1 → +0.12, group 5 → 0, group 9 → -0.12
+
+    # Position adjustment: later position = slightly less confident marginal hands
+    pos_idx = list(Position).index(position)
+    pos_adj = (3 - pos_idx) * 0.01  # early pos → slightly more confident (we're tighter)
+
+    return round(max(0.1, min(1.0, base + group_adj + pos_adj)), 2)
+
+
+# ---------------------------------------------------------------------------
+# Utility: list hands in a range for a position
+# ---------------------------------------------------------------------------
+
+def get_range(position: Position, pot_state: PotState) -> set[str]:
+    """Return the set of hands for a given position and pot state."""
+    if pot_state in (PotState.UNOPENED, PotState.FACING_LIMPER):
+        return OPEN_RAISE_RANGES[position]
+    elif pot_state == PotState.FACING_RAISE:
+        return THREEBET_RANGES[position] | CALL_RAISE_RANGES[position]
+    elif pot_state == PotState.FACING_3BET:
+        return FOURBET_RANGES[position] | CALL_RAISE_RANGES[position]
+    return set()
+
+
+# ---------------------------------------------------------------------------
+# Convenience: decide from hand notation directly
+# ---------------------------------------------------------------------------
+
+def decide(
+    hand_notation: str,
+    position: Position,
+    pot_state: PotState,
+    big_blinds: float = 100.0,
+    raise_size_bb: Optional[float] = None,
+    num_limpers: int = 0,
+    profile: Any = None,
+) -> PreflopDecision:
+    """
+    Make a preflop decision using canonical hand notation like 'AKs', '72o', 'JJ'.
+
+    Splits into rank1, rank2, suited and delegates to preflop_decision().
+    """
+    hn = hand_notation.upper()
+    if len(hn) == 2:
+        # Pocket pair like 'JJ'
+        return preflop_decision(hn[0], hn[1], position, pot_state,
+                                big_blinds, raise_size_bb, num_limpers,
+                                profile=profile)
+    elif len(hn) == 3:
+        r1, r2, s = hn[0], hn[1], hn[2]
+        suited = (s == "S")
+        # Pass suited info by constructing suited card strings
+        card1 = r1 + "s" if suited else r1 + "h"
+        card2 = r2 + "s" if suited else r2 + "d"
+        return preflop_decision(card1, card2, position, pot_state,
+                                big_blinds, raise_size_bb, num_limpers,
+                                profile=profile)
+    else:
+        raise ValueError(f"Invalid hand notation: {hand_notation}")

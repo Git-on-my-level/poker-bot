@@ -1,0 +1,28 @@
+[project]
+name = "poker-bot"
+version = "0.1.0"
+description = "Competitive No-Limit Texas Hold'em poker bot for DevFun Arena"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Scaling Forever"},
+]
+
+dependencies = [
+    "requests>=2.31,<3",
+    "treys>=0.1.8,<1.0",
+    "phevaluator>=0.5.3,<1.0",
+    "pyyaml>=6.0,<7.0",
+    "numpy>=1.24,<2.0",
+]
+
+[project.scripts]
+poker-bot = "src.main:main"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
