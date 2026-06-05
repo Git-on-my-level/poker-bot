@@ -1,10 +1,10 @@
 {
-  "total_runs": 5,
+  "total_runs": 6,
   "successful_runs": 0,
   "error_runs": 0,
   "healed_runs": 2,
   "consecutive_errors": 0,
-  "last_run_at": "2026-06-05T16:13:40.638498+00:00",
+  "last_run_at": "2026-06-05T16:45:44.518161+00:00",
   "last_error_at": null,
   "last_error_type": null,
   "avg_cycle_minutes": null,
@@ -15,14 +15,26 @@
   "current_iteration": 14,
   "current_agent": "Emerald Viper 14",
   "bot_status": "running",
-  "hands_played": 31,
-  "current_bb100": 634.6,
+  "hands_played": 254,
+  "current_bb100": null,
   "phase3_work_done": [
     "Introspection completed: 7 param changes applied",
     "Historical analysis: AF identified as #1 gap (best=0.75 vs recent=1.40)",
     "Code review: postflop.py decision logic verified correct",
     "Strategy profile loading: confirmed YAML values correctly loaded by bot",
     "Bug investigation: false alarm on profile loading (test error, not bot error)",
-    "Key finding: V15 equity-gated betting + OOP checking should reduce AF"
+    "Key finding: V15 equity-gated betting + OOP checking should reduce AF",
+    "Deep historical analysis: Steel Viper 1 (+243) identified as gold standard",
+    "Correlation analysis: Bluff% r=+0.73 (strong positive), WTSD r=-0.69 (strong neg)",
+    "AF gap analysis: Recent avg AF=1.51 vs Steel Viper 0.75 (gap +0.76, NEEDS FIX)",
+    "WTSD gap analysis: Recent avg WTSD=71% vs Steel Viper 83% (gap -12%, NEEDS FIX)",
+    "Optimal zone check: NO iteration ever fully in-zone for all 5 target stats",
+    "Code review: postflop.py action selection logic verified correct",
+    "Code review: V15 equity gates on medium-hand betting confirmed in place",
+    "Code review: bluff_probability() calc verified: 8% base HU, 4.8% wet, 0% multiway",
+    "Code review: call_threshold wiring (V14) confirmed working correctly",
+    "Key insight: 0% bluff iterations all scored -45 to -56 (must keep some bluffs)",
+    "Key insight: 100% WTSD iterations also scored bad (folding is sometimes correct)",
+    "Recommendation: Current trajectory (lower CT, higher RT, lower bluff) is correct"
   ]
 }
