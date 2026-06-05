@@ -1350,7 +1350,12 @@ def _action_checked_to(
             if "raise" in allowed_actions:
                 return ("raise", 0, 0.50, "Semi-bluff bet with draw")
 
-        # No pure bluffs against stations — they never fold
+        # V7: RE-ENABLE pure bluffs — top agents run 20-38% bluff.
+        # Stations DO fold sometimes (especially to multi-barrel + big bets).
+        # Removing all bluffs dropped us from +243 to -47. Costly mistake.
+        if ctx.bluff_triggered and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.40, "Pure bluff with weak hand (bluff_triggered)")
 
         if "check" in allowed_actions:
             return ("check", 0, 0.75, "Check weak hand")
@@ -1376,6 +1381,13 @@ def _action_checked_to(
         if has_strong_draw and num_players <= 2:
             if "raise" in allowed_actions:
                 return ("raise", 0, 0.40, "Bet with draw backing")
+
+        # V7: RE-ENABLE pure bluffs for air — top agents run 20-38% bluff.
+        # Even vs stations, occasional bluffs on scare cards / dry boards work.
+        # Removing all bluffs dropped us from +243 (40.8% bluff) to -47 (0% bluff).
+        if ctx.bluff_triggered and num_players <= 2:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.35, "Pure bluff with air (bluff_triggered)")
 
         # No pure bluffs against stations — they call everything
 

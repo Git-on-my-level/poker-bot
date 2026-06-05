@@ -142,14 +142,15 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
     for issue in issues:
         if "WTSD too high" in issue:
             # DO NOT raise call_threshold — historical proof this kills score.
-            # Instead, accept high WTSD or very slightly adjust bluff freq down.
-            # High WTSD (80-100%) is CORRECT vs calling stations.
-            old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
-            if old_bluff:
-                cur = float(old_bluff.group(1))
-                new = max(cur - 0.01, 0.08)
-                strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
-                changes.append(f"base_prob_heads_up: {cur} → {new} (slightly fewer bluffs to trim extreme WTSD)")
+            # DO NOT lower bluff freq if bluff is also too low — that's contradictory.
+            # High WTSD (80-100%) is mostly correct vs calling stations.
+            # Instead, accept high WTSD or slightly lower call_threshold_facing only.
+            old_call_f = re.search(r"call_threshold_facing:\s*([\d.]+)", strategy)
+            if old_call_f:
+                cur = float(old_call_f.group(1))
+                new = min(cur + 0.02, 0.35)  # Fold slightly more facing bets (not calling!)
+                strategy = strategy.replace(f"call_threshold_facing: {old_call_f.group(1)}", f"call_threshold_facing: {new}")
+                changes.append(f"call_threshold_facing: {cur} → {new} (fold more to bets to trim WTSD)")
 
         elif "WTSD too low" in issue:
             # Decrease call thresholds so we call more — this is CORRECT
@@ -214,13 +215,29 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"base_prob_heads_up: {cur} → {new} (tighten range to boost WSD)")
 
         elif "Bluff too low" in issue:
-            # Increase scare card bluff frequency
+            # V7: Aggressively increase bluff frequency — 0% bluff is catastrophic
+            old_base = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
+            if old_base:
+                cur = float(old_base.group(1))
+                new = min(cur + 0.08, 0.45)  # Bigger jumps, higher cap
+                strategy = strategy.replace(f"base_prob_heads_up: {old_base.group(1)}", f"base_prob_heads_up: {new}")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (BLUFF BOOST — too low!)")
+
+            # Also increase scare card bluff freq
             old_scare = re.search(r"scare_card_freq:\s*([\d.]+)", strategy)
             if old_scare:
                 cur = float(old_scare.group(1))
-                new = min(cur + 0.05, 0.30)
+                new = min(cur + 0.08, 0.50)  # Higher cap
                 strategy = strategy.replace(f"scare_card_freq: {old_scare.group(1)}", f"scare_card_freq: {new}")
                 changes.append(f"scare_card_freq: {cur} → {new} (bluff more on scare cards)")
+
+            # Increase river boost
+            old_river = re.search(r"river_boost:\s*([\d.]+)", strategy)
+            if old_river:
+                cur = float(old_river.group(1))
+                new = min(cur + 0.15, 2.0)  # More river bluffs
+                strategy = strategy.replace(f"river_boost: {old_river.group(1)}", f"river_boost: {new}")
+                changes.append(f"river_boost: {cur} → {new} (more river bluffs)")
 
     return strategy, changes
 

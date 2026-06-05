@@ -172,14 +172,15 @@ postflop:
     generic: 0.60
 
   # Bluff frequency (from postflop.py _bluff_probability)
-  # V6: Target 25-35% bluff (Steel Viper 1 had 40.8% at +243 score).
-  # Titanium Viper 4 had 0% bluff at -47.5 — MUST have bluffs to not be predictable.
+  # V7: Target 25-35% bluff (Steel Viper 1 had 40.8% at +243 score).
+  # Cobalt Viper 5 had 0% bluff at +28.4 — MUST have bluffs.
+  # Root cause was postflop.py ignoring bluff_triggered for WEAK/AIR hands (FIXED in V7).
   bluff:
-    base_prob_heads_up: 0.21         # V6: was 0.12 (gave 0% bluff!) → raise to target 25-35%
-    base_prob_multiway: 0.10         # V6: was 0.05 → more multiway bluffs
-    wet_modifier: 0.7                # V6: was 0.5 → don't suppress bluffs as much on wet boards
-    river_boost: 1.4                 # V6: was 1.2 → bigger river bluff boost
-    scare_card_freq: 0.3            # V6: was 0.23 → more scare-card bluffs
+    base_prob_heads_up: 0.35         # V7: was 0.21 → raise to target 25-35% total bluff rate
+    base_prob_multiway: 0.15         # V7: was 0.10 → slightly more multiway bluffs
+    wet_modifier: 0.85               # V7: was 0.7 → don't suppress bluffs as much on wet boards
+    river_boost: 1.6                 # V7: was 1.4 → bigger river bluff boost
+    scare_card_freq: 0.40            # V7: was 0.30 → more scare-card bluffs
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
