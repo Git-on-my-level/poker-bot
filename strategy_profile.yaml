@@ -15,7 +15,7 @@ equity:
   jam_threshold_spr3: 0.55          # V3: lower jam threshold — jam more hands
   jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
   value_bet_threshold: 0.55         # V3: was 0.65 — value bet much wider vs stations
-  call_threshold: 0.38              # V3: was 0.46 — CALL DOWN WAY MORE (target WTSD 80%+)
+  call_threshold: 0.41000000000000003              # V3: was 0.46 — CALL DOWN WAY MORE (target WTSD 80%+)
   bluff_threshold: 0.17             # V3.1: was 0.20 — reduce bluffs (was 40.8%, target <38%)
   min_bluff_freq: 0.06              # V3.1: was 0.08 — slightly lower min bluff
   premium_equity_override: 0.85
