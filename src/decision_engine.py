@@ -715,6 +715,61 @@ class DecisionEngine:
                 confidence=jf_decision.confidence,
                 reasoning=jf_decision.reason,
             )
+        except RecursionError as e:
+            # V12 FIX: RecursionError in jam_or_fold usually comes from
+            # hand_eval.estimate_equity → _deterministic_equity recursive call.
+            # Instead of falling back to check/fold (which costs EV), make a
+            # decision based on hand strength classification alone (no MC sim).
+            logger.error("Jam-or-fold RecursionError: %s — using hand-classification fallback", e)
+            hole_cards = table_state.get("hole_cards", [])
+            board = table_state.get("board", [])
+            to_call = float(table_state.get("to_call", table_state.get("current_bet", 0)))
+            my_stack = float(table_state.get("my_stack", 1000))
+            pot = float(table_state.get("pot", 0))
+
+            # Classify hand without MC simulation (no recursion risk)
+            try:
+                from src.hand_eval import HandEvaluator, HandTier
+                _eval_fallback = HandEvaluator()
+                tier = _eval_fallback.classify_tier(hole_cards, board) if len(hole_cards) >= 2 else HandTier.TRASH
+            except Exception:
+                tier = HandTier.TRASH
+
+            # V12: With made hands (pair+), bet/raise or call. Don't just check!
+            if tier in (HandTier.PREMIUM, HandTier.STRONG):
+                allowed_lower = set(a.lower().replace("-", "_") for a in
+                                    table_state.get("allowed_actions", []))
+                if "raise" in allowed_lower or "all_in" in allowed_lower:
+                    return Decision(action="all_in", amount=int(my_stack),
+                                    confidence=0.7,
+                                    reasoning=f"V12 recursion fallback: jam made hand (tier={tier.name})")
+                if "call" in allowed_lower and to_call > 0:
+                    return Decision(action="call", amount=int(to_call),
+                                    confidence=0.6,
+                                    reasoning=f"V12 recursion fallback: call made hand (tier={tier.name})")
+                return Decision(action="check", confidence=0.5,
+                                reasoning=f"V12 recursion fallback: check made hand (tier={tier.name})")
+
+            if tier == HandTier.MARGINAL:
+                # Marginal hands (weak pair): call if affordable, check otherwise
+                if to_call > 0 and to_call <= pot * 0.75:
+                    return Decision(action="call", amount=int(to_call),
+                                    confidence=0.45,
+                                    reasoning="V12 recursion fallback: call marginal hand")
+                return Decision(action="check", confidence=0.4,
+                                reasoning="V12 recursion fallback: check marginal hand")
+
+            # Weak/Trash: check or fold
+            if to_call == 0:
+                return Decision(action="check", confidence=0.3,
+                                reasoning="V12 recursion fallback: check weak hand")
+            if to_call <= pot * 0.33:
+                return Decision(action="call", amount=int(to_call),
+                                confidence=0.30,
+                                reasoning="V12 recursion fallback: call small bet with weak hand")
+            return Decision(action="fold", confidence=0.4,
+                            reasoning=f"V12 recursion fallback: fold trash (original: {e})")
+
         except Exception as e:
             logger.error("Jam-or-fold decision failed: %s, falling back to fold/check", e)
             to_call = table_state.get("to_call", table_state.get("current_bet", 0))

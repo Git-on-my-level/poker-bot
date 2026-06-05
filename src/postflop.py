@@ -1214,21 +1214,56 @@ def _action_facing_bet(
         if "fold" in allowed_actions:
             return ("fold", 0, 0.65, "Fold weak hand facing bet")
 
-    # --- AIR: Fold (always vs stations — no bluffing into calling stations) ---
+    # --- AIR: V12 Ultra-Station — call MORE vs stations (target WTSD 80%+) ---
+    # V12 KEY CHANGE: Stations call with ANY pair, so implied odds are massive.
+    # When we have air (A-high, overcards), we can hit top pair and get 3 streets of value.
+    # Top agents achieve WTSD 80-85% by calling very light on early streets.
     if strength == RelativeStrength.AIR:
         # On river: always fold air facing a bet (draws are dead)
         if street == "river":
+            # V12: Call small river bets with A-high or better air (blocker + showdown value)
+            if to_call <= pot * 0.25 and equity >= 0.15:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.30,
+                            "V12: Call small river bet with high-card air (showdown value)")
             if "fold" in allowed_actions:
                 return ("fold", 0, 0.90, "Fold air on river facing bet")
 
-        # On flop/turn: call only with strong draws that have sufficient equity
-        if has_strong_draw:
-            if equity >= eq_needed:
+        # On turn: V12 — call light with any overcard or gutshot (implied odds)
+        if street == "turn":
+            # With any draw: call
+            if has_strong_draw:
+                if equity >= eq_needed * 0.8:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.40,
+                                "V12: Call with draw + air on turn (implied odds)")
+            # V12: Call small turn bets even without draws (A-high can win at showdown)
+            if to_call <= pot * 0.40 and equity >= 0.12:
                 if "call" in allowed_actions:
-                    return ("call", int(to_call), 0.45, "Call with strong draw (air made hand)")
-            # No bluff raises against stations — they call with anything
+                    return ("call", int(to_call), 0.28,
+                            "V12: Call small turn bet with air (high-card showdown value)")
 
-        # Against calling stations: never bluff when facing a bet
+        # On flop: V12 — VERY liberal calling (stations pay off when we hit)
+        if street == "flop":
+            # With any draw: call
+            if has_strong_draw or has_combo_draw:
+                if equity >= eq_needed * 0.7:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.35,
+                                "V12: Call with draw + air on flop (massive implied odds)")
+            # V12: Call ANY bet up to half-pot with 15%+ equity (overcards, backdoor draws)
+            # This is the key WTSD booster: we see more turns and can hit big hands
+            if to_call <= pot * 0.50 and equity >= 0.15:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.25,
+                            "V12: Ultra-liberal air call on flop (station implied odds)")
+            # V12: Call pot-sized bets with 22%+ equity (gutshot + overcards)
+            if to_call <= pot * 1.0 and equity >= 0.22:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.20,
+                            "V12: Liberal air call on flop (decent equity + implied odds)")
+
+        # Against calling stations: never bluff-raise when facing a bet
         if "fold" in allowed_actions:
             return ("fold", 0, 0.90, "Fold air facing bet (no bluff vs station)")
 

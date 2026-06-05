@@ -157,14 +157,14 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = max(cur - 0.03, 0.28)
+                new = max(cur - 0.03, 0.18)  # V12: lowered floor from 0.28 to 0.18
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
                 changes.append(f"call_threshold: {cur} → {new} (call more hands down)")
 
             old_call_f = re.search(r"call_threshold_facing:\s*([\d.]+)", strategy)
             if old_call_f:
                 cur = float(old_call_f.group(1))
-                new = max(cur - 0.03, 0.25)
+                new = max(cur - 0.03, 0.15)  # V12: lowered floor from 0.25 to 0.15
                 strategy = strategy.replace(f"call_threshold_facing: {old_call_f.group(1)}", f"call_threshold_facing: {new}")
                 changes.append(f"call_threshold_facing: {cur} → {new} (call more facing bets)")
 
@@ -186,13 +186,28 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"river_overbet_min_ehs: {cur} → {new} (overbet more rivers)")
 
         elif "AF too high" in issue:
-            # Back off aggression
-            old_3bet = re.search(r"three_bet_threshold:\s*([\d.]+)", strategy)
-            if old_3bet:
-                cur = float(old_3bet.group(1))
-                new = min(cur + 0.03, 0.80)
-                strategy = strategy.replace(f"three_bet_threshold: {old_3bet.group(1)}", f"three_bet_threshold: {new}")
-                changes.append(f"three_bet_threshold: {cur} → {new} (3-bet less)")
+            # Back off aggression — raise thresholds to reduce raising
+            old_rtnb = re.search(r"raise_threshold_no_bet:\s*([\d.]+)", strategy)
+            if old_rtnb:
+                cur = float(old_rtnb.group(1))
+                new = min(cur + 0.05, 0.90)  # V12: raised ceiling from 0.80 to 0.90
+                strategy = strategy.replace(f"raise_threshold_no_bet: {old_rtnb.group(1)}", f"raise_threshold_no_bet: {new}")
+                changes.append(f"raise_threshold_no_bet: {cur} → {new} (bet/raise less often)")
+
+            old_rtbf = re.search(r"raise_threshold_facing:\s*([\d.]+)", strategy)
+            if old_rtbf:
+                cur = float(old_rtbf.group(1))
+                new = min(cur + 0.05, 0.90)  # V12: raised ceiling from 0.80 to 0.90
+                strategy = strategy.replace(f"raise_threshold_facing: {old_rtbf.group(1)}", f"raise_threshold_facing: {new}")
+                changes.append(f"raise_threshold_facing: {cur} → {new} (raise less facing bets)")
+
+            # Also reduce bluff frequency when AF is too high
+            old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
+            if old_bluff:
+                cur = float(old_bluff.group(1))
+                new = max(cur - 0.04, 0.18)  # V12: lower floor for bluff freq
+                strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (reduce bluffs to lower AF)")
 
         elif "VPIP too low" in issue:
             # Lower preflop play thresholds
@@ -267,7 +282,7 @@ def apply_strategic_pivot(tracking: dict, history: list[dict]) -> list[str]:
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = max(cur - 0.05, 0.28)
+                new = max(cur - 0.05, 0.18)  # V12: lowered floor from 0.28 to 0.18
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
                 changes.append(f"STRATEGIC PIVOT: call_threshold: {cur} → {new} (CALL DOWN WIDER)")
 
@@ -275,7 +290,7 @@ def apply_strategic_pivot(tracking: dict, history: list[dict]) -> list[str]:
             old_jam = re.search(r"jam_threshold_spr3:\s*([\d.]+)", strategy)
             if old_jam:
                 cur = float(old_jam.group(1))
-                new = max(cur - 0.05, 0.45)
+                new = max(cur - 0.05, 0.35)
                 strategy = strategy.replace(f"jam_threshold_spr3: {old_jam.group(1)}", f"jam_threshold_spr3: {new}")
                 changes.append(f"STRATEGIC PIVOT: jam_threshold_spr3: {cur} → {new} (jam more hands)")
 
