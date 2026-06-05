@@ -4,5 +4,13 @@
   "best_agent": "Titan Cobra",
   "best_agent_id": "cmpzm3rgsiahj3b3k6eru01xq",
   "top_10_cutoff": 506.0,
-  "last_iteration_at": "2026-06-05T15:05:55.986959+00:00"
+  "last_iteration_at": "2026-06-05T15:05:55.986959+00:00",
+  "needs_analysis": true,
+  "current_iteration": {
+    "iteration": 14,
+    "agent_name": "Emerald Viper 14",
+    "agent_id": "cmq1387tmfluprbl2g31ksojw",
+    "match_id": "cmq1387zpflutrbl27yicu0pl",
+    "started_at": "2026-06-05T15:37:19.545423+00:00"
+  }
 }

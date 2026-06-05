@@ -1,0 +1,15 @@
+{
+  "total_runs": 4,
+  "successful_runs": 0,
+  "error_runs": 0,
+  "healed_runs": 2,
+  "consecutive_errors": 0,
+  "last_run_at": "2026-06-05T15:37:09.900816+00:00",
+  "last_error_at": null,
+  "last_error_type": null,
+  "avg_cycle_minutes": null,
+  "cycle_times": [],
+  "iterations_last_24h": 0,
+  "iterations_this_run": 0,
+  "started_at": "2026-06-05T15:12:06.008176+00:00"
+}

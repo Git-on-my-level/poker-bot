@@ -276,16 +276,17 @@ def apply_strategic_pivot(tracking: dict, history: list[dict]) -> list[str]:
     if all(s < best for s in recent_scores):
         changes = []
         strategy = load_strategy()
-
-        # Try more dramatic changes — but NEVER raise call_threshold
+        # Try more dramatic changes — but NEVER raise call_threshold (historical proof: raising ct = lower score)
         if recent_scores[-1] < best * 0.8:
             print("STRATEGIC PIVOT: Scores well below best. Trying approach: LOWER call_threshold + wider value.")
 
-            # LOWERS call_threshold (opposite of before!) to call down wider
+            # V15 FIX: LOWER call_threshold (opposite of old behavior that raised ct!)
+            # Historical proof: Steel Viper 1 (+243) had very low ct; Granite Viper 3 (+39) had high ct.
+            # Floor lowered to 0.08 (was 0.18 — which was HIGHER than current values!)
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = max(cur - 0.05, 0.18)  # V12: lowered floor from 0.28 to 0.18
+                new = max(cur - 0.05, 0.08)  # V15: floor 0.08 (was 0.18 — BUGFIX)
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
                 changes.append(f"STRATEGIC PIVOT: call_threshold: {cur} → {new} (CALL DOWN WIDER)")
 
