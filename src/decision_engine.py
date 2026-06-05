@@ -21,9 +21,16 @@ The decide() function:
 from __future__ import annotations
 
 import logging
+import sys
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
+
+# V13: Increase recursion limit — equity estimation via MC simulation can stack
+# deep on complex river boards. Default 1000 is too low for some runouts.
+# The decision_engine also catches RecursionError as fallback (V12 fix),
+# but preventing it entirely preserves EV on those 14+ hands per run.
+sys.setrecursionlimit(5000)
 
 from src.opponent_tracker import (
     OpponentTracker,
