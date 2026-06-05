@@ -1,0 +1,151 @@
+decision_engine:
+  call_threshold_facing: 0.18
+  never_bluff_strength_factor: 0.24
+  raise_base_fraction: 0.42
+  raise_threshold_facing: 0.82
+  raise_threshold_no_bet: 0.82
+  semibluff_threshold_no_bet: 0.55
+description: 'SMALL BALL: Small bet sizes, wide ranges, pot control vs aggressive
+  opponents (VPIP 75-85%, AF 0.8-1.2)'
+equity:
+  air_to_weak_threshold: 0.38
+  all_in_threshold: 0.85
+  bluff_threshold: 0.2
+  call_threshold: 0.25
+  jam_threshold_spr2: 0.6
+  jam_threshold_spr3: 0.5
+  mc_min_simulations: 60
+  mc_simulations: 350
+  min_bluff_freq: 0.1
+  premium_equity_override: 0.87
+  strong_equity_override: 0.77
+  value_bet_threshold: 0.52
+  weak_equity_floor: 0.2
+mixed_strategy:
+  air_flop_checked:
+    bet: 0.18
+    check: 0.82
+  air_on_scare_card_river:
+    bluff: 0.3
+    check_fold: 0.7
+  medium_hand_river:
+    call: 0.6
+    fold: 0.15
+    raise_value: 0.25
+  nuts_on_river:
+    all_in: 0.45
+    call_trap: 0.06
+    check_slowplay: 0.04
+    raise_big: 0.3
+    raise_small: 0.15
+  nuts_on_turn:
+    call: 0.28
+    check_raise_trap: 0.12
+    raise: 0.6
+  strong_hand_facing_bet:
+    all_in: 0.1
+    call: 0.28
+    raise: 0.62
+panel_exploits:
+  LAG:
+    call_down_lighter: true
+    trap_with_nuts: true
+  MANIAC:
+    tighten_preflop: true
+    value_sizing_multiplier: 1.2
+  ROCK:
+    bluff_freq_modifier: 1.8
+    steal_wide: true
+    value_sizing_multiplier: 0.88
+  STATION:
+    bluff_freq_modifier: 0.7
+    jam_width_multiplier: 1.2
+    river_overbet_freq: 0.35
+    value_sizing_multiplier: 1.5
+  TAG:
+    bluff_freq_modifier: 1.0
+    value_sizing_multiplier: 1.0
+postflop:
+  bluff:
+    base_prob_heads_up: 0.14
+    base_prob_multiway: 0.06
+    river_boost: 1.15
+    scare_card_freq: 0.18
+    wet_modifier: 0.58
+  call_equity_mult_draw: 0.8
+  call_equity_mult_medium_high: 0.72
+  call_equity_mult_medium_low: 0.6
+  cbet_freq:
+    dry: 0.58
+    dry_board_no_advantage: 0.48
+    dry_board_range_advantage: 0.62
+    wet: 0.38
+    wet_board: 0.4
+  check_raise:
+    enabled: true
+    min_ehs: 0.76
+    multiplier: 2.2
+  committed_ratio: 0.72
+  flop_sizing:
+    bluff: 0.35
+    cbet_dry: 0.48
+    cbet_wet: 0.35
+    generic: 0.42
+    value_strong: 0.55
+  jam_spr_threshold: 2.5
+  multi_street:
+    enabled: true
+    pot_commitment_threshold: 0.42
+  river_overbet_min_ehs: 0.7
+  river_sizing:
+    bluff_base: 0.52
+    generic: 0.5
+    value_strong_base: 0.65
+    value_thin_base: 0.45
+  shove_draw_min_equity: 0.44
+  shove_strong_min_equity: 0.78
+  showdown_value_min_ehs: 0.28
+  sizing_v2:
+    bluff:
+    - 0.28
+    - 0.42
+    river_overbet_station:
+    - 0.65
+    - 0.85
+    - 1.1
+    river_thin_value:
+    - 0.18
+    - 0.28
+    - 0.38
+    showdown_value:
+    - 0.15
+    - 0.25
+    value_standard:
+    - 0.35
+    - 0.5
+    - 0.68
+    value_station:
+    - 0.4
+    - 0.55
+    - 0.72
+  spr_shove_medium: 2.0
+  spr_shove_strong: 0.8
+  tiny_bet_fraction: 0.3
+  turn_sizing:
+    generic: 0.48
+    value_base: 0.5
+preflop:
+  deep_stack_max_group: 7
+  deep_stack_threshold: 50
+  fourbet_multiplier: 2.0
+  limper_add_bb: 2.0
+  open_all_pairs: true
+  open_suited_aces: true
+  open_suited_connectors_ip: true
+  short_stack_max_group: 6
+  short_stack_threshold: 20
+  threebet_multiplier: 2.8
+  vpip_target_rock: 0.38
+  vpip_target_station: 0.82
+  vpip_target_tag: 0.48
+version: profile-small-ball
