@@ -15,7 +15,7 @@ equity:
   jam_threshold_spr3: 0.60          # jam threshold when SPR < 3
   jam_threshold_spr2: 0.55          # jam threshold when SPR < 2
   value_bet_threshold: 0.65
-  call_threshold: 0.50              # IRON VIPER: raised from 0.40 — fold more marginal hands
+  call_threshold: 0.48              # IRON VIPER: raised from 0.40 — fold more marginal hands
   bluff_threshold: 0.15
   min_bluff_freq: 0.03              # minimum 3% bluff frequency to prevent counter-exploitation
   premium_equity_override: 0.85
@@ -108,7 +108,7 @@ postflop:
   tiny_bet_fraction: 0.2               # pot fraction threshold for "tiny bet" calls
 
   # Overbet and showdown value thresholds (from postflop.py)
-  river_overbet_min_ehs: 0.70          # min equity to trigger river overbet (S5: lowered from 0.80)
+  river_overbet_min_ehs: 0.6499999999999999          # min equity to trigger river overbet (S5: lowered from 0.80)
   showdown_value_min_ehs: 0.40         # min equity for showdown value bet (A-high)
 
   # Check-raise
@@ -177,7 +177,7 @@ postflop:
     base_prob_multiway: 0.05
     wet_modifier: 0.5
     river_boost: 1.3
-    scare_card_freq: 0.15             # IRON VIPER: reduced from 0.25 — selective scare-card bluff only
+    scare_card_freq: 0.2             # IRON VIPER: reduced from 0.25 — selective scare-card bluff only
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)

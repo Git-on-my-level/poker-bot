@@ -101,11 +101,11 @@ def diagnose_issues(latest: dict) -> list[str]:
     """Diagnose what's wrong with the latest iteration's stats."""
     issues = []
 
-    wtsd = latest.get("wtsd", 0)
-    af = latest.get("af", 0)
-    vpip = latest.get("vpip", 0)
-    wsd = latest.get("wsd", 0)
-    bluff = latest.get("bluff_pct", 0)
+    wtsd = latest.get("wtsd") or 0
+    af = latest.get("af") or 0.0
+    vpip = latest.get("vpip") or 0
+    wsd = latest.get("wsd") or 0
+    bluff = latest.get("bluff_pct") or 0
 
     if wtsd > TARGETS["wtsd"][1]:
         issues.append(f"WTSD too high ({wtsd:.1%} > {TARGETS['wtsd'][1]:.0%}) — fold more weak/medium hands to bets")
@@ -265,8 +265,12 @@ def main():
     latest = history[-1]
     print(f"Latest iteration: #{latest.get('iteration', '?')} — {latest.get('agent_name', '?')}")
     print(f"  Score: {latest.get('score', 0):.1f} adj bb/100")
-    print(f"  Stats: VPIP={latest.get('vpip', 0):.1%} AF={latest.get('af', 0):.2f} "
-          f"WTSD={latest.get('wtsd', 0):.1%} WSD={latest.get('wsd', 0):.1%}")
+    vpip = latest.get('vpip') or 0
+    af = latest.get('af') or 0.0
+    wtsd = latest.get('wtsd') or 0
+    wsd = latest.get('wsd') or 0
+    print(f"  Stats: VPIP={vpip:.1%} AF={af:.2f} "
+          f"WTSD={wtsd:.1%} WSD={wsd:.1%}")
 
     # Diagnose issues
     issues = diagnose_issues(latest)
