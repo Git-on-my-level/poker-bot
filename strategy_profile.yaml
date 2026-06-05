@@ -2,8 +2,8 @@
 # All decision thresholds for the Scaling Forever poker bot.
 # Modify values here and call StrategyProfile.reload_if_valid() (or restart) — no code changes needed.
 
-version: "v2-wide-vpip"
-description: "T-WIDE: 35-45% VPIP vs calling stations (Range Foundry E13 style)"
+version: "v3-ultra-station"
+description: "ULTRA-STATION: 95%+ VPIP, 80%+ WTSD vs stations (match top-agent profile)"
 
 # ---------------------------------------------------------------------------
 # Equity thresholds — used by decision_engine.py and postflop.py
@@ -12,12 +12,12 @@ equity:
   mc_simulations: 300
   mc_min_simulations: 50
   all_in_threshold: 0.82
-  jam_threshold_spr3: 0.60          # jam threshold when SPR < 3
-  jam_threshold_spr2: 0.55          # jam threshold when SPR < 2
-  value_bet_threshold: 0.65
-  call_threshold: 0.45999999999999996              # IRON VIPER: raised from 0.40 — fold more marginal hands
-  bluff_threshold: 0.15
-  min_bluff_freq: 0.03              # minimum 3% bluff frequency to prevent counter-exploitation
+  jam_threshold_spr3: 0.55          # V3: lower jam threshold — jam more hands
+  jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
+  value_bet_threshold: 0.55         # V3: was 0.65 — value bet much wider vs stations
+  call_threshold: 0.35              # V3: was 0.46 — CALL DOWN WAY MORE (target WTSD 80%+)
+  bluff_threshold: 0.20             # V3: was 0.15 — more bluffs (target 20-38%)
+  min_bluff_freq: 0.08              # V3: was 0.03 — higher minimum bluff freq
   premium_equity_override: 0.85
   strong_equity_override: 0.75
   weak_equity_floor: 0.20
@@ -27,9 +27,9 @@ equity:
 # Preflop — from preflop.py
 # ---------------------------------------------------------------------------
 preflop:
-  vpip_target_station: 0.40         # 40% VPIP vs stations
-  vpip_target_tag: 0.25
-  vpip_target_rock: 0.20
+  vpip_target_station: 0.95         # V3: was 0.40 — ULTRA STATION: play 95%+ vs stations
+  vpip_target_tag: 0.45
+  vpip_target_rock: 0.35
   open_all_pairs: true              # open 22+ from every position vs stations
   open_suited_aces: true
   open_suited_connectors_ip: true
@@ -108,8 +108,8 @@ postflop:
   tiny_bet_fraction: 0.2               # pot fraction threshold for "tiny bet" calls
 
   # Overbet and showdown value thresholds (from postflop.py)
-  river_overbet_min_ehs: 0.5999999999999999          # min equity to trigger river overbet (S5: lowered from 0.80)
-  showdown_value_min_ehs: 0.40         # min equity for showdown value bet (A-high)
+  river_overbet_min_ehs: 0.55          # V3: was 0.65 — overbet more rivers (lower threshold)
+  showdown_value_min_ehs: 0.30         # V3: was 0.40 — thin value bet A-high more often
 
   # Check-raise
   check_raise:
@@ -173,11 +173,11 @@ postflop:
 
   # Bluff frequency (from postflop.py _bluff_probability)
   bluff:
-    base_prob_heads_up: 0.12
-    base_prob_multiway: 0.05
-    wet_modifier: 0.5
-    river_boost: 1.3
-    scare_card_freq: 0.25             # IRON VIPER: reduced from 0.25 — selective scare-card bluff only
+    base_prob_heads_up: 0.18         # V3: was 0.12 — more HU bluffs (target 20-38%)
+    base_prob_multiway: 0.08         # V3: was 0.05 — more multiway bluffs
+    wet_modifier: 0.6                # V3: was 0.5 — less reduction on wet boards
+    river_boost: 1.4                 # V3: was 1.3 — bigger river bluff boost
+    scare_card_freq: 0.30            # V3: was 0.25 (was 0.20) — more scare-card bluffs
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
@@ -201,15 +201,15 @@ pot_odds:
 # Decision engine thresholds (from decision_engine.py)
 # ---------------------------------------------------------------------------
 decision_engine:
-  raise_threshold_no_bet: 0.70
-  semibluff_threshold_no_bet: 0.40
+  raise_threshold_no_bet: 0.65       # V3: was 0.70 — raise more often
+  semibluff_threshold_no_bet: 0.35   # V3: was 0.40 — semi-bluff more
   semibluff_bluff_mult_min: 1.0
-  raise_threshold_facing: 0.65
-  call_threshold_facing: 0.45        # IRON VIPER: raised from 0.35 — need more equity to call facing bet
+  raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
+  call_threshold_facing: 0.35        # V3: was 0.45 — CALL DOWN WAY MORE vs stations
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
-  never_bluff_strength_factor: 0.3
-  bluff_boost_min_strength: 0.3
+  never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
+  bluff_boost_min_strength: 0.25     # V3: was 0.3
   bluff_boost_max_strength: 0.5
   bluff_boost_modulation: 0.1
   raise_base_fraction: 0.5
@@ -222,11 +222,11 @@ decision_engine:
 # ---------------------------------------------------------------------------
 panel_exploits:
   STATION:
-    value_sizing_multiplier: 1.5
-    bluff_freq_modifier: 0.3          # reduce bluffs to 30% of base
-    river_overbet_freq: 0.40
-    jam_width_modifier: 1.3           # jam 30% wider
-    description: "Calling stations — overbet value, reduce bluffs"
+    value_sizing_multiplier: 1.8        # V3: was 1.5 — EVEN BIGGER value bets vs stations
+    bluff_freq_modifier: 0.5           # V3: was 0.3 — more bluffs vs stations (they do fold sometimes)
+    river_overbet_freq: 0.60           # V3: was 0.40 — overbet river way more
+    jam_width_modifier: 1.5            # V3: was 1.3 — jam even wider
+    description: "Calling stations — max value extraction, selective bluffs"
 
   ROCK:
     bluff_freq_modifier: 1.5

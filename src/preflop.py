@@ -193,57 +193,62 @@ OPEN_RAISE_RANGES: dict[Position, set[str]] = {
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
         # ALL suited aces from any position
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
-        # Suited broadway + connectors
-        "KQs", "KJs", "KTs", "K9s", "K8s",
-        "QJs", "QTs", "Q9s",
-        "JTs", "J9s", "J8s",
-        "T9s", "T8s",
-        "98s", "97s", "87s", "86s",
-        "76s", "65s", "54s",
-        # Offsuit broadway + more offsuit aces
-        "AKo", "AQo", "AJo", "ATo", "A9o",
-        "KQo", "KJo", "KTo",
-        "QJo",
+        # Suited broadway + connectors + one-gappers + two-gappers
+        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s",
+        "QJs", "QTs", "Q9s", "Q8s", "Q7s",
+        "JTs", "J9s", "J8s", "J7s",
+        "T9s", "T8s", "T7s", "T6s",
+        "98s", "97s", "87s", "86s", "76s", "65s", "54s", "43s",
+        # V3: WIDENED — almost all offsuit aces (A-high has showdown value vs stations)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o",
+        # Offsuit broadway + connectors
+        "KQo", "KJo", "KTo", "K9o",
+        "QJo", "QTo", "Q9o",
+        "JTo", "J9o",
+        "T9o", "T8o",
+        "98o", "97o",
     },
     Position.MP: {
         # ALL pairs from ALL positions
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
         # ALL suited aces from any position
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
-        # Suited broadway + connectors + one-gappers
-        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s",
-        "QJs", "QTs", "Q9s", "Q8s",
-        "JTs", "J9s", "J8s",
-        "T9s", "T8s", "T7s",
-        "98s", "97s", "87s", "86s",
-        "76s", "65s", "54s", "43s",
-        # Offsuit broadway + more offsuit aces
-        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
-        "KQo", "KJo", "KTo",
-        "QJo", "QTo",
-        "JTo",
+        # Suited broadway + connectors + gappers (V3: widened)
+        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s",
+        "QJs", "QTs", "Q9s", "Q8s", "Q7s", "Q6s",
+        "JTs", "J9s", "J8s", "J7s",
+        "T9s", "T8s", "T7s", "T6s",
+        "98s", "97s", "87s", "86s", "76s", "65s", "54s", "43s",
+        # V3: WIDENED — all offsuit aces
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o",
+        # Offsuit broadway + connectors (V3: widened)
+        "KQo", "KJo", "KTo", "K9o", "K8o",
+        "QJo", "QTo", "Q9o", "Q8o",
+        "JTo", "J9o", "J8o",
+        "T9o", "T8o", "T7o",
+        "98o", "97o", "87o", "76o",
     },
     Position.CO: {
         # ALL pairs from ALL positions
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
         # ALL suited aces from any position
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
-        # ALL suited connectors in position
+        # ALL suited connectors in position (V3: widened)
         "43s", "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
-        # Suited one-gappers + broadway
-        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s",
-        "QTs", "Q9s", "Q8s", "Q7s",
-        "J9s", "J8s", "J7s",
+        # Suited one-gappers + broadway + K/Q/J/Txs
+        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s", "K4s",
+        "QTs", "Q9s", "Q8s", "Q7s", "Q6s", "Q5s",
+        "J9s", "J8s", "J7s", "J6s",
         "T8s", "T7s", "T6s",
         "97s", "96s",
         "86s", "75s", "64s", "53s",
-        # Offsuit — wide CO opening
-        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o",
-        "KQo", "KJo", "KTo", "K9o",
-        "QJo", "QTo", "Q9o",
-        "JTo", "J9o",
-        "T9o", "T8o",
-        "98o",
+        # Offsuit — V3: ULTRA WIDE CO opening (~70%+ of hands)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o", "A3o",
+        "KQo", "KJo", "KTo", "K9o", "K8o", "K7o",
+        "QJo", "QTo", "Q9o", "Q8o", "Q7o",
+        "JTo", "J9o", "J8o", "J7o",
+        "T9o", "T8o", "T7o", "T6o",
+        "98o", "97o", "96o", "87o",
     },
     Position.BTN: {
         # ALL pairs from ALL positions
@@ -252,47 +257,51 @@ OPEN_RAISE_RANGES: dict[Position, set[str]] = {
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
         # ALL suited connectors in position (including tiny)
         "32s", "43s", "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
-        # Suited one-gappers + broadway + K/Q/Jxs
-        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s",
-        "QTs", "Q9s", "Q8s", "Q7s", "Q6s",
+        # Suited one-gappers + broadway + K/Q/J/T/9xs
+        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s", "K4s",
+        "QTs", "Q9s", "Q8s", "Q7s", "Q6s", "Q5s",
         "J9s", "J8s", "J7s", "J6s",
         "T8s", "T7s", "T6s",
         "97s", "96s",
-        "86s", "75s", "64s", "53s",
-        # Offsuit (wide — BTN can open ~50%+ profitably vs stations)
-        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o",
-        "KQo", "KJo", "KTo", "K9o", "K8o",
-        "QJo", "QTo", "Q9o", "Q8o",
-        "JTo", "J9o", "J8o",
-        "T9o", "T8o",
-        "98o", "97o",
-        "87o",
+        "86s", "75s", "64s", "53s", "42s",
+        # V3: ULTRA WIDE BTN — offsuit (~80%+ of hands)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o", "A3o", "A2o",
+        "KQo", "KJo", "KTo", "K9o", "K8o", "K7o", "K6o", "K5o",
+        "QJo", "QTo", "Q9o", "Q8o", "Q7o", "Q6o",
+        "JTo", "J9o", "J8o", "J7o", "J6o",
+        "T9o", "T8o", "T7o", "T6o",
+        "98o", "97o", "96o", "87o", "86o", "76o",
     },
     Position.SB: {
         # ALL pairs from ALL positions
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
         # ALL suited aces from any position
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
-        # ALL suited connectors
+        # ALL suited connectors (V3: widened)
         "54s", "65s", "76s", "87s", "98s", "T9s", "JTs", "QJs", "KQs",
         # Suited broadway + one-gappers
-        "KJs", "KTs", "K9s", "K8s", "K7s",
-        "QTs", "Q9s", "Q8s",
+        "KJs", "KTs", "K9s", "K8s", "K7s", "K6s",
+        "QTs", "Q9s", "Q8s", "Q7s",
         "J9s", "J8s",
         "T8s", "T7s",
-        "97s", "86s", "75s",
-        # Offsuit
-        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
-        "KQo", "KJo", "KTo",
-        "QJo",
+        "97s", "86s", "75s", "64s",
+        # V3: WIDENED SB offsuit
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o",
+        "KQo", "KJo", "KTo", "K9o", "K8o", "K7o",
+        "QJo", "QTo", "Q9o", "Q8o",
+        "JTo", "J9o", "J8o",
+        "T9o", "T8o", "T7o",
+        "98o", "97o",
     },
     Position.BB: {
-        # BB open-raise is rare; mostly check option. But if we raise,
-        # do it with strong + medium hands.
-        "AA", "KK", "QQ", "JJ", "TT", "99",
-        "AKs", "AQs", "AJs", "ATs",
-        "AKo", "AQo", "AJo",
-        "KQs", "KJs",
+        # BB open-raise: wider than before (V3)
+        "AA", "KK", "QQ", "JJ", "TT", "99", "88", "77", "66", "55",
+        "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s",
+        "AKo", "AQo", "AJo", "ATo", "A9o",
+        "KQs", "KJs", "KTs", "K9s",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s", "T9s", "98s", "87s", "76s",
+        "KQo", "KJo", "KTo", "QJo", "QTo", "JTo",
     },
 }
 
@@ -376,38 +385,28 @@ CALL_RAISE_RANGES: dict[Position, set[str]] = {
         "76s", "75s", "65s", "54s",
     },
     Position.BB: {
-        # BB gets discount; very wide defending range against calling stations.
-        # They rarely 3-bet light, so we can defend very wide getting 3:1+ odds.
-        # ALL pairs (set-mining vs stations is hugely +EV)
+        # V3: ULTRA WIDE BB defense — defend ~85%+ vs stations
+        # They overpay when we hit; implied odds are massive
+        # ALL pairs (set-mining is hugely +EV)
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
         # ALL suited aces (nut flush potential)
         "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s", "A3s", "A2s",
         # ALL offsuit aces (A-high has showdown value vs stations)
-        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o",
-        # Suited broadway + connectors
-        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s",
-        "KQo", "KJo", "KTo", "K9o", "K8o",
-        "QJs", "QTs", "Q9s", "Q8s",
-        "QJo", "QTo", "Q9o",
-        "JTs", "J9s", "J8s", "J7s",
-        "JTo", "J9o",
-        "T9s", "T8s", "T7s",
-        "T9o", "T8o",
-        "98s", "97s", "96s",
-        "98o",
-        "87s", "86s",
-        "87o",
-        "76s", "75s",
-        "65s",
-        "54s",
-        "43s",
-        # Additional offsuit connectors and gappers (BB is priced in)
-        "J8o",
-        "T7o",
-        "97o",
-        "86s",
-        "64s",
-        "53s",
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o", "A7o", "A6o", "A5o", "A4o", "A3o", "A2o",
+        # ALL suited broadway + connectors + gappers
+        "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s", "K5s", "K4s",
+        "QJs", "QTs", "Q9s", "Q8s", "Q7s", "Q6s",
+        "JTs", "J9s", "J8s", "J7s", "J6s",
+        "T9s", "T8s", "T7s", "T6s",
+        "98s", "97s", "96s", "87s", "86s", "76s", "65s", "54s", "43s",
+        # Offsuit broadway + connectors + many gappers
+        "KQo", "KJo", "KTo", "K9o", "K8o", "K7o", "K6o",
+        "QJo", "QTo", "Q9o", "Q8o", "Q7o",
+        "JTo", "J9o", "J8o", "J7o",
+        "T9o", "T8o", "T7o",
+        "98o", "97o", "96o", "87o", "86o", "76o", "75o", "65o",
+        # Even more offsuit hands — V3: defend almost everything
+        "J6o", "T6o", "T5o", "98o", "85o", "74o", "64o", "54o", "53o",
     },
 }
 
