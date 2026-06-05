@@ -176,11 +176,11 @@ postflop:
   # Cobalt Viper 5 had 0% bluff at +28.4 — MUST have bluffs.
   # Root cause was postflop.py ignoring bluff_triggered for WEAK/AIR hands (FIXED in V7).
   bluff:
-    base_prob_heads_up: 0.35         # V7: was 0.21 → raise to target 25-35% total bluff rate
+    base_prob_heads_up: 0.43         # V7: was 0.21 → raise to target 25-35% total bluff rate
     base_prob_multiway: 0.15         # V7: was 0.10 → slightly more multiway bluffs
     wet_modifier: 0.85               # V7: was 0.7 → don't suppress bluffs as much on wet boards
-    river_boost: 1.6                 # V7: was 1.4 → bigger river bluff boost
-    scare_card_freq: 0.40            # V7: was 0.30 → more scare-card bluffs
+    river_boost: 1.75                 # V7: was 1.4 → bigger river bluff boost
+    scare_card_freq: 0.48000000000000004            # V7: was 0.30 → more scare-card bluffs
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
@@ -208,7 +208,7 @@ decision_engine:
   semibluff_threshold_no_bet: 0.30   # V6: was 0.35 — semi-bluff more (boosts AF + bluff %)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
-  call_threshold_facing: 0.28        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
+  call_threshold_facing: 0.30000000000000004        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
