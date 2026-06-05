@@ -121,11 +121,11 @@ def main():
 
     # Get agent stats
     stats = get_agent_stats()
-    vpip = stats.get("vpip", 0)
-    af = stats.get("af", 0)
-    wtsd = stats.get("wtsd", 0)
-    wsd = stats.get("wsd", 0)
-    bluff_pct = stats.get("bluffPct", 0)
+    vpip = stats.get("vpip") or 0
+    af = stats.get("af") or 0.0
+    wtsd = stats.get("wtsd") or 0
+    wsd = stats.get("wsd") or 0
+    bluff_pct = stats.get("bluffPct") or 0
 
     # Update tracking
     best_score = tracking.get("best_score", 0)
