@@ -416,7 +416,7 @@ def _quick_fallback(
 
         if to_call == 0:
             # Checked to us
-            if eq >= 0.65 and "raise" in allowed_lower:
+            if eq >= 0.65 and _can_bet(allowed_actions):
                 return Decision(action="raise", confidence=0.5,
                                 reasoning="deadline fallback: raise with equity")
             if "check" in allowed_lower:
