@@ -12,7 +12,7 @@ equity:
   mc_simulations: 300
   mc_min_simulations: 50
   all_in_threshold: 0.82
-  jam_threshold_spr3: 0.45          # V3: lower jam threshold — jam more hands
+  jam_threshold_spr3: 0.4          # V3: lower jam threshold — jam more hands
   jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
   value_bet_threshold: 0.50         # V6: was 0.55 — value bet WIDER to boost AF from 0.42
   call_threshold: 0.18              # V12: was 0.28 — LOWER to call down more (boost WTSD 65%→80%)
