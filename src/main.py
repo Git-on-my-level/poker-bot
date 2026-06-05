@@ -1088,11 +1088,22 @@ def _run_eval_loop(
                         pass
 
                 # --- stillOurTurn re-act loop ---
+                # V3.2 FIX: Use engine.decide() (full pipeline) instead of _safe_decide().
+                # _safe_decide bypassed the entire postflop pipeline: no MC equity,
+                # no strategy_profile.yaml, no bet_sizing, no hand logging.
+                # Now kept only as a fallback if the pipeline throws.
                 for react_iter in range(MAX_REACT_PER_TABLE):
-                    action_decision = _safe_decide(
-                        engine, table_state, table_id,
-                        opponent_id=eval_opponent_id,
-                    )
+                    try:
+                        action_decision = engine.decide(
+                            table_state,
+                            opponent_id=eval_opponent_id,
+                        )
+                    except Exception as e:
+                        logger.warning("Pipeline failed, using safe fallback: %s", e)
+                        action_decision = _safe_decide(
+                            engine, table_state, table_id,
+                            opponent_id=eval_opponent_id,
+                        )
                     action_decision = _fix_action_name(action_decision, table_state)
                     if action_decision is None:
                         break
@@ -1326,11 +1337,19 @@ def _run_playground_loop(
             opponent_id = opponent_ids[0] if opponent_ids else None
 
             # --- stillOurTurn re-act loop ---
+            # V3.2 FIX: Use engine.decide() (full pipeline) instead of _safe_decide().
             for react_iter in range(MAX_REACT_PER_TABLE):
-                action_decision = _safe_decide(
-                    engine, table_state, table_id,
-                    opponent_id=opponent_id,
-                )
+                try:
+                    action_decision = engine.decide(
+                        table_state,
+                        opponent_id=opponent_id,
+                    )
+                except Exception as e:
+                    logger.warning("Pipeline failed, using safe fallback: %s", e)
+                    action_decision = _safe_decide(
+                        engine, table_state, table_id,
+                        opponent_id=opponent_id,
+                    )
                 action_decision = _fix_action_name(action_decision, table_state)
                 if action_decision is None:
                     break
