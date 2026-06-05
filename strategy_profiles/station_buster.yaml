@@ -67,7 +67,7 @@ panel_exploits:
     value_sizing_multiplier: 1.0
 postflop:
   bluff:
-    base_prob_heads_up: 0.06
+    base_prob_heads_up: 0.0
     base_prob_multiway: 0.02
     river_boost: 0.8
     scare_card_freq: 0.12

@@ -1572,6 +1572,14 @@ def main() -> int:
                         help="Override competition ID (skips auto-resolution)")
     parser.add_argument("--strategy-profile", type=str, default=None,
                         help="Path to strategy_profile.yaml (default: auto-detect)")
+    parser.add_argument(
+        "--mode", "-m",
+        choices=["heuristic", "llm"],
+        default="heuristic",
+        help="Decision engine: heuristic (rule-based) or llm (AI-powered with profile switching)",
+    )
+    parser.add_argument("--llm-api-key", type=str, default=None,
+                        help="LLM API key (or set LLM_API_KEY env var)")
 
     args = parser.parse_args()
 
@@ -1626,6 +1634,26 @@ def main() -> int:
 
     engine = DecisionEngine(profile=profile)
 
+    # ── LLM Mode Override ──
+    # When --mode llm, wrap/replace with AI-powered decision engine
+    if args.mode == "llm":
+        from src.llm_bot_runner import LLMDecisionEngine, LLMDecisionConfig
+
+        llm_config = LLMDecisionConfig(
+            enable_llm=True,
+            fallback_on_error=True,
+            fallback_on_slow=True,
+            log_decisions=True,
+            api_key=args.llm_api_key or "",
+        )
+        engine = LLMDecisionEngine(
+            state_path=args.state_file,
+            profile=profile,
+            exploit_table=None,  # set below after profiler loads
+            config=llm_config,
+        )
+        logger.info("🧠 LLM MODE ENABLED — decisions powered by AI + profile switching")
+
     # Load existing panel profile exploit table into engine
     if profiler:
         try:
@@ -1663,6 +1691,12 @@ def main() -> int:
 
         logger.info("=" * 60)
         logger.info("Bot finished: %s", json.dumps(result, default=str))
+        
+        # Print LLM engine stats if in LLM mode
+        if args.mode == "llm" and hasattr(engine, 'get_stats'):
+            llm_stats = engine.get_stats()
+            logger.info("LLM Engine Stats: %s", json.dumps(llm_stats, default=str))
+            engine.shutdown()
         logger.info("=" * 60)
 
         return 0 if result.get("status") != "failed" else 1

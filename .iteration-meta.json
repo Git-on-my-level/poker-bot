@@ -35,6 +35,16 @@
     "Code review: call_threshold wiring (V14) confirmed working correctly",
     "Key insight: 0% bluff iterations all scored -45 to -56 (must keep some bluffs)",
     "Key insight: 100% WTSD iterations also scored bad (folding is sometimes correct)",
-    "Recommendation: Current trajectory (lower CT, higher RT, lower bluff) is correct"
-  ]
+    "Recommendation: Current trajectory (lower CT, higher RT, lower bluff) is correct",
+    "Phase 3 deep analysis: AF band analysis confirms 0.5-0.8 sweet spot (avg +162, best +243)",
+    "Bluff analysis: zero-bluff iters avg -9.5 vs non-zero avg +145.2 (MUST keep bluffs)",
+    "Correlation: Score vs Bluff% r=+0.732 (strong positive), Score vs AF r=+0.434",
+    "Steel Viper paradox: 41% bluff but AF=0.75 = calls way more than bets (the key insight)",
+    "Gap analysis: Amber V13 AF=1.40 vs target 0.75 (gap +0.66), WTSD=75% vs 83% (gap -8%)",
+    "Code review: postflop.py decision logic verified correct, call thresholds properly wired",
+    "V15 changes active in current run: equity-gated medium betting, OOP check-backs",
+    "Key finding: Need BOTH high bluff AND super-high call rate for low AF (Steel Viper model)"
+  ],
+  "last_phase3_at": "2026-06-05T16:47:25.717919+00:00",
+  "phase3_sessions": 1
 }
