@@ -103,6 +103,32 @@ class Position(Enum):
 
 
 # ---------------------------------------------------------------------------
+# Action helpers — handle API "bet" vs internal "raise" consistently
+# ---------------------------------------------------------------------------
+
+def _can_bet(allowed_actions: list) -> bool:
+    """Check if betting/raising is allowed.
+
+    The API uses 'bet' when no prior bet exists and 'raise' when facing a bet.
+    Internally we use 'raise' for both. This helper checks either form so
+    postflop action selection doesn't miss value-bet opportunities when
+    the API provides 'bet' instead of 'raise'.
+
+    CRITICAL FIX (V14): Without this, 750+ strong/nut hands per benchmark
+    were checking back because postflop only checked for 'raise' in
+    allowed_actions, but the API sends 'bet' when checked to.
+    """
+    allowed_lower = set(a.lower().replace("-", "_") for a in allowed_actions)
+    return "raise" in allowed_lower or "bet" in allowed_lower
+
+
+def _can_shove(allowed_actions: list) -> bool:
+    """Check if all-in/shoving is allowed."""
+    allowed_lower = set(a.lower().replace("-", "_") for a in allowed_actions)
+    return "all_in" in allowed_lower or "all-in" in allowed_lower
+
+
+# ---------------------------------------------------------------------------
 # Pipeline context — accumulates analysis results
 # ---------------------------------------------------------------------------
 
@@ -953,14 +979,14 @@ def _action_facing_bet(
         # (Disabled S2 trap — giving free cards costs more than the extra bet on turn)
         if street == "river" or ctx.commitment == Commitment.COMMITTED:
             # River or committed: raise/shove for value (overbet if flagged)
-            if ctx.should_overbet and "raise" in allowed_actions:
+            if ctx.should_overbet and _can_bet(allowed_actions):
                 return ("raise", 0, 0.95, "Overbet the nuts on river vs station")
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.95, "Raise with the nuts for value")
-            if "all_in" in allowed_actions:
+            if _can_shove(allowed_actions):
                 return ("all_in", int(my_stack), 0.95, "All-in with the nuts")
         # Against stations, ALWAYS fast-play the nuts — no slowplay
-        if "raise" in allowed_actions:
+        if _can_bet(allowed_actions):
             return ("raise", 0, 0.95, "Raise the nuts (stations pay off)")
         if "call" in allowed_actions:
             return ("call", int(to_call), 0.85, "Call with the nuts (raise not available)")
@@ -980,18 +1006,18 @@ def _action_facing_bet(
         # T-OVERBET: Check-raise OOP with EHS > threshold
         # When we're OOP with a strong hand facing a bet, a check-raise
         # extracts more value than a flat call against calling stations.
-        if ctx.should_check_raise and "raise" in allowed_actions:
+        if ctx.should_check_raise and _can_bet(allowed_actions):
             return ("raise", 0, 0.85, "Check-raise strong hand OOP vs station (EHS > threshold)")
 
         # T-OVERBET: River overbet with strong hand
         # Overbet 125-200% pot — stations call with the same range regardless.
-        if ctx.should_overbet and "raise" in allowed_actions:
+        if ctx.should_overbet and _can_bet(allowed_actions):
             return ("raise", 0, 0.90, "Overbet strong hand on river vs station")
 
         # Against calling stations: always raise/bet with strong hands.
         # If SPR < threshold, just go all-in — stations call with much worse.
         spr_shove_strong = p.postflop_spr_shove_strong() if p else 1.0
-        if ctx.spr < spr_shove_strong * 4 and "all_in" in allowed_actions:
+        if ctx.spr < spr_shove_strong * 4 and _can_shove(allowed_actions):
             return ("all_in", int(my_stack), 0.85, "All-in with strong hand (low SPR vs station)")
 
         # Raise for value with two-pair+
@@ -1000,13 +1026,13 @@ def _action_facing_bet(
             RankCategory.FLUSH, RankCategory.FULL_HOUSE, RankCategory.QUADS,
             RankCategory.STRAIGHT_FLUSH,
         ):
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.85, f"Raise for value with {ctx.rank_category.name}")
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.8, f"Call with {ctx.rank_category.name}")
 
         # Top pair good kicker or overpair: raise on any street
-        if "raise" in allowed_actions:
+        if _can_bet(allowed_actions):
             return ("raise", 0, 0.80, "Raise strong hand for value vs station")
         # Strong hand facing bet: default to call
         if "call" in allowed_actions:
@@ -1028,13 +1054,13 @@ def _action_facing_bet(
         # Against stations with low SPR: shove with any medium hand
         # (they call with worse, and we avoid being outplayed later)
         spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
-        if ctx.spr < spr_shove_medium and "all_in" in allowed_actions:
+        if ctx.spr < spr_shove_medium and _can_shove(allowed_actions):
             return ("all_in", int(my_stack), 0.70, "All-in with medium hand (very low SPR vs station)")
 
         # V9: RAISE medium made hands for value on river vs stations
         # Stations call with worse (2nd pair, weak top-pair). Build bigger pot.
         if street == "river" and equity >= 0.55:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.75, "V9: Raise medium hand for value on river vs station")
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.65, "Call medium value hand on river")
@@ -1043,12 +1069,12 @@ def _action_facing_bet(
         # V11: Raised threshold from 0.55 to 0.65 — only raise STRONG medium hands
         # Calling with 55-64% equity keeps WTSD high and AF in target range (0.6-1.08)
         if street == "turn" and equity >= 0.65 and is_ip:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.70, "V9: Raise medium hand on turn (value/protection) vs station")
 
         # With strong draws: semi-bluff raise or call
         if has_combo_draw:
-            if "raise" in allowed_actions and num_players <= 2:
+            if _can_bet(allowed_actions) and num_players <= 2:
                 return ("raise", 0, 0.65, "Semi-bluff raise with combo draw")
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.70, "Call with combo draw + medium made hand")
@@ -1062,7 +1088,7 @@ def _action_facing_bet(
                     if "call" in allowed_actions:
                         return ("call", int(to_call), 0.65, "Call with strong draw + medium hand vs station")
                 # Semi-bluff raise in position
-                if is_ip and num_players <= 2 and "raise" in allowed_actions:
+                if is_ip and num_players <= 2 and _can_bet(allowed_actions):
                     return ("raise", 0, 0.55, "Semi-bluff raise with strong draw in position")
             # On river, draws are dead — treat as pure medium made hand below
 
@@ -1300,15 +1326,15 @@ def _action_checked_to(
     if strength == RelativeStrength.NUTS:
         if street == "river":
             # T-OVERBET: Overbet the nuts on river vs stations
-            if ctx.should_overbet and "raise" in allowed_actions:
+            if ctx.should_overbet and _can_bet(allowed_actions):
                 return ("raise", 0, 0.95, "Overbet the nuts on river vs station")
             # Value bet the river
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.95, "Value bet the nuts on river")
             if "check" in allowed_actions:
                 return ("check", 0, 0.80, "Check the nuts (can't bet)")
         # Earlier streets: bet for value
-        if "raise" in allowed_actions:
+        if _can_bet(allowed_actions):
             return ("raise", 0, 0.90, "Bet the nuts for value")
         if "check" in allowed_actions:
             return ("check", 0, 0.70, "Check the nuts (can't bet)")
@@ -1319,20 +1345,20 @@ def _action_checked_to(
         # Against stations: always bet strong hands.
         # If SPR < threshold, just go all-in — they call with anything.
         spr_shove_strong = p.postflop_spr_shove_strong() if p else 1.0
-        if ctx.spr < spr_shove_strong * 4 and "all_in" in allowed_actions:
+        if ctx.spr < spr_shove_strong * 4 and _can_shove(allowed_actions):
             return ("all_in", int(my_stack), 0.85, "All-in strong hand (low SPR vs station)")
 
         # Value bet top-pair+ on river when checked to
         if street == "river":
             # T-OVERBET: River overbet with strong hand (EHS > 0.80)
-            if ctx.should_overbet and "raise" in allowed_actions:
+            if ctx.should_overbet and _can_bet(allowed_actions):
                 return ("raise", 0, 0.90, "Overbet strong hand on river vs station")
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.90, "Value bet strong hand on river vs station")
             if "check" in allowed_actions:
                 return ("check", 0, 0.70, "Check strong hand on river")
         # Flop/turn: bet for value
-        if "raise" in allowed_actions:
+        if _can_bet(allowed_actions):
             return ("raise", 0, 0.85, "Bet strong hand for value vs station")
         if "check" in allowed_actions:
             return ("check", 0, 0.65, "Check strong hand")
@@ -1342,18 +1368,18 @@ def _action_checked_to(
         p = ctx._profile
         # Against stations with low SPR: shove with any medium hand
         spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
-        if ctx.spr < spr_shove_medium and "all_in" in allowed_actions:
+        if ctx.spr < spr_shove_medium and _can_shove(allowed_actions):
             return ("all_in", int(my_stack), 0.70, "All-in medium hand (low SPR vs station)")
 
         # T-OVERBET: Range advantage c-bet (80%+ on dry boards as PFR)
         if ctx.range_advantage and street == "flop" and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.80, "Range advantage c-bet on dry flop as PFR vs station")
 
         # Against calling stations, bet medium hands for value on ALL streets
         # C-bet as preflop raiser ~80% on dry boards
         if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.75, "C-bet medium hand on dry flop as preflop raiser vs station")
 
         # Multi-street plan: c-bet→check→call river
@@ -1368,12 +1394,12 @@ def _action_checked_to(
 
         # Value bet medium hands on the river — stations call with much worse
         if street == "river" and num_players <= 3:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.70, "Thin value bet medium hand on river vs station")
 
         # Value bet medium hands on turn — stations call with worse
         if street == "turn" and num_players <= 2 and is_ip:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.65, "Value bet medium hand on turn vs station in position")
 
         # Check-back medium hands on wet boards without draws
@@ -1383,15 +1409,15 @@ def _action_checked_to(
 
         # With strong draws: bet as semi-bluff (has backup equity)
         if has_combo_draw or has_strong_draw:
-            if is_ip and num_players <= 2 and "raise" in allowed_actions:
+            if is_ip and num_players <= 2 and _can_bet(allowed_actions):
                 return ("raise", 0, 0.60, "Semi-bluff bet with strong draw")
 
         # Bet medium hands in position on dry boards (stations call with worse)
-        if is_ip and not is_wet and "raise" in allowed_actions:
+        if is_ip and not is_wet and _can_bet(allowed_actions):
             return ("raise", 0, 0.65, "Value bet medium hand in position vs station")
 
         # OOP on dry board: still bet (stations call)
-        if not is_wet and "raise" in allowed_actions:
+        if not is_wet and _can_bet(allowed_actions):
             return ("raise", 0, 0.55, "Value bet medium hand OOP vs station")
 
         if "check" in allowed_actions:
@@ -1403,13 +1429,13 @@ def _action_checked_to(
         # On dry rivers, A-high beats enough of the station's calling range
         # to justify a small value bet. They call with worse high cards and
         # small pairs that they refuse to fold.
-        if ctx.should_showdown_value and "raise" in allowed_actions:
+        if ctx.should_showdown_value and _can_bet(allowed_actions):
             return ("raise", 0, 0.55, "Showdown value bet (A-high) on dry river vs station")
 
         # S1: Selective scare-card bluff — 60-75% pot on dry river with scare card
         # When the river completes a draw, opponents may fold medium hands.
         # Only heads-up, PFR on dry board, river scare card present.
-        if ctx.scare_card_bluff and "raise" in allowed_actions:
+        if ctx.scare_card_bluff and _can_bet(allowed_actions):
             bluff_size = int(pot * random.uniform(0.60, 0.75))
             bluff_size = max(min_raise, min(bluff_size, max_raise))
             return ("raise", bluff_size, 0.55,
@@ -1418,12 +1444,12 @@ def _action_checked_to(
         # C-bet as preflop raiser on dry flop (but less often with weak hand)
         # Against stations, only c-bet if we have some equity
         if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
-            if has_strong_draw and "raise" in allowed_actions:
+            if has_strong_draw and _can_bet(allowed_actions):
                 return ("raise", 0, 0.55, "C-bet with weak hand + draw on dry flop as PFR")
 
         # With draws: bet as semi-bluff
         if has_strong_draw and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.50, "Semi-bluff bet with draw")
 
         # V9: RE-ENABLE pure bluffs — top agents run 20-38% bluff.
@@ -1431,7 +1457,7 @@ def _action_checked_to(
         # Removing all bluffs dropped us from +243 to -47. Costly mistake.
         # V9: Confidence raised to 0.70 — well clear of any suppression threshold.
         if ctx.bluff_triggered and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 logger.info("V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with weak hand (bluff_triggered) [V9]")
             else:
@@ -1445,7 +1471,7 @@ def _action_checked_to(
         # S1: Selective scare-card bluff — 60-75% pot on dry river with scare card
         # When the river completes a draw, opponents may fold medium hands.
         # Only heads-up, PFR on dry board, river scare card present.
-        if ctx.scare_card_bluff and "raise" in allowed_actions:
+        if ctx.scare_card_bluff and _can_bet(allowed_actions):
             bluff_size = int(pot * random.uniform(0.60, 0.75))
             bluff_size = max(min_raise, min(bluff_size, max_raise))
             return ("raise", bluff_size, 0.45,
@@ -1459,7 +1485,7 @@ def _action_checked_to(
 
         # Bet with draw backing only (semi-bluff has equity)
         if has_strong_draw and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 return ("raise", 0, 0.40, "Bet with draw backing")
 
         # V9: RE-ENABLE pure bluffs for air — top agents run 20-38% bluff.
@@ -1467,7 +1493,7 @@ def _action_checked_to(
         # Removing all bluffs dropped us from +243 (40% bluff) to -47 (0% bluff).
         # V9: Confidence raised to 0.70 — well clear of any suppression threshold.
         if ctx.bluff_triggered and num_players <= 2:
-            if "raise" in allowed_actions:
+            if _can_bet(allowed_actions):
                 logger.info("V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with air (bluff_triggered) [V9]")
             else:
@@ -1581,7 +1607,7 @@ def _validate_action(action: str, allowed_actions: list, current_bet: float) -> 
         return action
 
     # Action not allowed — find a legal fallback
-    if action == "raise" and "all_in" in allowed_actions:
+    if action == "raise" and _can_shove(allowed_actions):
         return "all_in"
     if action == "raise" and "call" in allowed_actions:
         return "call"
