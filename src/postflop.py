@@ -1101,6 +1101,11 @@ def _action_facing_bet(
         # Vs stations, weak showdown value (A-high, small pairs) wins often enough
         # Target: reach 80%+ WTSD by calling most river bets with weak hands
         if street == "river":
+            # V3.1: Fold the absolute worst hands (<18% equity) to any bet — improves WSD
+            # These hands have virtually no showdown value and drag down win rate
+            if equity < 0.18 and to_call > 0:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.65, "V3.1: Fold trash weak hand on river (boost WSD)")
             # V3: Call any bet up to half-pot if we have 25%+ equity (showdown value)
             river_weak_call_frac = p.get("postflop.river_weak_call_pot_frac", 0.50) if p else 0.50
             if equity >= 0.25 and to_call <= pot * river_weak_call_frac:
@@ -1122,6 +1127,10 @@ def _action_facing_bet(
 
         # On turn: V3 — call down lighter than before
         if street == "turn":
+            # V3.1: Fold pure trash (<15% equity) to any significant bet on turn
+            if equity < 0.15 and to_call > pot * 0.4:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.60, "V3.1: Fold trash weak hand on turn (save chips)")
             # With strong draws: always call reasonable bets
             if has_strong_draw or has_combo_draw:
                 call_equity_mult_weak = p.get("postflop.call_equity_mult_weak_draw", 0.80) if p else 0.80
