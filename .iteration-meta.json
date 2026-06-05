@@ -1,15 +1,28 @@
 {
-  "total_runs": 4,
+  "total_runs": 5,
   "successful_runs": 0,
   "error_runs": 0,
   "healed_runs": 2,
   "consecutive_errors": 0,
-  "last_run_at": "2026-06-05T15:37:09.900816+00:00",
+  "last_run_at": "2026-06-05T16:13:40.638498+00:00",
   "last_error_at": null,
   "last_error_type": null,
   "avg_cycle_minutes": null,
   "cycle_times": [],
   "iterations_last_24h": 0,
-  "iterations_this_run": 0,
-  "started_at": "2026-06-05T15:12:06.008176+00:00"
+  "iterations_this_run": 1,
+  "started_at": "2026-06-05T15:12:06.008176+00:00",
+  "current_iteration": 14,
+  "current_agent": "Emerald Viper 14",
+  "bot_status": "running",
+  "hands_played": 31,
+  "current_bb100": 634.6,
+  "phase3_work_done": [
+    "Introspection completed: 7 param changes applied",
+    "Historical analysis: AF identified as #1 gap (best=0.75 vs recent=1.40)",
+    "Code review: postflop.py decision logic verified correct",
+    "Strategy profile loading: confirmed YAML values correctly loaded by bot",
+    "Bug investigation: false alarm on profile loading (test error, not bot error)",
+    "Key finding: V15 equity-gated betting + OOP checking should reduce AF"
+  ]
 }
