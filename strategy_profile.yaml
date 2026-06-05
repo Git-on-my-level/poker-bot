@@ -208,7 +208,7 @@ decision_engine:
   semibluff_threshold_no_bet: 0.42   # V11: was 0.30 — RAISE to reduce semi-bluffs (lower AF + bluff%)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.72       # V11: was 0.60 — RAISE to reduce raising facing bets (lower AF)
-  call_threshold_facing: 0.26        # V11: was 0.29 — LOWER to call more facing bets (boost WTSD 62%→80%)
+  call_threshold_facing: 0.25        # V11: was 0.29 — LOWER to call more facing bets (boost WTSD 62%→80%)
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
