@@ -1,15 +1,8 @@
 {
-  "iteration": 7,
+  "iteration": 8,
   "best_score": 265.78,
   "best_agent": "Titan Cobra",
   "best_agent_id": "cmpzm3rgsiahj3b3k6eru01xq",
   "top_10_cutoff": 506.0,
-  "last_iteration_at": "2026-06-05T05:53:52.130168+00:00",
-  "current_iteration": {
-    "iteration": 7,
-    "agent_name": "Chrome Viper 7",
-    "agent_id": "cmq0jhxf2a1e638q2ox5q10n5",
-    "match_id": "cmq0jib2fkaln10hwna1miftb",
-    "started_at": "2026-06-05T06:25:18.195637+00:00"
-  }
+  "last_iteration_at": "2026-06-05T07:13:49.232272+00:00"
 }
