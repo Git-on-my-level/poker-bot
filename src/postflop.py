@@ -897,6 +897,15 @@ def _stage_select_action(
     bluff_base_prob = _bluff_probability(street, num_players, is_wet, profile=ctx._profile)
     ctx.bluff_triggered = random.random() < bluff_base_prob
 
+    # V10 DIAGNOSTIC: Log bluff probability for debugging 0% bluff issue
+    if strength in (RelativeStrength.WEAK, RelativeStrength.AIR):
+        logger.info(
+            "V10-DBG: street=%s num_players=%s is_wet=%s strength=%s "
+            "bluff_base_prob=%.3f bluff_triggered=%s",
+            street, num_players, is_wet, strength.name,
+            bluff_base_prob, ctx.bluff_triggered,
+        )
+
     # ----- Facing a bet (must call, raise, or fold) -----
     if to_call > 0:
         return _action_facing_bet(
@@ -1372,6 +1381,7 @@ def _action_checked_to(
         # V9: Confidence raised to 0.70 — well clear of any suppression threshold.
         if ctx.bluff_triggered and num_players <= 2:
             if "raise" in allowed_actions:
+                logger.info("V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with weak hand (bluff_triggered) [V9]")
 
         if "check" in allowed_actions:
@@ -1405,6 +1415,7 @@ def _action_checked_to(
         # V9: Confidence raised to 0.70 — well clear of any suppression threshold.
         if ctx.bluff_triggered and num_players <= 2:
             if "raise" in allowed_actions:
+                logger.info("V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with air (bluff_triggered) [V9]")
 
         # No pure bluffs against stations — they call everything

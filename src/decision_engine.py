@@ -590,6 +590,13 @@ class DecisionEngine:
             # Postflop module returns a Decision directly
             decision = postflop_mod.decide_postflop(table_state, profile=self._profile)
 
+            # V10 DIAGNOSTIC: Log postflop decision for debugging
+            logger.info(
+                "V10-DBG: postflop returned action=%s conf=%.2f rel_str=%s ehs=%.3f",
+                decision.action, decision.confidence,
+                decision.relative_strength, decision.hand_equity,
+            )
+
             # Apply opponent adjustments if we have a tracked opponent
             # First check exploit_table from PanelProfiler, then fall back to tracker
             exploit_adj = None
@@ -617,6 +624,7 @@ class DecisionEngine:
                 # Only suppress extremely low-confidence bluffs (< 0.25) that are likely errors.
                 if exploit_adj.get("never_bluff") and decision.action in ("raise", "all_in"):
                     if decision.confidence < 0.25:
+                        logger.info("V10-DBG: SUPPRESSING bluff in decision_engine (conf=%.2f < 0.25)", decision.confidence)
                         logger.info("Suppressing very-low-conf bluff against station (panel) %s", opponent_id)
                         to_call = table_state.get("to_call", table_state.get("current_bet", 0))
                         if to_call > 0:
@@ -632,6 +640,7 @@ class DecisionEngine:
                 # V9: Same disable — only suppress true errors (< 0.25 confidence)
                 if adjustment.never_bluff and decision.action in ("raise", "all_in"):
                     if decision.confidence < 0.25:
+                        logger.info("V10-DBG: SUPPRESSING bluff via tracker (conf=%.2f < 0.25)", decision.confidence)
                         logger.info("Suppressing very-low-conf bluff vs calling station %s",
                                     opponent_id)
                         to_call = table_state.get("to_call",
