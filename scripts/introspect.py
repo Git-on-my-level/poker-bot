@@ -230,29 +230,32 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"base_prob_heads_up: {cur} → {new} (tighten range to boost WSD)")
 
         elif "Bluff too low" in issue:
-            # V7: Aggressively increase bluff frequency — 0% bluff is catastrophic
+            # V13: CONSERVATIVE bluff increase vs calling stations.
+            # Stations call with any pair, so pure bluffs have very low fold equity.
+            # Target bluff% (20-38%) should come from SEMI-BLUFFS (draws), not pure bluffs.
+            # Never raise base_prob above 0.20 vs stations (was 0.45 cap).
             old_base = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
             if old_base:
                 cur = float(old_base.group(1))
-                new = min(cur + 0.08, 0.45)  # Bigger jumps, higher cap
+                new = min(cur + 0.03, 0.20)  # V13: much lower cap (was 0.45)
                 strategy = strategy.replace(f"base_prob_heads_up: {old_base.group(1)}", f"base_prob_heads_up: {new}")
-                changes.append(f"base_prob_heads_up: {cur} → {new} (BLUFF BOOST — too low!)")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (modest bluff bump vs station)")
 
-            # Also increase scare card bluff freq
+            # Smaller scare card increase
             old_scare = re.search(r"scare_card_freq:\s*([\d.]+)", strategy)
             if old_scare:
                 cur = float(old_scare.group(1))
-                new = min(cur + 0.08, 0.50)  # Higher cap
+                new = min(cur + 0.04, 0.25)  # V13: lower cap (was 0.50)
                 strategy = strategy.replace(f"scare_card_freq: {old_scare.group(1)}", f"scare_card_freq: {new}")
-                changes.append(f"scare_card_freq: {cur} → {new} (bluff more on scare cards)")
+                changes.append(f"scare_card_freq: {cur} → {new} (slightly more scare card bluffs)")
 
-            # Increase river boost
+            # Modest river boost only
             old_river = re.search(r"river_boost:\s*([\d.]+)", strategy)
             if old_river:
                 cur = float(old_river.group(1))
-                new = min(cur + 0.15, 2.0)  # More river bluffs
+                new = min(cur + 0.08, 1.3)  # V13: lower cap (was 2.0)
                 strategy = strategy.replace(f"river_boost: {old_river.group(1)}", f"river_boost: {new}")
-                changes.append(f"river_boost: {cur} → {new} (more river bluffs)")
+                changes.append(f"river_boost: {cur} → {new} (modest river bluff increase)")
 
     return strategy, changes
 
