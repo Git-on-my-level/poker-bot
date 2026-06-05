@@ -1040,8 +1040,9 @@ def _action_facing_bet(
                 return ("call", int(to_call), 0.65, "Call medium value hand on river")
 
         # V9: RAISE medium made hands on turn when equity is good
-        # Top-pair type hands should be raising turns for value/protection
-        if street == "turn" and equity >= 0.55 and is_ip:
+        # V11: Raised threshold from 0.55 to 0.65 — only raise STRONG medium hands
+        # Calling with 55-64% equity keeps WTSD high and AF in target range (0.6-1.08)
+        if street == "turn" and equity >= 0.65 and is_ip:
             if "raise" in allowed_actions:
                 return ("raise", 0, 0.70, "V9: Raise medium hand on turn (value/protection) vs station")
 
@@ -1194,6 +1195,21 @@ def _action_facing_bet(
         if equity >= eq_needed * 0.8 and to_call <= pot * tiny_bet_frac:
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.40, "V3: Call weak hand on flop (implied odds vs station)")
+
+        # V11: ULTRA-LIBERAL FLOP CALL vs stations (boost WTSD from 62%→80%)
+        # Stations pay off when we hit — implied odds are massive.
+        # Top agents achieve WTSD 80-85% by almost never folding the flop with any equity.
+        # Call any bet up to 2/3 pot if we have 18%+ equity (almost any overcard, gutshot, backdoor)
+        if street == "flop" and equity >= 0.18 and to_call <= pot * 0.67:
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.35,
+                        "V11: Ultra-liberal weak hand flop call (station WTSD target 80%)")
+
+        # V11: Call moderate flop bets (pot-sized) with 25%+ equity (any pair draw, overcards)
+        if street == "flop" and equity >= 0.25 and to_call <= pot * 1.0:
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.30,
+                        "V11: Liberal weak hand flop call (equity + implied odds)")
 
         if "fold" in allowed_actions:
             return ("fold", 0, 0.65, "Fold weak hand facing bet")

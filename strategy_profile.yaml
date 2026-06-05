@@ -176,11 +176,11 @@ postflop:
   # Cobalt Viper 5 had 0% bluff at +28.4 — MUST have bluffs.
   # Root cause was postflop.py ignoring bluff_triggered for WEAK/AIR hands (FIXED in V7).
   bluff:
-    base_prob_heads_up: 0.45         # V9: was 0.45 — raise slightly since suppression is now disabled
-    base_prob_multiway: 0.15         # V7: was 0.10 → slightly more multiway bluffs
-    wet_modifier: 0.85               # V7: was 0.7 → don't suppress bluffs as much on wet boards
-    river_boost: 2.0                 # V7: was 1.4 → bigger river bluff boost
-    scare_card_freq: 0.5            # V7: was 0.30 → more scare-card bluffs
+    base_prob_heads_up: 0.36         # V11: was 0.45 — REDUCE (bluff was 45.9%, target <38%)
+    base_prob_multiway: 0.12         # V11: was 0.15 — slightly fewer multiway bluffs
+    wet_modifier: 0.90               # V11: was 0.85 — suppress bluffs more on wet boards
+    river_boost: 1.6                 # V11: was 2.0 — reduce river bluff boost
+    scare_card_freq: 0.40            # V11: was 0.50 — fewer scare-card bluffs
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
@@ -204,11 +204,11 @@ pot_odds:
 # Decision engine thresholds (from decision_engine.py)
 # ---------------------------------------------------------------------------
 decision_engine:
-  raise_threshold_no_bet: 0.60       # V6: was 0.65 — LOWER → raise more often when checked to (boost AF)
-  semibluff_threshold_no_bet: 0.30   # V6: was 0.35 — semi-bluff more (boosts AF + bluff %)
+  raise_threshold_no_bet: 0.72       # V11: was 0.60 — RAISE to reduce aggression (AF 1.71→target 1.08)
+  semibluff_threshold_no_bet: 0.42   # V11: was 0.30 — RAISE to reduce semi-bluffs (lower AF + bluff%)
   semibluff_bluff_mult_min: 1.0
-  raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
-  call_threshold_facing: 0.2899999999999999        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
+  raise_threshold_facing: 0.72       # V11: was 0.60 — RAISE to reduce raising facing bets (lower AF)
+  call_threshold_facing: 0.26        # V11: was 0.29 — LOWER to call more facing bets (boost WTSD 62%→80%)
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
