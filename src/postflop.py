@@ -1148,14 +1148,17 @@ def _action_facing_bet(
     # --- WEAK: V3 Ultra-Station — call down light vs stations (target WTSD 80%+) ---
     if strength == RelativeStrength.WEAK:
         p = ctx._profile
+        # V14: Read call thresholds from strategy profile (was hardcoded dead params)
+        ct_base = _get_call_threshold(p, "equity.call_threshold", 0.18)
+        ct_facing = _get_call_threshold(p, "decision_engine.call_threshold_facing", 0.15)
 
         # On river: V3 — call down MUCH lighter than before
         # Vs stations, weak showdown value (A-high, small pairs) wins often enough
         # Target: reach 80%+ WTSD by calling most river bets with weak hands
         if street == "river":
-            # V3.1: Fold the absolute worst hands (<18% equity) to any bet — improves WSD
+            # V3.1: Fold the absolute worst hands below call_threshold to any bet — improves WSD
             # These hands have virtually no showdown value and drag down win rate
-            if equity < 0.18 and to_call > 0:
+            if equity < ct_base and to_call > 0:
                 if "fold" in allowed_actions:
                     return ("fold", 0, 0.65, "V3.1: Fold trash weak hand on river (boost WSD)")
             # V3: Call any bet up to half-pot if we have 25%+ equity (showdown value)
@@ -1179,8 +1182,8 @@ def _action_facing_bet(
 
         # On turn: V3 — call down lighter than before
         if street == "turn":
-            # V3.1: Fold pure trash (<15% equity) to any significant bet on turn
-            if equity < 0.15 and to_call > pot * 0.4:
+            # V3.1/V14: Fold pure trash below call_threshold_facing to any significant bet on turn
+            if equity < ct_facing and to_call > pot * 0.4:
                 if "fold" in allowed_actions:
                     return ("fold", 0, 0.60, "V3.1: Fold trash weak hand on turn (save chips)")
             # With strong draws: always call reasonable bets
@@ -1245,10 +1248,15 @@ def _action_facing_bet(
     # When we have air (A-high, overcards), we can hit top pair and get 3 streets of value.
     # Top agents achieve WTSD 80-85% by calling very light on early streets.
     if strength == RelativeStrength.AIR:
+        # V14: Read call threshold from profile (was hardcoded)
+        p = ctx._profile
+        ct_base = _get_call_threshold(p, "equity.call_threshold", 0.18)
+        ct_facing = _get_call_threshold(p, "decision_engine.call_threshold_facing", 0.15)
+
         # On river: always fold air facing a bet (draws are dead)
         if street == "river":
             # V12: Call small river bets with A-high or better air (blocker + showdown value)
-            if to_call <= pot * 0.25 and equity >= 0.15:
+            if to_call <= pot * 0.25 and equity >= ct_facing:
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.30,
                             "V12: Call small river bet with high-card air (showdown value)")
@@ -1263,8 +1271,8 @@ def _action_facing_bet(
                     if "call" in allowed_actions:
                         return ("call", int(to_call), 0.40,
                                 "V12: Call with draw + air on turn (implied odds)")
-            # V12: Call small turn bets even without draws (A-high can win at showdown)
-            if to_call <= pot * 0.40 and equity >= 0.12:
+            # V14: Call small turn bets even without draws (A-high can win at showdown)
+            if to_call <= pot * 0.40 and equity >= ct_facing:
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.28,
                             "V12: Call small turn bet with air (high-card showdown value)")
@@ -1277,14 +1285,14 @@ def _action_facing_bet(
                     if "call" in allowed_actions:
                         return ("call", int(to_call), 0.35,
                                 "V12: Call with draw + air on flop (massive implied odds)")
-            # V12: Call ANY bet up to half-pot with 15%+ equity (overcards, backdoor draws)
+            # V12/V14: Call ANY bet up to half-pot with equity >= call_threshold
             # This is the key WTSD booster: we see more turns and can hit big hands
-            if to_call <= pot * 0.50 and equity >= 0.15:
+            if to_call <= pot * 0.50 and equity >= ct_base:
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.25,
-                            "V12: Ultra-liberal air call on flop (station implied odds)")
-            # V12: Call pot-sized bets with 22%+ equity (gutshot + overcards)
-            if to_call <= pot * 1.0 and equity >= 0.22:
+                            "V14: Ultra-liberal air call on flop (station implied odds, ct={:.2f})".format(ct_base))
+            # V12/V14: Call pot-sized bets with 22%+ equity (gutshot + overcards)
+            if to_call <= pot * 1.0 and equity >= ct_base + 0.04:
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.20,
                             "V12: Liberal air call on flop (decent equity + implied odds)")
@@ -1571,6 +1579,28 @@ def _stage_bet_sizing(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _get_call_threshold(profile: Any, key: str, default: float) -> float:
+    """Read a call threshold from the strategy profile.
+
+    V14 CRITICAL FIX: Previously, postflop.py used entirely hardcoded equity
+    thresholds (0.18, 0.15, 0.25, etc.) for call/fold decisions.
+    The strategy_profile.yaml values for equity.call_threshold (0.18) and
+    decision_engine.call_threshold_facing (0.15) were DEAD PARAMETERS —
+    adjusted by introspect.py but never read by the decision logic.
+
+    This helper wires the profile into the decision pipeline so introspect
+    adjustments actually affect bot behavior.
+    """
+    if profile is not None:
+        try:
+            val = profile.get(key, default)
+            if isinstance(val, (int, float)) and val > 0:
+                return float(val)
+        except Exception:
+            pass
+    return default
+
 
 def _bluff_probability(street: str, num_players: int, is_wet: bool,
                        profile: Any = None) -> float:

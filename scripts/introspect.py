@@ -169,15 +169,16 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"call_threshold_facing: {cur} → {new} (call more facing bets)")
 
         elif "AF too low" in issue:
-            # Increase aggression: more betting with strong hands
-            old_3bet = re.search(r"three_bet_threshold:\s*([\d.]+)", strategy)
-            if old_3bet:
-                cur = float(old_3bet.group(1))
-                new = max(cur - 0.03, 0.50)
-                strategy = strategy.replace(f"three_bet_threshold: {old_3bet.group(1)}", f"three_bet_threshold: {new}")
-                changes.append(f"three_bet_threshold: {cur} → {new} (3-bet more)")
+            # V14 FIX: Increase aggression using LIVE parameters (not dead raise_thresholds)
+            # 1. Increase bluff frequency
+            old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
+            if old_bluff:
+                cur = float(old_bluff.group(1))
+                new = min(cur + 0.02, 0.20)  # V14: cap at 20% (vs stations, more is -EV)
+                strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (more bluffs to raise AF)")
 
-            # Increase river overbet threshold (more aggressive sizing)
+            # 2. Increase river overbet threshold (more aggressive sizing)
             old_overbet = re.search(r"river_overbet_min_ehs:\s*([\d.]+)", strategy)
             if old_overbet:
                 cur = float(old_overbet.group(1))
@@ -186,28 +187,25 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"river_overbet_min_ehs: {cur} → {new} (overbet more rivers)")
 
         elif "AF too high" in issue:
-            # Back off aggression — raise thresholds to reduce raising
-            old_rtnb = re.search(r"raise_threshold_no_bet:\s*([\d.]+)", strategy)
-            if old_rtnb:
-                cur = float(old_rtnb.group(1))
-                new = min(cur + 0.05, 0.90)  # V12: raised ceiling from 0.80 to 0.90
-                strategy = strategy.replace(f"raise_threshold_no_bet: {old_rtnb.group(1)}", f"raise_threshold_no_bet: {new}")
-                changes.append(f"raise_threshold_no_bet: {cur} → {new} (bet/raise less often)")
-
-            old_rtbf = re.search(r"raise_threshold_facing:\s*([\d.]+)", strategy)
-            if old_rtbf:
-                cur = float(old_rtbf.group(1))
-                new = min(cur + 0.05, 0.90)  # V12: raised ceiling from 0.80 to 0.90
-                strategy = strategy.replace(f"raise_threshold_facing: {old_rtbf.group(1)}", f"raise_threshold_facing: {new}")
-                changes.append(f"raise_threshold_facing: {cur} → {new} (raise less facing bets)")
-
-            # Also reduce bluff frequency when AF is too high
+            # V14 FIX: Previously adjusted dead params (raise_threshold_no_bet/facing)
+            # that were NOT wired into postflop.py decision logic. Now adjust
+            # parameters that actually work:
+            # 1. base_prob_heads_up (bluff frequency) — directly affects AF
+            # 2. value_bet_threshold (more value bets dilute bluff ratio)
             old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
             if old_bluff:
                 cur = float(old_bluff.group(1))
-                new = max(cur - 0.04, 0.18)  # V12: lower floor for bluff freq
+                new = max(cur - 0.02, 0.06)  # V14: floor at 6% (some bluffs needed for balance)
                 strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
                 changes.append(f"base_prob_heads_up: {cur} → {new} (reduce bluffs to lower AF)")
+
+            # Also increase value bet threshold slightly to shift from bluffs to value
+            old_vbt = re.search(r"value_bet_threshold:\s*([\d.]+)", strategy)
+            if old_vbt:
+                cur = float(old_vbt.group(1))
+                new = max(cur - 0.02, 0.45)  # Value bet wider = more value raises
+                strategy = strategy.replace(f"value_bet_threshold: {old_vbt.group(1)}", f"value_bet_threshold: {new}")
+                changes.append(f"value_bet_threshold: {cur} → {new} (value bet wider to improve AF quality)")
 
         elif "VPIP too low" in issue:
             # Lower preflop play thresholds

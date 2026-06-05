@@ -177,7 +177,7 @@ postflop:
   # Cobalt Viper 5 had 0% bluff at +28.4 — must have SOME bluffs but very controlled.
   # V11 actual: 615/2814 raises = 21.9% pure bluffs → AF 1.93 (target: 0.6-1.08)
   bluff:
-    base_prob_heads_up: 0.16         # V13: was 0.28 — drastic cut, ~10% chance when checked-to
+    base_prob_heads_up: 0.10         # V14: was 0.16 — further cut (target <10% pure bluffs, semi-bluffs separate)
     base_prob_multiway: 0.03         # V13: was 0.08 — essentially zero multiway
     wet_modifier: 0.60               # V13: was 0.85 — rarely on wet boards
     river_boost: 1.0                 # V13: was 1.3 — no river boost vs stations
@@ -226,7 +226,7 @@ decision_engine:
 # ---------------------------------------------------------------------------
 panel_exploits:
   STATION:
-    value_sizing_multiplier: 1.8        # V3: was 1.5 — EVEN BIGGER value bets vs stations
+    value_sizing_multiplier: 2.0        # V14: was 1.8 — MAX value extraction vs stations (they call regardless)
     bluff_freq_modifier: 0.9           # V9: was 0.5 — stop suppressing bluffs vs stations (dead param but future-proof)
     river_overbet_freq: 0.60           # V3: was 0.40 — overbet river way more
     jam_width_modifier: 1.5            # V3: was 1.3 — jam even wider
