@@ -1,0 +1,51 @@
+{
+  "monitor_start": "2026-06-05T17:27:58.226660+00:00",
+  "monitor_end": "2026-06-05T17:28:19.004132+00:00",
+  "duration_sec": 20.8,
+  "total_samples": 10,
+  "sample_interval_sec": 2.0,
+  "num_lanes": 2,
+  "system_summary": {
+    "avg_cpu_pct": 0.5,
+    "peak_cpu_pct": 2.4,
+    "peak_memory_gb": 2.05,
+    "peak_memory_pct": 13.2,
+    "network_sent_mb": 0.02,
+    "network_recv_mb": 0.03
+  },
+  "lanes": {
+    "lane_1": {
+      "profile": "manual",
+      "agent_name": "manual_1",
+      "pid": 144435,
+      "samples_collected": 10,
+      "alive_samples": 1,
+      "avg_cpu_pct": 0.0,
+      "max_cpu_pct": 0.0,
+      "avg_rss_mb": 13.7,
+      "peak_rss_mb": 13.7,
+      "total_io_read_mb": 0.0,
+      "total_io_write_mb": 0.0,
+      "avg_children": 0.0,
+      "max_children": 0,
+      "final_status": "unknown"
+    },
+    "lane_2": {
+      "profile": "manual",
+      "agent_name": "manual_2",
+      "pid": 144436,
+      "samples_collected": 10,
+      "alive_samples": 0,
+      "avg_cpu_pct": 0,
+      "max_cpu_pct": 0,
+      "avg_rss_mb": 0,
+      "peak_rss_mb": 0,
+      "total_io_read_mb": null,
+      "total_io_write_mb": null,
+      "avg_children": 0,
+      "max_children": 0,
+      "final_status": "unknown"
+    }
+  },
+  "timeseries_file": "/workspace/poker-bot/.resource-timeseries.jsonl"
+}

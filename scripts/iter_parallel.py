@@ -275,6 +275,12 @@ def main():
                        help="Competition ID")
     parser.add_argument("--dry-run", action="store_true",
                        help="Plan but don't actually launch")
+    parser.add_argument("--monitor", action="store_true", default=True,
+                       help="Enable resource monitoring (default: on)")
+    parser.add_argument("--no-monitor", dest="monitor", action="store_false",
+                       help="Disable resource monitoring")
+    parser.add_argument("--monitor-interval", type=float, default=5.0,
+                       help="Resource monitor sample interval in seconds (default: 5)")
     args = parser.parse_args()
     
     print("=" * 60)
@@ -400,7 +406,51 @@ def main():
     print(f"\n  {len(manager.processes)} processes running. Waiting for completion...")
     print(f"  (Timeout: 60min per lane)\n")
     
+    # ── Resource Monitoring (background thread) ────────────
+    resource_report = None
+    monitor_thread = None
+    
+    if args.monitor:
+        try:
+            from scripts.iter_resource_monitor import ResourceMonitor
+            
+            # Build lane PID map for the monitor
+            lane_pids = {}
+            for lane in lanes:
+                proc = manager.processes.get(lane["id"])
+                if proc:
+                    lane_pids[lane["id"]] = {
+                        "pid": proc.pid,
+                        "profile": lane["profile"],
+                        "agent_name": lane["agent_name"],
+                    }
+            
+            res_monitor = ResourceMonitor(
+                lane_pids=lane_pids,
+                interval=args.monitor_interval,
+            )
+            
+            # Run monitor in background thread
+            import threading
+            monitor_thread = threading.Thread(
+                target=res_monitor.run,
+                kwargs={"timeout": 7200},  # 2h max
+                daemon=True,
+            )
+            monitor_thread.start()
+            print(f"  📊 Resource monitor started (interval={args.monitor_interval}s)")
+        except Exception as e:
+            print(f"  ⚠️ Resource monitor failed to start: {e}")
+    
     results = manager.wait_all(timeout_per_lane=3600)
+    
+    # ── Collect resource report if monitoring was active ────
+    if args.monitor and (PROJECT_ROOT / ".resource-report.json").exists():
+        try:
+            with open(PROJECT_ROOT / ".resource-report.json") as f:
+                resource_report = json.load(f)
+        except Exception:
+            pass
     
     # ── Step 5: Report results ──────────────────────────────
     print(f"\n{'='*60}")
@@ -428,24 +478,43 @@ def main():
             "output_snippet": output[:200] if output else "",
         })
     
-    # Save results
-    results_path = PROJECT_ROOT / ".parallel-results.json"
-    results_path.write_text(json.dumps({
+    # Save results (merge with resource report)
+    output_data = {
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "mode": args.mode,
         "results": completed_results,
-    }, indent=2))
+    }
+    if resource_report:
+        output_data["resource_report"] = {
+            "duration_sec": resource_report.get("duration_sec"),
+            "system_summary": resource_report.get("system_summary", {}),
+            "lanes": {k: {"avg_cpu_pct": v.get("avg_cpu_pct"), "peak_rss_mb": v.get("peak_rss_mb"),
+                         "total_io_read_mb": v.get("total_io_read_mb"), "final_status": v.get("final_status")}
+                     for k, v in resource_report.get("lanes", {}).items()},
+        }
+    
+    results_path = PROJECT_ROOT / ".parallel-results.json"
+    results_path.write_text(json.dumps(output_data, indent=2))
     
     # Summary for pipeline consumption
     print(f"\n--- PIPELINE OUTPUT ---")
     ok_count = sum(1 for r in completed_results if r["status"] == "ok")
-    print(json.dumps({
+    summary = {
         "total_lanes": len(lanes),
         "completed": ok_count,
         "failed": len(lanes) - ok_count,
         "results_file": str(results_path),
         "profiles_tested": [r["profile"] for r in completed_results],
-    }, indent=2))
+    }
+    if resource_report:
+        summary["resource"] = {
+            "peak_cpu_pct": resource_report["system_summary"]["peak_cpu_pct"],
+            "peak_memory_gb": resource_report["system_summary"]["peak_memory_gb"],
+            "network_mb_sent": resource_report["system_summary"]["network_sent_mb"],
+            "network_mb_recv": resource_report["system_summary"]["network_recv_mb"],
+            "per_lane_peak_rss": {k: v["peak_rss_mb"] for k, v in resource_report["lanes"].items()},
+        }
+    print(json.dumps(summary, indent=2))
     
     return 0 if ok_count == len(lanes) else 1
 
