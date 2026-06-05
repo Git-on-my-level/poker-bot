@@ -4,5 +4,12 @@
   "best_agent": "Titan Cobra",
   "best_agent_id": "cmpzm3rgsiahj3b3k6eru01xq",
   "top_10_cutoff": 506.0,
-  "last_iteration_at": "2026-06-05T10:29:28.319979+00:00"
+  "last_iteration_at": "2026-06-05T10:29:28.319979+00:00",
+  "current_iteration": {
+    "iteration": 11,
+    "agent_name": "Onyx Viper 11",
+    "agent_id": "cmq0s97nniqfme6mp2cx1srog",
+    "match_id": "cmq0s97twb2r4k9a5hre1eo57",
+    "started_at": "2026-06-05T10:30:10.216501+00:00"
+  }
 }
