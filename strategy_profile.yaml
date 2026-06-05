@@ -176,7 +176,7 @@ postflop:
   # Cobalt Viper 5 had 0% bluff at +28.4 — MUST have bluffs.
   # Root cause was postflop.py ignoring bluff_triggered for WEAK/AIR hands (FIXED in V7).
   bluff:
-    base_prob_heads_up: 0.45         # V7: was 0.21 → raise to target 25-35% total bluff rate
+    base_prob_heads_up: 0.48         # V9: was 0.45 — raise slightly since suppression is now disabled
     base_prob_multiway: 0.15         # V7: was 0.10 → slightly more multiway bluffs
     wet_modifier: 0.85               # V7: was 0.7 → don't suppress bluffs as much on wet boards
     river_boost: 2.0                 # V7: was 1.4 → bigger river bluff boost
@@ -226,7 +226,7 @@ decision_engine:
 panel_exploits:
   STATION:
     value_sizing_multiplier: 1.8        # V3: was 1.5 — EVEN BIGGER value bets vs stations
-    bluff_freq_modifier: 0.5           # V3: was 0.3 — more bluffs vs stations (they do fold sometimes)
+    bluff_freq_modifier: 0.9           # V9: was 0.5 — stop suppressing bluffs vs stations (dead param but future-proof)
     river_overbet_freq: 0.60           # V3: was 0.40 — overbet river way more
     jam_width_modifier: 1.5            # V3: was 1.3 — jam even wider
     description: "Calling stations — max value extraction, selective bluffs"
