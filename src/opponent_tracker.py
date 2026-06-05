@@ -247,13 +247,13 @@ def get_strategy_adjustment(opp_type: OpponentType) -> StrategyAdjustment:
             play_gto=False,
         ),
         OpponentType.CALLING_STATION: StrategyAdjustment(
-            bluff_frequency_mult=0.1,    # almost never bluff — they call everything
+            bluff_frequency_mult=0.6,    # V8: was 0.1 — stations DO fold to multi-barrel + scare cards (target 20-38% bluff per top agents)
             value_bet_width_mult=1.5,    # value bet very wide — they call with worse
             calling_range_mult=0.9,      # call at normal rate
             steal_attempt_mult=0.7,      # steal less — they don't fold preflop
             c_bet_frequency_mult=1.2,    # cbet for value — they call too much
             trap_with_strong_hands=False,
-            never_bluff=True,            # never bluff a calling station
+            never_bluff=False,           # V8: was True — CRITICAL FIX: removing this unblocks bluffs that were all being suppressed by decision_engine
             play_gto=False,
         ),
         OpponentType.TAG: StrategyAdjustment(

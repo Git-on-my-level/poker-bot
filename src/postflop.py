@@ -1353,9 +1353,10 @@ def _action_checked_to(
         # V7: RE-ENABLE pure bluffs — top agents run 20-38% bluff.
         # Stations DO fold sometimes (especially to multi-barrel + big bets).
         # Removing all bluffs dropped us from +243 to -47. Costly mistake.
+        # V8: Raise confidence to 0.65 to prevent decision_engine never_bluff suppression
         if ctx.bluff_triggered and num_players <= 2:
             if "raise" in allowed_actions:
-                return ("raise", 0, 0.40, "Pure bluff with weak hand (bluff_triggered)")
+                return ("raise", 0, 0.65, "Pure bluff with weak hand (bluff_triggered) [V8]")
 
         if "check" in allowed_actions:
             return ("check", 0, 0.75, "Check weak hand")
@@ -1385,9 +1386,10 @@ def _action_checked_to(
         # V7: RE-ENABLE pure bluffs for air — top agents run 20-38% bluff.
         # Even vs stations, occasional bluffs on scare cards / dry boards work.
         # Removing all bluffs dropped us from +243 (40.8% bluff) to -47 (0% bluff).
+        # V8: Raise confidence to 0.60 to prevent decision_engine never_bluff suppression
         if ctx.bluff_triggered and num_players <= 2:
             if "raise" in allowed_actions:
-                return ("raise", 0, 0.35, "Pure bluff with air (bluff_triggered)")
+                return ("raise", 0, 0.60, "Pure bluff with air (bluff_triggered) [V8]")
 
         # No pure bluffs against stations — they call everything
 

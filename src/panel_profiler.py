@@ -488,7 +488,7 @@ def exploit_strategy_to_adjustment(exploit: ExploitStrategy, bot_type: BotType) 
         "steal_attempt_mult": 1.0,
         "c_bet_frequency_mult": cbet_mult,
         "trap_with_strong_hands": exploit.trap,
-        "never_bluff": exploit.bluff_freq == "REDUCED" and bot_type == BotType.STATION,
+        "never_bluff": False,  # V8: CRITICAL FIX — never suppress bluffs vs stations
         "play_gto": exploit.bluff_freq == "STANDARD" and exploit.value_sizing == "STANDARD",
     }
 
@@ -842,7 +842,7 @@ class PanelProfiler:
             "steal_attempt_mult": 1.0,  # derived from combo of bluff + value
             "c_bet_frequency_mult": cbet_mult,
             "trap_with_strong_hands": exploit.trap,
-            "never_bluff": exploit.bluff_freq == "REDUCED" and self.get_bot_type(agent_id) == BotType.STATION,
+            "never_bluff": False,  # V8: CRITICAL FIX — never suppress bluffs vs stations
             "play_gto": exploit.bluff_freq == "STANDARD" and exploit.value_sizing == "STANDARD",
         }
 
@@ -912,6 +912,6 @@ def exploit_strategy_to_adjustment(
         "c_bet_frequency_mult": cbet_mult,
         "jam_width_mult": jam_mult,
         "trap_with_strong_hands": exploit.trap,
-        "never_bluff": exploit.bluff_freq == "REDUCED" and bot_type == BotType.STATION,
+        "never_bluff": False,  # V8: CRITICAL FIX — never suppress bluffs vs stations
         "play_gto": exploit.bluff_freq == "STANDARD" and exploit.value_sizing == "STANDARD",
     }
