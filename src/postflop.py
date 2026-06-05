@@ -1411,7 +1411,8 @@ def _stage_bet_sizing(
 
     # Build situation dict for bet_sizing.choose_size
     is_bluff = ctx.bluff_triggered and ctx.relative_strength in (RelativeStrength.WEAK, RelativeStrength.AIR)
-    is_value = ctx.relative_strength in (RelativeStrength.NUTS, RelativeStrength.STRONG)
+    # V3.2: Include MEDIUM in value sizing — we bet medium hands for value vs stations
+    is_value = ctx.relative_strength in (RelativeStrength.NUTS, RelativeStrength.STRONG, RelativeStrength.MEDIUM)
     is_cbet = ctx.is_preflop_raiser and street == "flop" and ctx.is_checked_to
     is_blocking = ctx.relative_strength == RelativeStrength.MEDIUM and not is_value
 
@@ -1424,7 +1425,7 @@ def _stage_bet_sizing(
     situation = {
         "street": street,
         "pot_size": pot,
-        "hand_strength": ctx.hand_score,
+        "hand_strength": ctx.hand_equity,  # V3.2: was ctx.hand_score — use MC equity for sizing
         "board_texture": texture_str,
         "spr": ctx.spr,
         "is_bluff": is_bluff,

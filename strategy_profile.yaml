@@ -173,11 +173,11 @@ postflop:
 
   # Bluff frequency (from postflop.py _bluff_probability)
   bluff:
-    base_prob_heads_up: 0.18         # V3: was 0.12 — more HU bluffs (target 20-38%)
-    base_prob_multiway: 0.08         # V3: was 0.05 — more multiway bluffs
-    wet_modifier: 0.6                # V3: was 0.5 — less reduction on wet boards
-    river_boost: 1.4                 # V3: was 1.3 — bigger river bluff boost
-    scare_card_freq: 0.30            # V3: was 0.25 (was 0.20) — more scare-card bluffs
+    base_prob_heads_up: 0.12         # V3.2: was 0.18 — reduce bluffs (was 40.8%, target 20-38%)
+    base_prob_multiway: 0.05         # V3.2: was 0.08 — reduce multiway bluffs
+    wet_modifier: 0.5                # V3.2: was 0.6 — more reduction on wet boards
+    river_boost: 1.2                 # V3.2: was 1.4 — smaller river bluff boost
+    scare_card_freq: 0.18            # V3.2: was 0.30 — reduce scare-card bluffs (major bluff source)
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
