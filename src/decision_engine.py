@@ -77,6 +77,11 @@ class ActionDecision:
     message: str = ""     # public chat message (<=500 chars, no hole cards)
     reasoning: str = ""   # eval reasoning (<=150 chars)
     confidence: float = 0.0  # internal confidence, not sent to API
+    # Hand analysis fields (from Decision, used by hand_logger for introspection)
+    hand_equity: Optional[float] = None      # 0-1 equity estimate
+    hand_tier: Optional[str] = None          # PREMIUM/STRONG/MARGINAL/WEAK/TRASH
+    relative_strength: Optional[str] = None  # AIR/WEAK/MEDIUM/STRONG/NUTS
+    spr: Optional[float] = None              # Stack-to-Pot Ratio
 
 
 # ---------------------------------------------------------------------------
@@ -721,6 +726,10 @@ class DecisionEngine:
                 amount=jf_decision.amount,
                 confidence=jf_decision.confidence,
                 reasoning=jf_decision.reason,
+                hand_equity=round(jf_decision.effective_ehs, 4) if hasattr(jf_decision, 'effective_ehs') else None,
+                hand_tier=None,  # jam_fold doesn't compute tier
+                relative_strength=None,  # jam_fold doesn't classify strength
+                spr=round(jf_decision.spr, 2) if hasattr(jf_decision, 'spr') else None,
             )
         except RecursionError as e:
             # V12 FIX: RecursionError in jam_or_fold usually comes from
@@ -958,4 +967,8 @@ class DecisionEngine:
             message=message,
             reasoning=reasoning,
             confidence=decision.confidence,
+            hand_equity=decision.hand_equity,
+            hand_tier=decision.hand_tier,
+            relative_strength=decision.relative_strength,
+            spr=decision.spr,
         )
