@@ -14,7 +14,7 @@ equity:
   all_in_threshold: 0.82
   jam_threshold_spr3: 0.55          # V3: lower jam threshold — jam more hands
   jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
-  value_bet_threshold: 0.55         # V3: was 0.65 — value bet much wider vs stations
+  value_bet_threshold: 0.50         # V6: was 0.55 — value bet WIDER to boost AF from 0.42
   call_threshold: 0.32              # V5: REVERT to Steel Viper 1 winning value — was 0.35 at +243, introspect wrongly raised to 0.59 which killed score
   bluff_threshold: 0.17             # V3.1: was 0.20 — reduce bluffs (was 40.8%, target <38%)
   min_bluff_freq: 0.06              # V3.1: was 0.08 — slightly lower min bluff
@@ -172,12 +172,14 @@ postflop:
     generic: 0.60
 
   # Bluff frequency (from postflop.py _bluff_probability)
+  # V6: Target 25-35% bluff (Steel Viper 1 had 40.8% at +243 score).
+  # Titanium Viper 4 had 0% bluff at -47.5 — MUST have bluffs to not be predictable.
   bluff:
-    base_prob_heads_up: 0.12         # V3.2: was 0.18 — reduce bluffs (was 40.8%, target 20-38%)
-    base_prob_multiway: 0.05         # V3.2: was 0.08 — reduce multiway bluffs
-    wet_modifier: 0.5                # V3.2: was 0.6 — more reduction on wet boards
-    river_boost: 1.2                 # V3.2: was 1.4 — smaller river bluff boost
-    scare_card_freq: 0.22999999999999998            # V3.2: was 0.30 — reduce scare-card bluffs (major bluff source)
+    base_prob_heads_up: 0.22         # V6: was 0.12 (gave 0% bluff!) → raise to target 25-35%
+    base_prob_multiway: 0.10         # V6: was 0.05 → more multiway bluffs
+    wet_modifier: 0.7                # V6: was 0.5 → don't suppress bluffs as much on wet boards
+    river_boost: 1.4                 # V6: was 1.2 → bigger river bluff boost
+    scare_card_freq: 0.32            # V6: was 0.23 → more scare-card bluffs
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
@@ -201,8 +203,8 @@ pot_odds:
 # Decision engine thresholds (from decision_engine.py)
 # ---------------------------------------------------------------------------
 decision_engine:
-  raise_threshold_no_bet: 0.65       # V3: was 0.70 — raise more often
-  semibluff_threshold_no_bet: 0.35   # V3: was 0.40 — semi-bluff more
+  raise_threshold_no_bet: 0.60       # V6: was 0.65 — LOWER → raise more often when checked to (boost AF)
+  semibluff_threshold_no_bet: 0.30   # V6: was 0.35 — semi-bluff more (boosts AF + bluff %)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
   call_threshold_facing: 0.28        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
