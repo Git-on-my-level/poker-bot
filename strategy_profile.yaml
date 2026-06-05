@@ -208,7 +208,7 @@ decision_engine:
   semibluff_threshold_no_bet: 0.30   # V6: was 0.35 — semi-bluff more (boosts AF + bluff %)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
-  call_threshold_facing: 0.35        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
+  call_threshold_facing: 0.31999999999999995        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
