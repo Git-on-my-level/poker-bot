@@ -1406,9 +1406,11 @@ def _action_checked_to(
                 return ("raise", 0, 0.70, "Thin value bet medium hand on river vs station")
 
         # Value bet medium hands on turn — stations call with worse
-        if street == "turn" and num_players <= 2 and is_ip:
+        # V15: Added equity threshold (60%+) to reduce AF. Previous code bet
+        # ALL medium hands IP on turn, inflating aggression.
+        if street == "turn" and num_players <= 2 and is_ip and ctx.hand_equity >= 0.60:
             if _can_bet(allowed_actions):
-                return ("raise", 0, 0.65, "Value bet medium hand on turn vs station in position")
+                return ("raise", 0, 0.65, "V15: Value bet medium hand on turn vs station (equity>=60%)")
 
         # Check-back medium hands on wet boards without draws
         if is_wet and not has_strong_draw:
@@ -1421,15 +1423,18 @@ def _action_checked_to(
                 return ("raise", 0, 0.60, "Semi-bluff bet with strong draw")
 
         # Bet medium hands in position on dry boards (stations call with worse)
-        if is_ip and not is_wet and _can_bet(allowed_actions):
-            return ("raise", 0, 0.65, "Value bet medium hand in position vs station")
+        # V15: Only bet MEDIUM hands IP when equity is decent (55%+) — otherwise
+        # check back and go to showdown. Previous code bet EVERY medium hand IP,
+        # inflating AF far above target (1.39 vs target 0.6-1.08).
+        if is_ip and not is_wet and ctx.hand_equity >= 0.55 and _can_bet(allowed_actions):
+            return ("raise", 0, 0.65, "Value bet medium hand in position vs station (equity>=55%)")
 
-        # OOP on dry board: still bet (stations call)
-        if not is_wet and _can_bet(allowed_actions):
-            return ("raise", 0, 0.55, "Value bet medium hand OOP vs station")
-
+        # V15: OOP with medium hand on dry board — CHECK instead of bet.
+        # Betting OOP with medium hands into stations is -EV: they call, we're
+        # out of position, and we bloat the pot with a marginal hand.
+        # Better to check and call down (boosts WTSD, reduces AF).
         if "check" in allowed_actions:
-            return ("check", 0, 0.55, "Check medium hand OOP")
+            return ("check", 0, 0.55, "V15: Check medium hand (showdown value vs station)")
 
     # --- WEAK: Check mostly, only bet with draws against stations ---
     if strength == RelativeStrength.WEAK:

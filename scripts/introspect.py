@@ -154,17 +154,19 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
 
         elif "WTSD too low" in issue:
             # Decrease call thresholds so we call more — this is CORRECT
+            # V15 FIX: Lowered floor from 0.18→0.10 (old floor was HIGHER than typical
+            # values, causing the threshold to INCREASE when we tried to DECREASE it!)
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = max(cur - 0.03, 0.18)  # V12: lowered floor from 0.28 to 0.18
+                new = max(cur - 0.03, 0.10)  # V15: floor 0.10 (was 0.18 — BUGFIX)
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
                 changes.append(f"call_threshold: {cur} → {new} (call more hands down)")
 
             old_call_f = re.search(r"call_threshold_facing:\s*([\d.]+)", strategy)
             if old_call_f:
                 cur = float(old_call_f.group(1))
-                new = max(cur - 0.03, 0.15)  # V12: lowered floor from 0.25 to 0.15
+                new = max(cur - 0.03, 0.08)  # V15: floor 0.08 (was 0.15 — BUGFIX)
                 strategy = strategy.replace(f"call_threshold_facing: {old_call_f.group(1)}", f"call_threshold_facing: {new}")
                 changes.append(f"call_threshold_facing: {cur} → {new} (call more facing bets)")
 
