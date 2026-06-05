@@ -1383,6 +1383,8 @@ def _action_checked_to(
             if "raise" in allowed_actions:
                 logger.info("V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with weak hand (bluff_triggered) [V9]")
+            else:
+                logger.info("V10-DBG: BLUFF BLOCKED (WEAK): raise not in allowed_actions=%s", allowed_actions)
 
         if "check" in allowed_actions:
             return ("check", 0, 0.75, "Check weak hand")
@@ -1417,6 +1419,8 @@ def _action_checked_to(
             if "raise" in allowed_actions:
                 logger.info("V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)")
                 return ("raise", 0, 0.70, "Pure bluff with air (bluff_triggered) [V9]")
+            else:
+                logger.info("V10-DBG: BLUFF BLOCKED (AIR): raise not in allowed_actions=%s", allowed_actions)
 
         # No pure bluffs against stations — they call everything
 

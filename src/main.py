@@ -357,6 +357,14 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
         else:
             allowed_actions = ["check", "bet", "all-in"]
 
+    # V10 CRITICAL FIX: Normalize allowed_actions from API names to internal names.
+    # The API uses "bet" (not "raise") when checked to us, and "all-in" (not "all_in").
+    # postflop.py checks for "raise" in allowed_actions — which NEVER matched because
+    # the list contained "bet". This caused 0% bluff_pct for 5+ iterations despite
+    # bluff_triggered being set correctly. Cost: +243 → -47 (200+ bb/100 lost!).
+    _API_ACTION_MAP = {"bet": "raise", "all-in": "all_in"}
+    allowed_actions = [_API_ACTION_MAP.get(a.lower(), a.lower()) for a in allowed_actions]
+
     # --- Current bet / to_call ---
     current_bet = float(table.get("currentBet", 0))
     our_current_bet = float(our_seat.get("currentBetChips", 0)) if our_seat else 0
