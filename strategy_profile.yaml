@@ -14,7 +14,7 @@ equity:
   all_in_threshold: 0.82
   jam_threshold_spr3: 0.35000000000000003          # V3: lower jam threshold — jam more hands
   jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
-  value_bet_threshold: 0.50         # V6: was 0.55 — value bet WIDER to boost AF from 0.42
+  value_bet_threshold: 0.48         # V6: was 0.55 — value bet WIDER to boost AF from 0.42
   call_threshold: 0.18              # V12: was 0.28 — LOWER to call down more (boost WTSD 65%→80%)
   bluff_threshold: 0.17             # V3.1: was 0.20 — reduce bluffs (was 40.8%, target <38%)
   min_bluff_freq: 0.06              # V3.1: was 0.08 — slightly lower min bluff
@@ -177,7 +177,7 @@ postflop:
   # Cobalt Viper 5 had 0% bluff at +28.4 — must have SOME bluffs but very controlled.
   # V11 actual: 615/2814 raises = 21.9% pure bluffs → AF 1.93 (target: 0.6-1.08)
   bluff:
-    base_prob_heads_up: 0.10         # V14: was 0.16 — further cut (target <10% pure bluffs, semi-bluffs separate)
+    base_prob_heads_up: 0.08         # V14: was 0.16 — further cut (target <10% pure bluffs, semi-bluffs separate)
     base_prob_multiway: 0.03         # V13: was 0.08 — essentially zero multiway
     wet_modifier: 0.60               # V13: was 0.85 — rarely on wet boards
     river_boost: 1.0                 # V13: was 1.3 — no river boost vs stations
