@@ -1041,115 +1041,128 @@ def _action_facing_bet(
             # On river, draws are dead — treat as pure medium made hand below
 
         # Medium made hand without draw (or on river where draws don't matter)
-        # RIVER: Fold if equity < raw pot odds (no implied odds on river)
-        # IRON VIPER: Much tighter — fold medium hands to any bet > 40% pot unless equity is strong
+        # RIVER: V3 — call down much lighter vs stations for WTSD target
         if street == "river":
             bet_size_relative = to_call / pot if pot > 0 else 1.0
-            if equity < effective_eq_needed:
-                # Insufficient equity on river — fold
+            # V3: Only fold to huge overbets with clearly insufficient equity
+            if equity < effective_eq_needed * 0.7 and bet_size_relative > 1.5:
+                # Insufficient equity on river + big bet → fold
                 if "fold" in allowed_actions:
-                    return ("fold", 0, 0.65, "Fold medium hand on river — equity below pot odds")
-            # IRON VIPER: Fold to decent-sized bets with marginal equity
-            river_medium_fold_frac = p.get("postflop.river_medium_fold_pot_frac", 0.40) if p else 0.40
-            if bet_size_relative > river_medium_fold_frac and equity < effective_eq_needed * 1.15:
-                if "fold" in allowed_actions:
-                    return ("fold", 0, 0.60, "Fold medium hand on river — bet too large for equity")
-            # On river with sufficient equity AND good pot odds: call
+                    return ("fold", 0, 0.60, "V3: Fold medium hand to river overbet (low equity)")
+            # V3: Call most other bets (stations show up with worse often)
             if "call" in allowed_actions:
-                return ("call", int(to_call), 0.60, "Call medium hand on river (sufficient equity)")
+                return ("call", int(to_call), 0.55, "V3: Call medium hand on river (station target WTSD)")
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.55, "Fold medium hand on river")
 
-        # TURN: Fold medium hands to large bets without draws
+        # TURN: V3 — call down lighter than before (target WTSD 80%+)
         bet_size_relative = to_call / pot if pot > 0 else 1.0
         if street == "turn":
-            # IRON VIPER: Tighter turn fold thresholds
-            # Fold to half-pot+ bets on wet boards
-            if is_wet and bet_size_relative > 0.50:
+            # V3: Only fold to very large bets on wet boards
+            if is_wet and bet_size_relative > 0.80:
                 if "fold" in allowed_actions:
-                    return ("fold", 0, 0.60, "Fold medium hand to bet on wet turn")
-            # Fold to 1.5x pot+ bets on dry boards (was 2.0x)
-            if bet_size_relative > 1.5:
+                    return ("fold", 0, 0.55, "V3: Fold medium hand to big bet on wet turn")
+            # V3: Fold to huge overbets (1.5x pot+) with low equity
+            if bet_size_relative > 1.5 and equity < effective_eq_needed * 0.8:
                 if "fold" in allowed_actions:
-                    return ("fold", 0, 0.55, "Fold medium hand to big bet on turn")
-            # Fold if equity well below threshold on turn — IRON VIPER: tighter mult
-            call_mult_turn = p.get("postflop.call_equity_mult_turn", 0.95) if p else 0.95
-            if equity < effective_eq_needed * call_mult_turn:
-                if "fold" in allowed_actions:
-                    return ("fold", 0, 0.60, "Fold medium hand on turn — insufficient equity")
-            # Call with decent equity on turn
+                    return ("fold", 0, 0.50, "V3: Fold medium to huge turn overbet")
+            # V3: Call most other bets vs stations
             if "call" in allowed_actions:
-                return ("call", int(to_call), 0.55, "Call medium hand on turn (sufficient equity)")
-
-        # FLOP: More liberal calling (implied odds are best here)
-        # Only fold to very large bets on wet boards
-        if is_wet and bet_size_relative > 1.0:
+                return ("call", int(to_call), 0.55, "V3: Call medium hand on turn (station target)")
             if "fold" in allowed_actions:
-                return ("fold", 0, 0.55, "Fold medium hand to large bet on wet board")
+                return ("fold", 0, 0.55, "Fold medium hand on turn")
 
-        # Call with any reasonable equity on flop — stations bet thin value
-        call_mult_high = p.get("postflop.call_equity_mult_medium_high", 0.85) if p else 0.85
-        call_mult_low = p.get("postflop.call_equity_mult_medium_low", 0.75) if p else 0.75
+        # FLOP: V3 — very liberal calling (massive implied odds vs stations)
+        # Only fold to enormous bets on wet boards
+        if is_wet and bet_size_relative > 1.2:
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.50, "V3: Fold medium to huge bet on wet flop")
+        # V3: Call with almost any equity on flop (implied odds are massive)
+        call_mult_high = p.get("postflop.call_equity_mult_medium_high", 0.70) if p else 0.70  # V3: was 0.85
+        call_mult_low = p.get("postflop.call_equity_mult_medium_low", 0.55) if p else 0.55  # V3: was 0.75
         if equity >= effective_eq_needed * call_mult_high:
             if "call" in allowed_actions:
-                return ("call", int(to_call), 0.60, "Call medium hand vs station (sufficient equity)")
-        elif equity >= effective_eq_needed * call_mult_low and to_call <= pot * 0.5:
+                return ("call", int(to_call), 0.60, "V3: Call medium hand vs station (sufficient equity)")
+        elif equity >= effective_eq_needed * call_mult_low and to_call <= pot * 0.75:  # V3: was pot * 0.5
             if "call" in allowed_actions:
-                return ("call", int(to_call), 0.50, "Call medium hand vs station (close equity)")
+                return ("call", int(to_call), 0.50, "V3: Call medium hand vs station (close equity)")
         else:
-            # Insufficient equity: fold
+            # V3: Still call small bets even with low equity (implied odds)
+            if to_call <= pot * 0.25 and "call" in allowed_actions:
+                return ("call", int(to_call), 0.40, "V3: Call tiny bet on flop (implied odds)")
             if "fold" in allowed_actions:
-                return ("fold", 0, 0.55, "Fold medium hand — insufficient equity")
+                return ("fold", 0, 0.50, "Fold medium hand — insufficient equity")
 
-    # --- WEAK: Draw-dependent, fold more on turn/river ---
+    # --- WEAK: V3 Ultra-Station — call down light vs stations (target WTSD 80%+) ---
     if strength == RelativeStrength.WEAK:
         p = ctx._profile
 
-        # On river: draws are dead, weak hands should fold to any significant bet
+        # On river: V3 — call down MUCH lighter than before
+        # Vs stations, weak showdown value (A-high, small pairs) wins often enough
+        # Target: reach 80%+ WTSD by calling most river bets with weak hands
         if street == "river":
-            # Only call if getting amazing odds (tiny bet)
-            tiny_bet_frac_river = p.get("postflop.tiny_bet_fraction_river", 0.15) if p else 0.15
-            if equity >= ctx.equity_needed and to_call <= pot * tiny_bet_frac_river:
+            # V3: Call any bet up to half-pot if we have 25%+ equity (showdown value)
+            river_weak_call_frac = p.get("postflop.river_weak_call_pot_frac", 0.50) if p else 0.50
+            if equity >= 0.25 and to_call <= pot * river_weak_call_frac:
                 if "call" in allowed_actions:
-                    return ("call", int(to_call), 0.40, "Call weak hand getting great odds on river")
+                    return ("call", int(to_call), 0.45, "V3: Call weak hand on river (showdown value vs station)")
+            # V3: Call pot-sized bet with 35%+ equity
+            if equity >= 0.35 and to_call <= pot * 1.0:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.40, "V3: Call weak hand on river (decent equity vs station)")
+            # Only fold to huge overbets with very low equity
+            if to_call > pot * 1.5 and equity < 0.30:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.65, "Fold weak hand to river overbet (low equity)")
+            # Default: call (ultra-station style)
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.35, "V3: Call weak hand on river (station target WTSD)")
             if "fold" in allowed_actions:
-                return ("fold", 0, 0.75, "Fold weak hand on river facing bet")
+                return ("fold", 0, 0.65, "Fold weak hand on river")
 
-        # On turn: fold weak hands to decent-sized bets without draws
+        # On turn: V3 — call down lighter than before
         if street == "turn":
-            # With strong draws: call if odds are reasonable
+            # With strong draws: always call reasonable bets
             if has_strong_draw or has_combo_draw:
                 call_equity_mult_weak = p.get("postflop.call_equity_mult_weak_draw", 0.80) if p else 0.80
                 if equity >= eq_needed * call_equity_mult_weak:
                     if "call" in allowed_actions:
                         return ("call", int(to_call), 0.50, "Call with strong draw vs station (weak made hand)")
-            # Without draws on turn: fold to any bet > 30% pot
-            if not has_strong_draw and not has_combo_draw:
-                tiny_bet_frac_turn = p.get("postflop.tiny_bet_fraction_turn", 0.3) if p else 0.3
-                if to_call > pot * tiny_bet_frac_turn:
-                    if "fold" in allowed_actions:
-                        return ("fold", 0, 0.70, "Fold weak hand on turn facing bet without draw")
-                # Tiny bet: call only with sufficient equity
-                if equity >= ctx.equity_needed:
+                # Even without great odds, call with combo draw vs station
+                if has_combo_draw and to_call <= pot * 0.75:
                     if "call" in allowed_actions:
-                        return ("call", int(to_call), 0.40, "Call weak hand getting great odds on turn")
+                        return ("call", int(to_call), 0.45, "V3: Call combo draw on turn vs station")
+            # V3: Without draws — still call moderate bets (implied odds vs stations)
+            if not has_strong_draw and not has_combo_draw:
+                turn_weak_call_frac = p.get("postflop.turn_weak_call_pot_frac", 0.60) if p else 0.60
+                if equity >= 0.20 and to_call <= pot * turn_weak_call_frac:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.40, "V3: Call weak hand on turn (implied odds vs station)")
+                # Fold only to large bets on wet boards with very low equity
+                if is_wet and to_call > pot * 0.8 and equity < 0.20:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.60, "Fold weak hand to big bet on wet turn")
+                # Default: call vs station
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.35, "V3: Call weak hand on turn (station target)")
                 if "fold" in allowed_actions:
-                    return ("fold", 0, 0.70, "Fold weak hand on turn — insufficient equity")
+                    return ("fold", 0, 0.60, "Fold weak hand on turn")
 
-        # FLOP: Draw-dependent, call lighter vs stations
+        # FLOP: V3 — call very light vs stations (massive implied odds)
         if has_strong_draw or has_combo_draw:
             call_equity_mult_weak = p.get("postflop.call_equity_mult_weak_draw", 0.75) if p else 0.75
-            if equity >= eq_needed * call_equity_mult_weak:  # more lenient vs stations (implied odds)
+            if equity >= eq_needed * call_equity_mult_weak:
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.50, "Call with strong draw vs station (weak made hand)")
-            # No semi-bluff raises against stations — they don't fold
 
-        # Without draws: fold unless getting amazing odds or tiny bet
-        tiny_bet_frac = p.get("postflop.tiny_bet_fraction", 0.2) if p else 0.2
-        if equity >= eq_needed and to_call <= pot * tiny_bet_frac:  # very tiny bet
+        # V3: On flop without draws, still call small bets (stations pay off when we hit)
+        tiny_bet_frac = p.get("postflop.tiny_bet_fraction", 0.4) if p else 0.4  # V3: was 0.2
+        if equity >= eq_needed * 0.8 and to_call <= pot * tiny_bet_frac:
             if "call" in allowed_actions:
-                return ("call", int(to_call), 0.40, "Call weak hand getting great odds vs station")
+                return ("call", int(to_call), 0.40, "V3: Call weak hand on flop (implied odds vs station)")
 
         if "fold" in allowed_actions:
-            return ("fold", 0, 0.75, "Fold weak hand facing bet")
+            return ("fold", 0, 0.65, "Fold weak hand facing bet")
 
     # --- AIR: Fold (always vs stations — no bluffing into calling stations) ---
     if strength == RelativeStrength.AIR:
