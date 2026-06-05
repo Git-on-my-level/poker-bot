@@ -1004,6 +1004,8 @@ def _action_facing_bet(
             return ("call", int(to_call), 0.75, "Call with strong hand facing bet")
 
     # --- MEDIUM: Street-aware calling, fold marginal on turn/river ---
+    # V9: Added raise-for-value paths — MEDIUM hands (top-pair+) should RAISE
+    # stations for value, not just call. This was a major AF killer.
     if strength == RelativeStrength.MEDIUM:
         p = ctx._profile
 
@@ -1019,6 +1021,20 @@ def _action_facing_bet(
         spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
         if ctx.spr < spr_shove_medium and "all_in" in allowed_actions:
             return ("all_in", int(my_stack), 0.70, "All-in with medium hand (very low SPR vs station)")
+
+        # V9: RAISE medium made hands for value on river vs stations
+        # Stations call with worse (2nd pair, weak top-pair). Build bigger pot.
+        if street == "river" and equity >= 0.55:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.75, "V9: Raise medium hand for value on river vs station")
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.65, "Call medium value hand on river")
+
+        # V9: RAISE medium made hands on turn when equity is good
+        # Top-pair type hands should be raising turns for value/protection
+        if street == "turn" and equity >= 0.55 and is_ip:
+            if "raise" in allowed_actions:
+                return ("raise", 0, 0.70, "V9: Raise medium hand on turn (value/protection) vs station")
 
         # With strong draws: semi-bluff raise or call
         if has_combo_draw:
