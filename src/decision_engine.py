@@ -611,27 +611,28 @@ class DecisionEngine:
                 exploit_adj = exploit_strategy_to_adjustment(exploit_strategy, bot_type)
 
             if exploit_adj is not None:
-                # Use panel profiler adjustments (take priority)
+                # V9: DISABLED bluff suppression vs stations.
+                # Top agents run 20-38% bluffPct. Suppression drove us from +243 (40% bluff)
+                # to -47 (0% bluff). NEVER suppress bluffs — stations DO fold sometimes.
+                # Only suppress extremely low-confidence bluffs (< 0.25) that are likely errors.
                 if exploit_adj.get("never_bluff") and decision.action in ("raise", "all_in"):
-                    if decision.confidence < 0.6:
-                        logger.info("Suppressing bluff against station (panel) %s", opponent_id)
+                    if decision.confidence < 0.25:
+                        logger.info("Suppressing very-low-conf bluff against station (panel) %s", opponent_id)
                         to_call = table_state.get("to_call", table_state.get("current_bet", 0))
                         if to_call > 0:
                             return Decision(action="call", amount=int(to_call),
                                             confidence=decision.confidence * 0.7,
-                                            reasoning=decision.reasoning + " [panel: bluff->call]")
+                                            reasoning=decision.reasoning + " [panel: low-conf bluff->call]")
                         else:
                             return Decision(action="check",
                                             confidence=decision.confidence * 0.7,
-                                            reasoning=decision.reasoning + " [panel: bluff->check]")
+                                            reasoning=decision.reasoning + " [panel: low-conf bluff->check]")
             elif opponent_id and not self._tracker.get_stats(opponent_id) is None:
                 adjustment = self._tracker.get_adjustment(opponent_id)
-                # If opponent is very tight, we can bluff more
-                # If opponent is a calling station, reduce bluffs
+                # V9: Same disable — only suppress true errors (< 0.25 confidence)
                 if adjustment.never_bluff and decision.action in ("raise", "all_in"):
-                    # Reconsider bluff raises against calling stations
-                    if decision.confidence < 0.6:
-                        logger.info("Suppressing bluff against calling station %s",
+                    if decision.confidence < 0.25:
+                        logger.info("Suppressing very-low-conf bluff vs calling station %s",
                                     opponent_id)
                         to_call = table_state.get("to_call",
                                     table_state.get("current_bet", 0))
@@ -640,12 +641,12 @@ class DecisionEngine:
                                             amount=int(to_call),
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning +
-                                                      " [opp-adjust: bluff->call]")
+                                                      " [opp-adjust: low-conf bluff->call]")
                         else:
                             return Decision(action="check",
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning +
-                                                      " [opp-adjust: bluff->check]")
+                                                      " [opp-adjust: low-conf bluff->check]")
 
             return decision
 
