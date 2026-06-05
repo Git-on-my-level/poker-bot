@@ -252,10 +252,25 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
             return Decision(action="check", amount=0,
                             confidence=decision.confidence * 0.9,
                             reasoning=decision.reasoning + " [clamped: call->check]")
+        if "call" in allowed_lower:
+            return Decision(action="call", amount=decision.amount or 0,
+                            confidence=decision.confidence * 0.9,
+                            reasoning=decision.reasoning)
+        # Call not available but we want to play — try check, then fold
+        if "check" in allowed_lower:
+            return Decision(action="check", amount=0,
+                            confidence=decision.confidence * 0.7,
+                            reasoning=decision.reasoning + " [clamped: call->check]")
         return Decision(action="fold", confidence=0.5,
                         reasoning=decision.reasoning + " [clamped: call->fold]")
 
     if action_lower == "check":
+        # V4: BB check option that can't check → call (don't fold!)
+        # This happens when there are limpers and BB "check" isn't legal
+        if "call" in allowed_lower:
+            return Decision(action="call", amount=decision.amount or 0,
+                            confidence=decision.confidence * 0.8,
+                            reasoning=decision.reasoning + " [clamped: check->call]")
         if "fold" in allowed_lower:
             return Decision(action="fold", confidence=0.3,
                             reasoning=decision.reasoning + " [clamped: check->fold]")

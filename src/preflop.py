@@ -585,7 +585,8 @@ def preflop_decision(
                 reasoning=f"Open-raise {hand} (group {group}) from {position.value}",
             )
         else:
-            # BB can check if unopened
+            # V4: ULTRA LOOSE — vs calling stations we play almost everything
+            # BB can check if unopened (free flop, always take it)
             if pot_state == PotState.UNOPENED and position == Position.BB:
                 return PreflopDecision(
                     action=ActionType.CHECK,
@@ -593,11 +594,34 @@ def preflop_decision(
                     confidence=0.5,
                     reasoning=f"Check option with {hand} (group {group}) in BB",
                 )
+            # V4: Limp/call with marginal hands instead of folding
+            # Vs stations: implied odds are massive, any two cards can hit big
+            # Only truly fold group-9 offsuit trash from UTG (and even then, rarely)
+            is_garbage = (group == 9 and not suited and position in (Position.UTG, Position.MP)
+                          and hi not in ('A', 'K') and lo not in ('A', 'K'))
+            if is_garbage and pot_state == PotState.UNOPENED:
+                # Even garbage: limp sometimes for deception (30% of the time use card randomness)
+                import hashlib
+                seed_val = int(hashlib.md5(f"{hand}{position}".encode()).hexdigest()[:8], 16)
+                if seed_val % 100 < 30:  # 30% of garbage hands get limped too
+                    return PreflopDecision(
+                        action=ActionType.CALL,
+                        amount=None,
+                        confidence=0.25,
+                        reasoning=f"Limp {hand} (group {group}) from {position.value} — V4 ultra-loose",
+                    )
+                return PreflopDecision(
+                    action=ActionType.FOLD,
+                    amount=None,
+                    confidence=_confidence_from_group(group, position, "fold"),
+                    reasoning=f"Fold {hand} (group {group}) from {position.value} — pure garbage",
+                )
+            # All other hands: LIMP (call the blind to see a flop)
             return PreflopDecision(
-                action=ActionType.FOLD,
+                action=ActionType.CALL,
                 amount=None,
-                confidence=_confidence_from_group(group, position, "fold"),
-                reasoning=f"Fold {hand} (group {group}) from {position.value} — not in open range",
+                confidence=0.35,
+                reasoning=f"Limp/call {hand} (group {group}) from {position.value} — V4 ultra-loose vs station",
             )
 
     # --- Facing a raise ---
@@ -626,20 +650,36 @@ def preflop_decision(
                 confidence=_confidence_from_group(group, position, "3bet"),
                 reasoning=f"3-bet {hand} (group {group}) from {position.value} facing {facing}BB raise",
             )
-        elif hand in call_range:
+        if hand in call_range:
             return PreflopDecision(
                 action=ActionType.CALL,
                 amount=None,
                 confidence=_confidence_from_group(group, position, "call"),
                 reasoning=f"Call {hand} (group {group}) from {position.value} facing raise",
             )
-        else:
+        # V4: ULTRA WIDE calling vs stations
+        # Vs calling stations we call MUCH wider than normal — they pay off when we hit
+        # Only fold if: huge raise size AND pure trash hand
+        facing_amt = raise_size_bb or 3.0
+        is_pure_trash = (group >= 8 and not suited
+                         and hi not in ('A', 'K') and lo not in ('A', 'K'))
+        # Fold only when facing a big raise with trash from bad position
+        should_fold = (facing_amt >= 10 and is_pure_trash
+                       and position in (Position.UTG, Position.MP))
+        if should_fold:
             return PreflopDecision(
                 action=ActionType.FOLD,
                 amount=None,
                 confidence=_confidence_from_group(group, position, "fold"),
-                reasoning=f"Fold {hand} (group {group}) from {position.value} facing raise — not in call/3bet range",
+                reasoning=f"Fold {hand} (group {group}) from {position.value} facing {facing_amt}BB — too much with trash",
             )
+        # Everything else: CALL (vs stations we call wide for implied odds)
+        return PreflopDecision(
+            action=ActionType.CALL,
+            amount=None,
+            confidence=0.35,
+            reasoning=f"Call {hand} (group {group}) from {position.value} facing {facing_amt}BB — V4 wide call vs station",
+        )
 
     # --- Facing a 3bet ---
     elif pot_state == PotState.FACING_3BET:
@@ -663,20 +703,32 @@ def preflop_decision(
                 confidence=_confidence_from_group(group, position, "4bet"),
                 reasoning=f"4-bet {hand} (group {group}) from {position.value} facing {facing}BB 3bet",
             )
-        elif hand in call_range:
+        if hand in call_range:
             return PreflopDecision(
                 action=ActionType.CALL,
                 amount=None,
                 confidence=_confidence_from_group(group, position, "call_3bet"),
                 reasoning=f"Call {hand} (group {group}) from {position.value} facing 3bet",
             )
-        else:
+        # V4: Wide call vs stations even when facing 3bets
+        # Stations don't 3bet light, so their range is strong — but we still call
+        # with any pair (set mine), suited hand (flush draw), or broadway
+        has_set_value = (hi == lo)  # any pair
+        has_draw_value = suited or (hi == 'A') or group <= 6
+        facing_3bet_amt = raise_size_bb or 9.0
+        if has_set_value or has_draw_value:
             return PreflopDecision(
-                action=ActionType.FOLD,
+                action=ActionType.CALL,
                 amount=None,
-                confidence=_confidence_from_group(group, position, "fold"),
-                reasoning=f"Fold {hand} (group {group}) from {position.value} facing 3bet — too weak",
+                confidence=0.30,
+                reasoning=f"Call {hand} (group {group}) from {position.value} facing 3bet — V4 implied odds vs station",
             )
+        return PreflopDecision(
+            action=ActionType.FOLD,
+            amount=None,
+            confidence=_confidence_from_group(group, position, "fold"),
+            reasoning=f"Fold {hand} (group {group}) from {position.value} facing 3bet — too weak",
+        )
 
     # Shouldn't reach here
     return PreflopDecision(
