@@ -15,7 +15,7 @@ equity:
   jam_threshold_spr3: 0.35          # V3: lower jam threshold — jam more hands
   jam_threshold_spr2: 0.50          # V3: lower jam threshold at SPR<2
   value_bet_threshold: 0.48         # V6: was 0.55 — value bet WIDER to boost AF from 0.42
-  call_threshold: 0.18              # V12: was 0.28 — LOWER to call down more (boost WTSD 65%→80%)
+  call_threshold: 0.15              # V14: was 0.18 — NOW WIRED into postflop decisions! Lower = more calls = higher WTSD
   bluff_threshold: 0.17             # V3.1: was 0.20 — reduce bluffs (was 40.8%, target <38%)
   min_bluff_freq: 0.06              # V3.1: was 0.08 — slightly lower min bluff
   premium_equity_override: 0.85
@@ -209,7 +209,7 @@ decision_engine:
   semibluff_threshold_no_bet: 0.55   # V12: was 0.42 — RAISE to reduce semi-bluffs (lower AF + bluff%)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.9       # V12: was 0.72 — RAISE to reduce raising facing bets (lower AF)
-  call_threshold_facing: 0.15        # V12: was 0.25 — LOWER to call more facing bets (boost WTSD 65%→80%)
+  call_threshold_facing: 0.12        # V14: was 0.15 — NOW WIRED! Lower = more calls facing bets = higher WTSD
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
