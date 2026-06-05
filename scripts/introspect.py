@@ -130,34 +130,42 @@ def diagnose_issues(latest: dict) -> list[str]:
 
 
 def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[str, list[str]]:
-    """Apply fixes to strategy_profile.yaml based on diagnosed issues."""
+    """Apply fixes to strategy_profile.yaml based on diagnosed issues.
+
+    CRITICAL INSIGHT from iteration history (Steel Viper 1: +243 with ct=0.35,
+    Granite Viper 3: +39 with ct=0.59): RAISING call_threshold KILLS score.
+    Never raise call_threshold above 0.40. Lowering it improves results.
+    """
     changes = []
+    score = latest.get("score", 0)
 
     for issue in issues:
         if "WTSD too high" in issue:
-            # Increase call thresholds so we fold more medium hands
+            # DO NOT raise call_threshold — historical proof this kills score.
+            # Instead, accept high WTSD or very slightly adjust bluff freq down.
+            # High WTSD (80-100%) is CORRECT vs calling stations.
+            old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
+            if old_bluff:
+                cur = float(old_bluff.group(1))
+                new = max(cur - 0.01, 0.08)
+                strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (slightly fewer bluffs to trim extreme WTSD)")
+
+        elif "WTSD too low" in issue:
+            # Decrease call thresholds so we call more — this is CORRECT
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = min(cur + 0.05, 0.70)
+                new = max(cur - 0.03, 0.28)
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
-                changes.append(f"call_threshold: {cur} → {new} (fold more medium hands)")
+                changes.append(f"call_threshold: {cur} → {new} (call more hands down)")
 
             old_call_f = re.search(r"call_threshold_facing:\s*([\d.]+)", strategy)
             if old_call_f:
                 cur = float(old_call_f.group(1))
-                new = min(cur + 0.05, 0.65)
+                new = max(cur - 0.03, 0.25)
                 strategy = strategy.replace(f"call_threshold_facing: {old_call_f.group(1)}", f"call_threshold_facing: {new}")
-                changes.append(f"call_threshold_facing: {cur} → {new} (fold more to bets)")
-
-        elif "WTSD too low" in issue:
-            # Decrease call thresholds so we call more
-            old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
-            if old_call:
-                cur = float(old_call.group(1))
-                new = max(cur - 0.05, 0.30)
-                strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
-                changes.append(f"call_threshold: {cur} → {new} (call more hands down)")
+                changes.append(f"call_threshold_facing: {cur} → {new} (call more facing bets)")
 
         elif "AF too low" in issue:
             # Increase aggression: more betting with strong hands
@@ -195,13 +203,15 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
                 changes.append(f"pfr_threshold: {cur} → {new} (play more preflop)")
 
         elif "WSD too low" in issue:
-            # We're going to showdown with weak hands — fold more
-            old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
-            if old_call:
-                cur = float(old_call.group(1))
-                new = min(cur + 0.03, 0.70)
-                strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
-                changes.append(f"call_threshold: {cur} → {new} (fold weak hands earlier)")
+            # We're going to showdown with weak hands — but DON'T raise call_threshold!
+            # Historical proof: raising ct kills score. Instead, tighten slightly
+            # by reducing bluff frequency (show up with stronger range at SD).
+            old_bluff = re.search(r"base_prob_heads_up:\s*([\d.]+)", strategy)
+            if old_bluff:
+                cur = float(old_bluff.group(1))
+                new = max(cur - 0.02, 0.08)
+                strategy = strategy.replace(f"base_prob_heads_up: {old_bluff.group(1)}", f"base_prob_heads_up: {new}")
+                changes.append(f"base_prob_heads_up: {cur} → {new} (tighten range to boost WSD)")
 
         elif "Bluff too low" in issue:
             # Increase scare card bluff frequency
@@ -216,7 +226,11 @@ def apply_strategy_fix(issues: list[str], strategy: str, latest: dict) -> tuple[
 
 
 def apply_strategic_pivot(tracking: dict, history: list[dict]) -> list[str]:
-    """If we've been stuck for 3+ iterations, consider a strategic pivot."""
+    """If we've been stuck for 3+ iterations, consider a strategic pivot.
+
+    CRITICAL: Never raise call_threshold in a pivot. Historical proof shows
+    raising ct = lower score. Instead, try different strategy dimensions.
+    """
     if len(history) < 4:
         return []
 
@@ -228,25 +242,25 @@ def apply_strategic_pivot(tracking: dict, history: list[dict]) -> list[str]:
         changes = []
         strategy = load_strategy()
 
-        # Try more dramatic changes
-        # Option 1: Jam-or-fold (Arcadia V6 approach)
+        # Try more dramatic changes — but NEVER raise call_threshold
         if recent_scores[-1] < best * 0.8:
-            print("STRATEGIC PIVOT: Scores well below best. Trying jam-or-fold approach.")
-            # Lower jam threshold significantly
-            old_jam = re.search(r"jam_threshold:\s*([\d.]+)", strategy)
-            if old_jam:
-                cur = float(old_jam.group(1))
-                new = max(cur - 0.10, 0.60)
-                strategy = strategy.replace(f"jam_threshold: {old_jam.group(1)}", f"jam_threshold: {new}")
-                changes.append(f"STRATEGIC PIVOT: jam_threshold: {cur} → {new} (more jam-or-fold)")
+            print("STRATEGIC PIVOT: Scores well below best. Trying approach: LOWER call_threshold + wider value.")
 
-            # Increase fold threshold to compensate
+            # LOWERS call_threshold (opposite of before!) to call down wider
             old_call = re.search(r"call_threshold:\s*([\d.]+)", strategy)
             if old_call:
                 cur = float(old_call.group(1))
-                new = min(cur + 0.10, 0.75)
+                new = max(cur - 0.05, 0.28)
                 strategy = strategy.replace(f"call_threshold: {old_call.group(1)}", f"call_threshold: {new}")
-                changes.append(f"STRATEGIC PIVOT: call_threshold: {cur} → {new} (fold more to compensate)")
+                changes.append(f"STRATEGIC PIVOT: call_threshold: {cur} → {new} (CALL DOWN WIDER)")
+
+            # Widen jam threshold for more aggressive value extraction
+            old_jam = re.search(r"jam_threshold_spr3:\s*([\d.]+)", strategy)
+            if old_jam:
+                cur = float(old_jam.group(1))
+                new = max(cur - 0.05, 0.45)
+                strategy = strategy.replace(f"jam_threshold_spr3: {old_jam.group(1)}", f"jam_threshold_spr3: {new}")
+                changes.append(f"STRATEGIC PIVOT: jam_threshold_spr3: {cur} → {new} (jam more hands)")
 
         save_strategy(strategy)
         return changes
