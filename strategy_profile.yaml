@@ -171,17 +171,17 @@ postflop:
     blocking: 0.25
     generic: 0.60
 
-  # Bluff frequency (from postflop.py _bluff_probability)
-  # V12: Target 20-30% bluff (Steel Viper 1 had 40.8% at +243 score).
-  # Sapphire Viper 10 had 38.8% bluff at AF=1.93 — too much.
-  # Lowering bluff reduces AF toward target 0.6-1.08 range.
-  # Cobalt Viper 5 had 0% bluff at +28.4 — MUST have bluffs but controlled.
+  # Bluff frequency (V13: minimal vs stations — they call with any pair)
+  # Top-10 agents run 20-38% TOTAL bluff (includes semi-bluffs).
+  # Our pure bluffs are 21.9% of ALL raises = way too many. Target: <10% of raises.
+  # Cobalt Viper 5 had 0% bluff at +28.4 — must have SOME bluffs but very controlled.
+  # V11 actual: 615/2814 raises = 21.9% pure bluffs → AF 1.93 (target: 0.6-1.08)
   bluff:
-    base_prob_heads_up: 0.28         # V12: was 0.36 — REDUCE further (bluff was ~39%, target <30%)
-    base_prob_multiway: 0.08         # V11: was 0.15 — slightly fewer multiway bluffs
-    wet_modifier: 0.85               # V12: was 0.90 — suppress bluffs MORE on wet boards
-    river_boost: 1.3                 # V12: was 1.6 — reduce river bluff boost (was causing over-bluffing)
-    scare_card_freq: 0.30            # V12: was 0.40 — fewer scare-card bluffs
+    base_prob_heads_up: 0.10         # V13: was 0.28 — drastic cut, ~10% chance when checked-to
+    base_prob_multiway: 0.03         # V13: was 0.08 — essentially zero multiway
+    wet_modifier: 0.60               # V13: was 0.85 — rarely on wet boards
+    river_boost: 1.0                 # V13: was 1.3 — no river boost vs stations
+    scare_card_freq: 0.15            # V13: was 0.30 — very selective scare cards
 
 # ---------------------------------------------------------------------------
 # SPR commitment thresholds (from pot_odds.py)
