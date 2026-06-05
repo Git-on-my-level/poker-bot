@@ -297,6 +297,13 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
 
     size = pot_size * frac
 
+    # Apply value sizing multiplier from panel exploits (V14: was dead param!)
+    # Against stations: charge MORE with strong hands
+    if is_value and profile:
+        val_mult = profile.get("panel_exploits.STATION.value_sizing_multiplier", 1.0)
+        if val_mult > 1.0:
+            size *= val_mult
+
     # Apply nut advantage multiplier for strong value bets
     nut_mult = _nut_advantage_multiplier(situation)
     if nut_mult > 1.0:
