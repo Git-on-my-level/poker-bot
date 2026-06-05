@@ -856,6 +856,15 @@ class DecisionEngine:
         """
         api_action = _normalize_to_api(decision.action)
 
+        # V10 CRITICAL FIX: When no prior bet exists (checked to us), the API
+        # requires "bet" not "raise". Our internal code uses "raise" uniformly.
+        # Without this, we get: API error 400 "Cannot raise before a bet exists"
+        if api_action == "raise":
+            to_call = float(table_state.get("to_call",
+                             table_state.get("current_bet", 0)))
+            if to_call == 0:
+                api_action = "bet"
+
         # Lazy imports to avoid circular dependency
         from src import chat  # lazy import
 
