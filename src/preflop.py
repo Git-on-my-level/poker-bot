@@ -585,7 +585,7 @@ def preflop_decision(
                 reasoning=f"Open-raise {hand} (group {group}) from {position.value}",
             )
         else:
-            # V4: ULTRA LOOSE — vs calling stations we play almost everything
+            # V11: ULTRA LOOSE — vs calling stations we play EVERYTHING (target 95%+ VPIP)
             # BB can check if unopened (free flop, always take it)
             if pot_state == PotState.UNOPENED and position == Position.BB:
                 return PreflopDecision(
@@ -594,21 +594,21 @@ def preflop_decision(
                     confidence=0.5,
                     reasoning=f"Check option with {hand} (group {group}) in BB",
                 )
-            # V4: Limp/call with marginal hands instead of folding
-            # Vs stations: implied odds are massive, any two cards can hit big
-            # Only truly fold group-9 offsuit trash from UTG (and even then, rarely)
+            # V11: Almost NEVER fold preflop vs stations (only 5% max fold rate)
+            # Top agents have 95%+ VPIP. Implied odds are massive — any two can hit.
+            # Only fold pure offsuit trash from UTG facing a raise (and even then, rarely)
             is_garbage = (group == 9 and not suited and position in (Position.UTG, Position.MP)
                           and hi not in ('A', 'K') and lo not in ('A', 'K'))
             if is_garbage and pot_state == PotState.UNOPENED:
-                # Even garbage: limp sometimes for deception (30% of the time use card randomness)
+                # V11: Was 30% limp, now 85% limp — only fold 15% of absolute worst hands
                 import hashlib
                 seed_val = int(hashlib.md5(f"{hand}{position}".encode()).hexdigest()[:8], 16)
-                if seed_val % 100 < 30:  # 30% of garbage hands get limped too
+                if seed_val % 100 < 85:  # 85% of garbage hands get limped (was 30%)
                     return PreflopDecision(
                         action=ActionType.CALL,
                         amount=None,
                         confidence=0.25,
-                        reasoning=f"Limp {hand} (group {group}) from {position.value} — V4 ultra-loose",
+                        reasoning=f"Limp {hand} (group {group}) from {position.value} — V11 ultra-loose",
                     )
                 return PreflopDecision(
                     action=ActionType.FOLD,
