@@ -179,7 +179,7 @@ postflop:
     base_prob_heads_up: 0.45         # V7: was 0.21 → raise to target 25-35% total bluff rate
     base_prob_multiway: 0.15         # V7: was 0.10 → slightly more multiway bluffs
     wet_modifier: 0.85               # V7: was 0.7 → don't suppress bluffs as much on wet boards
-    river_boost: 1.9                 # V7: was 1.4 → bigger river bluff boost
+    river_boost: 2.0                 # V7: was 1.4 → bigger river bluff boost
     scare_card_freq: 0.5            # V7: was 0.30 → more scare-card bluffs
 
 # ---------------------------------------------------------------------------
@@ -208,7 +208,7 @@ decision_engine:
   semibluff_threshold_no_bet: 0.30   # V6: was 0.35 — semi-bluff more (boosts AF + bluff %)
   semibluff_bluff_mult_min: 1.0
   raise_threshold_facing: 0.60       # V3: was 0.65 — raise facing bet more
-  call_threshold_facing: 0.32000000000000006        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
+  call_threshold_facing: 0.3400000000000001        # V5: REVERT — was 0.35 at +243, introspect wrongly raised to 0.40
   all_in_threshold_facing: 0.0
   value_width_modulation: 0.15
   never_bluff_strength_factor: 0.25  # V3: was 0.3 — bluff slightly wider
