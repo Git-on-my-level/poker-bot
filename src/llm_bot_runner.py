@@ -42,11 +42,11 @@ from __future__ import annotations
 import json
 import logging
 import os
-import time
-from dataclasses import dataclass, field
+# [REMOVED by linter] import time
+# [REMOVED by linter] from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Callable
+# [REMOVED by linter] from typing import Any, Dict, List, Optional, Callable
 
 from src.decision_engine import (
     ActionDecision,
@@ -56,13 +56,6 @@ from src.decision_engine import (
     _fast_fallback,
     _seconds_until_deadline,
     DEADLINE_SAFETY_SECONDS,
-)
-from src.llm_decision_bridge import (
-    LLMBridge,
-    LLMBridgeConfig,
-    ParsedDecision,
-    format_table_state,
-    build_system_prompt,
 )
 from src.profile_selector import ProfileSelector, get_selector
 
@@ -78,7 +71,7 @@ class LLMDecisionConfig:
     # LLM bridge settings
     api_base: str = ""
     api_key: str = ""
-    model: str = "glm-5v-turbo"
+    model: str = "glm-5.1"
     max_tokens: int = 150          # Short responses for speed
     temperature: float = 0.3       # Deterministic poker
     timeout: float = 6.0           # Must be < arena deadline margin
@@ -100,7 +93,7 @@ class LLMDecisionConfig:
     def __post_init__(self):
         if not self.api_base:
             self.api_base = os.environ.get("LLM_API_BASE", 
-                "https://open.bigmodel.cn/api/paas/v4")
+                "https://api.z.ai/api/coding/paas/v4")
         if not self.api_key:
             self.api_key = os.environ.get("LLM_API_KEY", "")
 
