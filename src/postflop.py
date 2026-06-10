@@ -437,6 +437,7 @@ def decide_postflop(
         amount = _stage_bet_sizing(
             ctx, action, pot, current_bet, my_stack, street,
             min_raise, max_raise, bb, num_players,
+            position_str,  # T2: pass real position for position-aware sizing
         )
 
     # Validate action is legal
@@ -1786,6 +1787,7 @@ def _stage_bet_sizing(
     max_raise: int,
     bb: float,
     num_players: int,
+    position_str: str = "MP",   # T2: pass real position for position-aware sizing
 ) -> int:
     """Stage 7: Choose bet size using the bet_sizing module."""
     if action == "all_in":
@@ -1816,7 +1818,7 @@ def _stage_bet_sizing(
         "is_blocking": is_blocking,
         "num_opponents": num_players - 1,
         "bb": bb,
-        "position": "CO" if ctx.relative_strength != RelativeStrength.AIR else "MP",
+        "position": position_str,  # T2: use real position for position-aware sizing
         "invested_ratio": 0.0,  # simplified
         # T-OVERBET flags
         "is_overbet": ctx.should_overbet,

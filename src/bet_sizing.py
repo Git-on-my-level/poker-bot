@@ -12,7 +12,7 @@ Overbet strategy (T-OVERBET):
 
 from __future__ import annotations
 
-import math
+# [REMOVED by linter] import math
 from typing import Dict, Any
 
 
@@ -199,12 +199,54 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
     # Read sizing fractions from profile when available
     bluff_frac = profile.get("postflop.sizing.bluff_frac", 0.33) if profile else 0.33
 
+    # --- T2: Position-Aware Sizing (applies to ALL bet types) ---
+    # Must run before early returns so bluffs + showdown value also get
+    # position adjustment.  Committee review caught that placing this after
+    # the bluff early-return made oop_bluff_mult/ip_bluff_mult dead code.
+    pos_str = situation.get("position", "")
+    _is_ip = pos_str in ("BTN", "CO")
+    _is_oop = not _is_ip and pos_str != ""
+
+    # Pre-compute position multipliers (lazy — only when position known)
+    _pos_oop_val = _pos_ip_val = _pos_oop_bluf = _pos_ip_bluf = None
+    _pos_min_floor = 0.25
+    if _is_oop or _is_ip:
+        _pos_oop_val, _pos_oop_bluf = 0.88, 0.80
+        _pos_ip_val, _pos_ip_bluf = 1.08, 1.0
+        if profile:
+            try:
+                pas = profile.get("postflop.position_aware_sizing", None)
+                if isinstance(pas, dict):
+                    _pos_oop_val = pas.get("oop_value_mult", 0.88)
+                    _pos_oop_bluf = pas.get("oop_bluff_mult", 0.80)
+                    _pos_ip_val = pas.get("ip_value_mult", 1.08)
+                    _pos_ip_bluf = pas.get("ip_bluff_mult", 1.0)
+                    _pos_min_floor = pas.get("min_bet_floor", 0.25)
+            except Exception:
+                pass
+
+    def _apply_position(size, is_val, is_blf):
+        """Apply T2 position-aware multiplier + min floor."""
+        if not (_is_oop or _is_ip):
+            return size
+        if _is_oop:
+            if is_val: size *= _pos_oop_val
+            elif is_blf: size *= _pos_oop_bluf
+        elif _is_ip:
+            if is_val: size *= _pos_ip_val
+            elif is_blf: size *= _pos_ip_bluf
+        mf = pot_size * _pos_min_floor
+        if size < mf:
+            size = mf
+        return size
+
     # Against calling stations: never bluff big, always value bet big
     # Stations call with worse, so we charge maximum.
     if is_bluff:
         # Minimal bluff sizing — just enough to sometimes get folds
         # Against stations, this should rarely trigger anyway
         size = pot_size * bluff_frac
+        size = _apply_position(size, is_value=False, is_blf=True)
         return _clamp(size, min_amount, max_amount)
 
     # --- Showdown value bet (A-high on dry river) ---
@@ -213,13 +255,9 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
         # that stations refuse to fold
         frac = SHOWDOWN_VALUE_FRAC_MIN + hand_strength * (SHOWDOWN_VALUE_FRAC_MAX - SHOWDOWN_VALUE_FRAC_MIN)
         size = pot_size * frac
+        size = _apply_position(size, is_val=True, is_blf=False)
         return _clamp(size, min_amount, max_amount)
 
-    # --- River overbet (125-300% pot) ---
-    # S5: Enhanced overbet scaling:
-    #   - EHS 0.70-0.85: 125-200% pot (standard overbet range)
-    #   - EHS 0.85+: 200-300% pot (premium overbet range)
-    #   - river_overbet_max from profile (default 3.0) controls the upper cap
     if is_overbet and street == "river":
         river_overbet_max = profile.get("postflop.sizing.river_overbet_max", 3.0) if profile else 3.0
         if hand_strength >= 0.85:
@@ -308,6 +346,9 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
     nut_mult = _nut_advantage_multiplier(situation)
     if nut_mult > 1.0:
         size *= nut_mult
+
+    # T2: Apply position-aware sizing to main (non-early-return) value path
+    size = _apply_position(size, is_val=True, is_blf=False)
 
     return _clamp(size, min_amount, max_amount)
 

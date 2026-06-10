@@ -145,6 +145,20 @@ postflop:
   shove_draw_min_equity: 0.4
   shove_strong_min_equity: 0.77
   showdown_value_min_ehs: 0.48
+  # T2: Position-Aware Sizing (variance reduction)
+  # Committee-corrected multipliers — OOP bets smaller for reduced variance,
+  # IP bets slightly larger to extract max value with positional advantage.
+  # NO one-pair rule (would destroy winrate per committee review).
+  position_aware_sizing:
+    enabled: true
+    # OOP: smaller bets — still betting for value, just less exposure
+    oop_value_mult: 0.88       # mid-point of 0.85-0.90 range (committee-corrected from rejected 0.70)
+    oop_bluff_mult: 0.80       # less extreme reduction (committee-corrected from rejected 0.60)
+    # IP: normal-to-slightly-larger — positional advantage supports bigger bets
+    ip_value_mult: 1.08        # mid-point of 1.05-1.10 range
+    ip_bluff_mult: 1.0         # no change for IP bluffs
+    # Floor: never bet less than this fraction of pot (prevents comically small bets)
+    min_bet_floor: 0.25        # 1/4 pot minimum
   sizing:
     bluff:
     - 0.42
