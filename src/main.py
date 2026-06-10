@@ -1380,6 +1380,16 @@ def _run_playground_loop(
                     logger.info("Already in matchmaking lobby — start polling for tables")
                     joined = True
                     circuit_breaker.record_success()
+                elif ("max_concurrent" in err_str or "already seated" in err_str
+                      or "already at table" in err_str or "active table" in err_str):
+                    # Ghost table / already seated — enter polling mode with stuck-chip recovery
+                    logger.warning(
+                        "GHOST TABLE DETECTED (%s) — entering polling mode, "
+                        "stuck-chip recovery will attempt rejoin periodically", e,
+                    )
+                    joined = True
+                    circuit_breaker.record_success()
+                    _stuck_chip_detected = True
                 elif ("not enough" in err_str or "insufficient" in err_str
                       or "cannot afford" in err_str or "buy.in" in err_str.replace(" ", "")
                       or "chips" in err_str and ("not enough" in err_str or "insufficient" in err_str)):
