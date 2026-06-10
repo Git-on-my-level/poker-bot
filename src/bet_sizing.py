@@ -30,6 +30,12 @@ from typing import Dict, Any
 
 BIG_BLIND = 10  # default BB; overridden via situation.get("bb", 10)
 
+# Absolute minimum bet/raise sizes (in BB units)
+# Prevents token bets that don't accomplish anything in deep-stacked play
+MIN_PREFLOP_RAISE_BB = 2.5   # Never open less than 2.5x BB
+MIN_POSTFLOP_BET_BB = 0.75   # Never bet less than 0.75x BB postflop
+MIN_VALUE_BET_POT_FRAC = 0.50  # Value hands always bet at least half-pot
+
 # All-in thresholds — defaults, overridden by profile when available
 SPR_SHOVE_STRONG_DEFAULT = 1.0       # SPR below this with strong hand -> shove
 COMMITTED_RATIO_DEFAULT = 0.70       # invested > 70% of effective stack -> committed
@@ -192,6 +198,10 @@ def _preflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, m
             size = bb * 6
     else:
         size = bb * 2.5
+
+    # Enforce absolute minimum: never raise less than MIN_PREFLOP_RAISE_BB big blinds
+    # This prevents token raises (e.g. raising to 4ch when BB=2, stack=2900)
+    size = max(size, bb * MIN_PREFLOP_RAISE_BB)
 
     return _clamp(size, min_amount, max_amount)
 
@@ -401,6 +411,9 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
         else:
             size = pot_size * bluff_frac
         size = _apply_position(size, is_val=False, is_blf=True)
+        # Bluff minimum: never bet less than 0.5 BB (prevents token bluffs)
+        bb_actual = situation.get("bb", BIG_BLIND)
+        size = max(size, bb_actual * 0.5)
         return _clamp(size, min_amount, max_amount)
 
     # --- Showdown value bet (A-high on dry river) ---
@@ -523,6 +536,13 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
 
     # T2: Apply position-aware sizing to main (non-early-return) value path
     size = _apply_position(size, is_val=True, is_blf=False)
+
+    # Enforce absolute minimums for postflop bets:
+    # 1. Never bet less than MIN_POSTFLOP_BET_BB big blinds (prevents token 4ch bets)
+    # 2. Value hands always bet at least MIN_VALUE_BET_POT_FRAC of the pot
+    bb_actual = situation.get("bb", BIG_BLIND)
+    abs_min = max(bb_actual * MIN_POSTFLOP_BET_BB, pot_size * MIN_VALUE_BET_POT_FRAC) if is_value else (bb_actual * MIN_POSTFLOP_BET_BB)
+    size = max(size, abs_min)
 
     return _clamp(size, min_amount, max_amount)
 

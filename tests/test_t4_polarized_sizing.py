@@ -586,10 +586,10 @@ class TestChooseSizeIntegration:
         )
         size = choose_size(sit, 10, 2000, profile=prof)
         frac = size / sit["pot_size"]
-        # Size B at EHS=0.57: interpolate from 0.50→0.20 to 0.65→0.35
-        t = (0.57 - 0.50) / (0.65 - 0.50)  # 0.07/0.15 ≈ 0.467
-        expected_frac = POLARIZED_SIZE_B_MIN + t * (POLARIZED_SIZE_B_MAX - POLARIZED_SIZE_B_MIN)
-        assert pytest.approx(frac, abs=0.02) == expected_frac
+        # Size B at EHS=0.57 would give ~0.27 pot, but MIN_VALUE_BET_POT_FRAC
+        # floor (0.50) kicks in for value hands — we never bet less than half-pot
+        # with a made hand.  This prevents token bets in deep-stacked play.
+        assert frac >= 0.50, f"Value bet should be >= half-pot, got {frac:.2f}"
 
     def test_clamp_still_works_with_polarized(self):
         """Polarized sizing must respect min_amount/max_amount clamp."""
