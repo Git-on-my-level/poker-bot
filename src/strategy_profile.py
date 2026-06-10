@@ -20,21 +20,16 @@ from __future__ import annotations
 
 import copy
 import logging
-import os
-import time
+# [REMOVED by linter] import os
+# [REMOVED by linter] import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+# [REMOVED by linter] from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
 logger = logging.getLogger(__name__)
 
 
-# ---------------------------------------------------------------------------
-# Default values — used when a key is missing from the YAML file.
-# These mirror the hardcoded values currently in the codebase so that
-# loading a partial/empty YAML produces identical behaviour to the old code.
-# ---------------------------------------------------------------------------
 
 DEFAULTS: Dict[str, Any] = {
     "version": "v1-default",
@@ -43,39 +38,39 @@ DEFAULTS: Dict[str, Any] = {
     "equity": {
         "mc_simulations": 300,
         "mc_min_simulations": 50,
-        "all_in_threshold": 0.82,
-        "jam_threshold_spr3": 0.60,
-        "jam_threshold_spr2": 0.55,
-        "value_bet_threshold": 0.65,
-        "call_threshold": 0.40,
-        "bluff_threshold": 0.15,
-        "min_bluff_freq": 0.03,
-        "premium_equity_override": 0.85,
-        "strong_equity_override": 0.75,
-        "weak_equity_floor": 0.20,
-        "air_to_weak_threshold": 0.40,
+        "all_in_threshold": 0.82,              # overridden by YAML config
+        "jam_threshold_spr3": 0.60,            # overridden by YAML config
+        "jam_threshold_spr2": 0.55,            # overridden by YAML config
+        "value_bet_threshold": 0.65,           # overridden by YAML config
+        "call_threshold": 0.40,                # overridden by YAML config
+        "bluff_threshold": 0.15,               # overridden by YAML config
+        "min_bluff_freq": 0.03,                # overridden by YAML config
+        "premium_equity_override": 0.85,       # overridden by YAML config
+        "strong_equity_override": 0.75,        # overridden by YAML config
+        "weak_equity_floor": 0.20,             # overridden by YAML config
+        "air_to_weak_threshold": 0.40,         # overridden by YAML config
     },
 
     "preflop": {
-        "vpip_target_station": 0.40,
-        "vpip_target_tag": 0.25,
-        "vpip_target_rock": 0.20,
+        "vpip_target_station": 0.40,           # overridden by YAML config
+        "vpip_target_tag": 0.25,                # overridden by YAML config
+        "vpip_target_rock": 0.20,               # overridden by YAML config
         "open_all_pairs": True,
         "open_suited_aces": True,
         "open_suited_connectors_ip": True,
         "open_sizes": {
             "UTG": 3.0, "MP": 2.75, "CO": 2.5, "BTN": 2.2, "SB": 2.5, "BB": 0,
         },
-        "3bet_multiplier_station": 4.5,
-        "3bet_multiplier_standard": 3.0,
-        "iso_raise_per_limper": 2.5,
-        "threebet_multiplier": 3.0,
-        "fourbet_multiplier": 2.5,
-        "limper_add_bb": 1.0,
+        "3bet_multiplier_station": 4.5,         # overridden by YAML config
+        "3bet_multiplier_standard": 3.0,        # overridden by YAML config
+        "iso_raise_per_limper": 2.5,            # overridden by YAML config
+        "threebet_multiplier": 3.0,             # overridden by YAML config
+        "fourbet_multiplier": 2.5,              # overridden by YAML config
+        "limper_add_bb": 1.0,                   # overridden by YAML config
         "short_stack_threshold": 20,
         "deep_stack_threshold": 50,
         "short_stack_max_group": 4,
-        "deep_stack_max_group": 6,
+        "deep_stack_max_group": 6,              # overridden by YAML config
     },
 
     "postflop": {
@@ -86,7 +81,7 @@ DEFAULTS: Dict[str, Any] = {
             "dry": 0.75,
             "wet": 0.45,
         },
-        "jam_spr_threshold": 3.0,
+        "jam_spr_threshold": 3.0,                # overridden by YAML config
         "sizing": {
             "value_station": [0.75, 1.0, 1.25, 1.5, 2.0],
             "value_standard": [0.50, 0.75, 1.0],
@@ -100,11 +95,11 @@ DEFAULTS: Dict[str, Any] = {
             "cbet_dry_advantage": 0.80,
             "cbet_wet": 0.75,
             "cbet_dry": 0.65,
-            "value_strong_flop": 0.80,
-            "value_flop": 0.70,
-            "other_flop": 0.55,
+            "value_strong_flop": 0.80,            # overridden by YAML config
+            "value_flop": 0.70,                   # overridden by YAML config
+            "other_flop": 0.55,                   # overridden by YAML config
             "default": 0.50,
-            "river_overbet_max": 3.0,
+            "river_overbet_max": 3.0,             # overridden by YAML config
         },
         "spr_shove_strong": 1.0,
         "spr_shove_medium": 2.5,
@@ -118,11 +113,11 @@ DEFAULTS: Dict[str, Any] = {
         "call_equity_mult_medium_low": 0.75,
         "call_equity_mult_turn": 0.85,
         "call_equity_mult_weak_draw": 0.75,
-        "tiny_bet_fraction": 0.2,
+        "tiny_bet_fraction": 0.2,                 # overridden by YAML config
         "tiny_bet_fraction_turn": 0.3,
         "tiny_bet_fraction_river": 0.15,
-        "river_overbet_min_ehs": 0.70,
-        "showdown_value_min_ehs": 0.40,
+        "river_overbet_min_ehs": 0.70,           # overridden by YAML config
+        "showdown_value_min_ehs": 0.40,           # overridden by YAML config
         "check_raise": {
             "enabled": True,
             "min_ehs": 0.70,
@@ -140,21 +135,21 @@ DEFAULTS: Dict[str, Any] = {
             "generic": 0.50,
         },
         "turn": {
-            "value_base": 0.50,
+            "value_base": 0.50,                # overridden by YAML config
             "value_strength_scale": 0.30,
             "bluff": 0.65,
-            "blocking": 0.29,
-            "generic": 0.55,
+            "blocking": 0.29,                   # overridden by YAML config
+            "generic": 0.55,                     # overridden by YAML config
         },
         "river": {
-            "value_strong_base": 0.75,
-            "value_strong_scale": 0.25,
-            "value_thin_base": 0.50,
-            "value_thin_scale": 0.16,
+            "value_strong_base": 0.75,           # overridden by YAML config
+            "value_strong_scale": 0.25,          # overridden by YAML config
+            "value_thin_base": 0.50,             # overridden by YAML config
+            "value_thin_scale": 0.16,            # overridden by YAML config
             "bluff_base": 0.75,
             "bluff_polarization": 0.75,
-            "blocking": 0.25,
-            "generic": 0.60,
+            "blocking": 0.25,                    # overridden by YAML config
+            "generic": 0.60,                     # overridden by YAML config
         },
         "bluff": {
             "base_prob_heads_up": 0.12,
@@ -169,8 +164,8 @@ DEFAULTS: Dict[str, Any] = {
         "low_threshold": 6.0,
         "high_threshold": 13.0,
         "committed_strength": 0.50,
-        "marginal_strength": 0.65,
-        "uncommitted_strength": 0.80,
+        "marginal_strength": 0.65,               # overridden by YAML config
+        "uncommitted_strength": 0.80,             # overridden by YAML config
     },
 
     "jam_fold": {
@@ -189,27 +184,27 @@ DEFAULTS: Dict[str, Any] = {
     },
 
     "pot_odds": {
-        "implied_odds_pot_fraction": 0.5,
-        "implied_odds_stack_fraction": 0.3,
-        "equity_discount_for_implied": 0.85,
+        "implied_odds_pot_fraction": 0.5,         # overridden by YAML config
+        "implied_odds_stack_fraction": 0.3,       # overridden by YAML config
+        "equity_discount_for_implied": 0.85,      # overridden by YAML config
     },
 
     "decision_engine": {
-        "raise_threshold_no_bet": 0.70,
-        "semibluff_threshold_no_bet": 0.40,
-        "semibluff_bluff_mult_min": 1.0,
-        "raise_threshold_facing": 0.65,
-        "call_threshold_facing": 0.35,
+        "raise_threshold_no_bet": 0.70,          # overridden by YAML config
+        "semibluff_threshold_no_bet": 0.40,        # overridden by YAML config
+        "semibluff_bluff_mult_min": 1.0,           # overridden by YAML config
+        "raise_threshold_facing": 0.65,            # overridden by YAML config
+        "call_threshold_facing": 0.35,             # overridden by YAML config
         "all_in_threshold_facing": 0.0,
-        "value_width_modulation": 0.15,
-        "never_bluff_strength_factor": 0.3,
-        "bluff_boost_min_strength": 0.3,
-        "bluff_boost_max_strength": 0.5,
+        "value_width_modulation": 0.15,            # overridden by YAML config
+        "never_bluff_strength_factor": 0.3,        # overridden by YAML config
+        "bluff_boost_min_strength": 0.3,           # overridden by YAML config
+        "bluff_boost_max_strength": 0.5,           # overridden by YAML config
         "bluff_boost_modulation": 0.1,
-        "raise_base_fraction": 0.5,
-        "raise_strength_scale": 0.5,
+        "raise_base_fraction": 0.5,                # overridden by YAML config
+        "raise_strength_scale": 0.5,               # overridden by YAML config
         "cbet_frequency_mult_threshold": 1.0,
-        "cbet_size_modifier": 0.7,
+        "cbet_size_modifier": 0.7,                 # overridden by YAML config
     },
 
     "panel_exploits": {

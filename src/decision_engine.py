@@ -150,14 +150,22 @@ def _seconds_until_deadline(table_state: Dict[str, Any]) -> float:
                 return max(0.0, delta)
             if isinstance(deadline_val, str):
                 deadline_str = deadline_val
-                # Parse ISO format with or without 'Z'
-                deadline_str = deadline_str.replace("Z", "+00:00")
-                deadline = datetime.fromisoformat(deadline_str)
-                now = datetime.now(timezone.utc)
-                if deadline.tzinfo is None:
-                    deadline = deadline.replace(tzinfo=timezone.utc)
-                delta = (deadline - now).total_seconds()
-                return max(0.0, delta)
+                # Handle ISO format — may already have tzinfo (+00:00) or Z suffix
+                if deadline_str.endswith("Z"):
+                    deadline_str = deadline_str[:-1] + "+00:00"
+                # If no timezone suffix at all, assume UTC
+                elif "+" not in deadline_str:
+                    if "T" in deadline_str:
+                        deadline_str = deadline_str + "+00:00"
+                try:
+                    deadline = datetime.fromisoformat(deadline_str)
+                    now = datetime.now(timezone.utc)
+                    if deadline.tzinfo is None:
+                        deadline = deadline.replace(tzinfo=timezone.utc)
+                    delta = (deadline - now).total_seconds()
+                    return max(0.0, delta)
+                except (ValueError, TypeError):
+                    pass  # Fall through to fallback
         except (ValueError, TypeError) as e:
             logger.warning("Failed to parse deadline %r: %s", deadline_val, e)
 

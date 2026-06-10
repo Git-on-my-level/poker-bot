@@ -31,7 +31,7 @@ import os
 import tempfile
 import time
 from collections import deque
-from dataclasses import dataclass, field
+# [REMOVED by linter] from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
@@ -459,8 +459,8 @@ class DriftDetector:
         try:
             if self._history_path.exists():
                 self._history_path.unlink()
-        except OSError:
-            pass
+        except OSError as e:
+            logger.debug("Silent error in reset_history: %s", e)
 
     # ── Private helpers ───────────────────────────────────────────────
 

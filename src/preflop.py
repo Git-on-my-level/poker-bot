@@ -20,8 +20,11 @@ Strategy notes (T-WIDE: Range Foundry E13 approach):
 from __future__ import annotations
 
 import enum
+import logging
 from dataclasses import dataclass
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -114,18 +117,6 @@ def hand_notation(card1: str, card2: str) -> str:
     return _hand_key(hi, lo, suited)
 
 
-# ---------------------------------------------------------------------------
-# Sklansky hand groups (1=best, 9=worst playable)
-# Group 1: AA, KK, QQ, JJ, AKs
-# Group 2: TT, AQs, AJs, KQs, AKo
-# Group 3: 99, JTs, QJs, KJs, ATs, AQo
-# Group 4: T9s, KQo, 88, QTs, 98s, J9s, AJ, KT
-# Group 5: 77, 87s, Q9s, T8s, KJ, QJ, JT, 76s, 97s, A7s, A8s, A6s, A5s, A4s, A3s, A2s, 65s
-# Group 6: 66, AT, 55, 86s, KT, QT, 54s, K9s, J8s, 75s
-# Group 7: 44, J9, 43s, 64s, 33, 98, 85s, J7s, 53s, 22, K8s, K7s, K6s, K5s, K4s, K3s, K2s, T7, Q8
-# Group 8: 87, 53, A9, Q9, 76, 97, 42s, 32s, 96s, 85s, J8, J6s, J5s, J4s, J3s, J2s, T6, T5
-# Group 9: All other playable hands
-# ---------------------------------------------------------------------------
 
 SKLANSKY_GROUPS: dict[str, int] = {}
 
@@ -172,26 +163,10 @@ def sklansky_group(hand: str) -> int:
     return SKLANSKY_GROUPS.get(hand, 9)
 
 
-# ---------------------------------------------------------------------------
-# Position-aware ranges — T-WIDE (35-45% VPIP vs calling stations)
-# ---------------------------------------------------------------------------
-# Strategy: Range Foundry E13 (#4, 573 bb/100)
-# "high-VPIP station with selective postflop calls"
-#
-# Key principles vs calling-station panel (WTSD 91%+):
-# - ALL pairs from ALL positions (set-mining is hugely +EV vs stations)
-# - ALL suited aces from any position (nut flush draws + wheel draws)
-# - ALL suited connectors in position (cheap flops, massive implied odds)
-# - 3-bet sizing 4-5x vs stations (they don't fold, so charge more)
-# - Iso-raises +2-3 BB per limper (thin the field)
-# ---------------------------------------------------------------------------
-
-# Open-raise ranges by position (unopened pot)
 OPEN_RAISE_RANGES: dict[Position, set[str]] = {
     Position.UTG: {
         # ALL pairs from ALL positions
         "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
-        # ALL suited aces from any position
         "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
         # Suited broadway + connectors + one-gappers + two-gappers
         "KQs", "KJs", "KTs", "K9s", "K8s", "K7s", "K6s",
@@ -303,6 +278,124 @@ OPEN_RAISE_RANGES: dict[Position, set[str]] = {
         "JTs", "J9s", "T9s", "98s", "87s", "76s",
         "KQo", "KJo", "KTo", "QJo", "QTo", "JTo",
     },
+}
+
+PVP_OPEN_RAISE_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {
+        # V19: Tightened to ~14% (was ~19%, producing 61% VPIP)
+        # Pairs ALL pairs (set mining + made hand value)
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s",
+        # Suited broadway + connectors (playable postflop OOP)
+        "KQs", "KJs", "KTs",
+        "QJs", "QTs",
+        "JTs", "T9s",
+        "98s", "87s", "76s",
+        # Offsuit broadway + AJo only (raw strength OOP)
+        "AKo", "AQo", "AJo", "KQo",
+    },
+    Position.MP: {
+        # V19: Tightened to ~20% (was ~30%)
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # Suited aces A4s+
+        "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s",
+        # Suited broadway + connectors
+        "KQs", "KJs", "KTs", "K9s",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s",
+        "T9s", "T8s",
+        "98s", "87s", "76s", "65s",
+        # Offsuit broadway + strong connectors
+        "AKo", "AQo", "AJo", "ATo",
+        "KQo", "KJo", "KTo",
+        "QJo", "QTo",
+        "JTo",
+    },
+    Position.CO: {
+        # V19: Tightened to ~24% (was ~31%)
+        # ALL pairs (set mining is huge in 6-max)
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # Suited aces A5s+ (keep wheel suited aces for IP play)
+        "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Suited broadway + connectors (position advantage)
+        "KQs", "KJs", "KTs", "K9s",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s",
+        "T9s", "T8s",
+        "98s", "87s", "76s", "65s", "54s",
+        # Offsuit broadway + strong connectors (IP = can realize equity)
+        "AKo", "AQo", "AJo", "ATo",
+        "KQo", "KJo", "KTo",
+        "QJo", "QTo",
+        "JTo", "J9o",
+        "T9o",
+    },
+    Position.BTN: {
+        # V19: Tightened to ~38% (was 50% — biggest VPIP contributor)
+        # ALL pairs (steal with any pair)
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # Suited aces ALL suited aces (suited = big edge IP)
+        "A2s", "A3s", "A4s", "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Suited broadway + connectors (remove weak gappers K6s-, Q6s-, J6s-, T6s, 96s-, 75s-, 43s)
+        "KQs", "KJs", "KTs", "K9s", "K8s",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "JTs", "J9s", "J8s",
+        "T9s", "T8s", "T7s",
+        "98s", "97s", "87s", "86s", "76s", "65s", "54s",
+        # Offsuit — tightened steal range (~45% of offsuit, was ~70%)
+        "AKo", "AQo", "AJo", "ATo", "A9o", "A8o",
+        "KQo", "KJo", "KTo", "K9o",
+        "QJo", "QTo", "Q9o",
+        "JTo", "J9o",
+        "T9o", "T8o",
+    },
+    Position.SB: {
+        # V19: Slightly tightened to ~22% (was ~24%)
+        # ALL pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # Suited aces A5s+ (broad but not trash)
+        "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s",
+        # Suited broadway + connectors
+        "KQs", "KJs", "KTs", "K9s",
+        "QJs", "QTs", "Q9s",
+        "JTs", "J9s", "T9s", "98s", "87s",
+        # Offsuit broadway only (OOP, no positional edge)
+        "AKo", "AQo", "AJo", "ATo",
+        "KQo", "KJo", "KTo",
+        "QJo", "QTo",
+        "JTo",
+    },
+    Position.BB: {
+        # V19: Tightened defend to ~36% (was ~50%+ — massive over-defend)
+        # Pairs all pairs
+        "22", "33", "44", "55", "66", "77", "88", "99", "TT", "JJ", "QQ", "KK", "AA",
+        # Suited aces A5s+ (good implied odds)
+        "A5s", "A6s", "A7s", "A8s", "A9s", "ATs", "AJs", "AQs", "AKs",
+        # Suited broadway + connectors (remove weakest gappers)
+        "KQs", "KJs", "KTs", "K9s", "K8s",
+        "QJs", "QTs", "Q9s", "Q8s",
+        "JTs", "J9s", "J8s",
+        "T9s", "T8s",
+        "98s", "97s", "87s", "86s", "76s", "65s", "54s",
+        # Offsuit — defend broadway + strong connectors only
+        "AKo", "AQo", "AJo", "ATo", "A9o",
+        "KQo", "KJo", "KTo", "K9o",
+        "QJo", "QTo",
+        "JTo", "J9o",
+        "T9o",
+    },
+}
+
+# PVP mode V3: Wider calling ranges for 6-max (defend more vs aggression)
+# Target: defend ~45-55% of hands in position, ~35% OOP
+PVP_CALL_RAISE_RANGES: dict[Position, set[str]] = {
+    Position.UTG: {"AA", "KK", "QQ", "JJ", "TT", "AKs", "AKo", "AQs", "AQo", "AJs"},
+    Position.MP: {"TT+", "AKs", "AQs", "AJs", "AKo", "AQo", "KQs"},
+    Position.CO: {"88+", "AKs", "AQs", "AJs", "ATs", "AKo", "AQo", "AJo", "KQs", "KJs"},
+    Position.BTN: {"55+", "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "AKo", "AQo", "AJo", "ATo", "KQs", "KJs", "QJs", "JTs"},
+    Position.SB: {"88+", "AKs", "AQs", "AJs", "ATs", "A9s", "A8s", "AKo", "AQo", "AJo", "ATo", "KQs", "KJs", "QJs", "JTs", "T9s", "99", "88"},
+    Position.BB: {"22+", "A2s+", "AKo", "AQo", "AJo", "ATo", "A9o", "KQo", "KJo", "QJo", "JTo", "KQs", "QJs", "JTs", "T9s", "98s"},
 }
 
 # Calling range when facing a raise (cold call)
@@ -551,9 +644,37 @@ def preflop_decision(
     group = sklansky_group(hand)
     stack_cat = _stack_depth_category(big_blinds)
 
+    # --- Detect PVP mode from profile ---
+    is_pvp = False
+    if profile is not None:
+        try:
+            # Handle both StrategyProfile objects (attr) and raw dicts (key)
+            prof_version = getattr(profile, 'version', None)
+            if prof_version is None and isinstance(profile, dict):
+                prof_version = profile.get('version', '')
+            prof_version = prof_version or ''
+            if isinstance(prof_version, str) and ('pvp' in prof_version.lower()):
+                is_pvp = True
+            else:
+                # Also check for explicit pvp_mode flag
+                pv_mode = getattr(profile, 'pvp_mode', None)
+                if pv_mode is None and isinstance(profile, dict):
+                    pv_mode = profile.get('pvp_mode', False)
+                is_pvp = bool(pv_mode)
+        except Exception as e:
+            logger.debug("Silent error in _detect_pvp_mode: %s", e)
+
+    # Select ranges based on mode
+    if is_pvp:
+        open_ranges = PVP_OPEN_RAISE_RANGES
+        call_raise_ranges = PVP_CALL_RAISE_RANGES
+    else:
+        open_ranges = OPEN_RAISE_RANGES
+        call_raise_ranges = CALL_RAISE_RANGES  # noqa: F821 — defined below
+
     # --- Unopened pot (or just limpers) ---
     if pot_state == PotState.UNOPENED or pot_state == PotState.FACING_LIMPER:
-        base_range = set(OPEN_RAISE_RANGES[position])
+        base_range = set(open_ranges[position])
         if stack_cat == "short":
             adjusted_range = {h for h in base_range if sklansky_group(h) <= 4}
         elif stack_cat == "deep" and position in (Position.CO, Position.BTN, Position.BB, Position.SB):
@@ -585,7 +706,24 @@ def preflop_decision(
                 reasoning=f"Open-raise {hand} (group {group}) from {position.value}",
             )
         else:
-            # V11: ULTRA LOOSE — vs calling stations we play EVERYTHING (target 95%+ VPIP)
+            # --- PVP MODE: Tight — fold hands not in range ---
+            if is_pvp:
+                if pot_state == PotState.UNOPENED and position == Position.BB:
+                    return PreflopDecision(
+                        action=ActionType.CHECK,
+                        amount=None,
+                        confidence=0.5,
+                        reasoning=f"Check option with {hand} (group {group}) in BB [PVP]",
+                    )
+                # PVP: Fold everything not in our tight range
+                return PreflopDecision(
+                    action=ActionType.FOLD,
+                    amount=None,
+                    confidence=_confidence_from_group(group, position, "fold"),
+                    reasoning=f"Fold {hand} (group {group}) from {position.value} — outside PVP range",
+                )
+
+            # --- EVAL MODE: Ultra loose vs calling stations (V11) ---
             # BB can check if unopened (free flop, always take it)
             if pot_state == PotState.UNOPENED and position == Position.BB:
                 return PreflopDecision(
@@ -628,7 +766,7 @@ def preflop_decision(
     elif pot_state == PotState.FACING_RAISE:
         # Decide: 3bet, call, or fold
         threebet_range = set(THREEBET_RANGES[position])
-        call_range = set(CALL_RAISE_RANGES[position])
+        call_range = set(call_raise_ranges[position])
 
         # Stack adjustments
         if stack_cat == "short":
@@ -674,6 +812,14 @@ def preflop_decision(
                 reasoning=f"Fold {hand} (group {group}) from {position.value} facing {facing_amt}BB — too much with trash",
             )
         # Everything else: CALL (vs stations we call wide for implied odds)
+        # But in PVP mode: fold hands not in our tight call range
+        if is_pvp:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=_confidence_from_group(group, position, "fold"),
+                reasoning=f"Fold {hand} (group {group}) from {position.value} facing raise — outside PVP call range",
+            )
         return PreflopDecision(
             action=ActionType.CALL,
             amount=None,
@@ -684,7 +830,7 @@ def preflop_decision(
     # --- Facing a 3bet ---
     elif pot_state == PotState.FACING_3BET:
         fourbet_range = FOURBET_RANGES[position]
-        call_range = CALL_RAISE_RANGES[position]
+        call_range = set(call_raise_ranges[position])
 
         # Stack: short → only 4bet premium, tighten calls; deep → can call wider
         if stack_cat == "short":

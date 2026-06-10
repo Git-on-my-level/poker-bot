@@ -1,493 +1,599 @@
 """
-Profile Selector — Bayesian Bandit Meta-Switcher
-================================================
-Uses Thompson Sampling with Beta priors to weight strategy profiles
-by observed performance. Prevents exploitation via entropy floor and
-epsilon-greedy overlay.
+Profile Selector — The "DJ" that switches strategies mid-session.
 
-Architecture:
-  1. Panel Profiler / Drift Detector → opponent type signal (optional prior)
-  2. Thompson Sampling posterior → per-profile selection probability
-  3. Entropy floor (5% min) + max cap (50%) → prevent collapse
-  4. Epsilon-greedy (ε=0.15) → pure random exploration
+System B (Live Player) component. Not used during profile farming (System A).
+
+Responsibilities:
+  - Pick which strategy profile to use at any given time
+  - Switch profiles with randomized timing (target N hands ± variance)
+  - Emergency re-evaluation when stack drops below threshold
+  - Weight selection by historical performance
+  - Optional opponent-reactive boosting
+
+The DecisionEngine (deterministic) does the actual playing.
+This class only decides WHICH profile it plays with.
 
 Usage:
-  from src.profile_selector import ProfileSelector
-  ps = ProfileSelector()
-  profile_name, profile_config = ps.select_profile()
-  ps.report_result(profile_name, bb100_earned, hands_played)
+    selector = ProfileSelector(
+        library_path="strategy_profiles/",
+        target_switch_interval=10,    # target hands between switches
+        switch_variance=5,            # ±5 hands randomness
+        emergency_stack_frac=0.5,     # re-evaluate at 50% stack
+    )
+
+    # Call once per hand (after action submitted):
+    should_switch, new_profile = selector.tick(
+        hand_number=current_hand,
+        stack_size=current_stack,
+        starting_stack=starting_stack,
+        opponent_model=opponent_type,   # optional: "STATION", "LAG", etc.
+        results_with_current=bb_won_since_switch,  # optional
+    )
+
+    if should_switch:
+        engine.load_profile(new_profile)  # hot-swap YAML
 """
 
-import os
-import json
-import math
-import random
-import logging
-from pathlib import Path
-from typing import Dict, Optional, Tuple, Any, List
-from datetime import datetime
+from __future__ import annotations
 
-try:
-    import yaml
-except ImportError:
-    yaml = None
+import json
+import logging
+import random
+import time
+# [REMOVED by linter] from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
-# ── Constants ──────────────────────────────────────────────
-PROFILES_DIR = Path(__file__).parent.parent / "strategy_profiles"
-STATE_FILE = Path(__file__).parent.parent / ".profile-selector-state.json"
-ENTROPY_FLOOR = 0.05       # Minimum weight per profile (5%)
-MAX_WEIGHT_CAP = 0.50      # Maximum single-profile weight (50%)
-EPSILON = 0.15             # Epsilon-greedy exploration rate
-PRIOR_ALPHA = 2.0          # Prior success count (optimistic)
-PRIOR_BETA = 8.0           # Prior failure count (conservative baseline)
-MIN_SAMPLES_FOR_SWITCH = 30  # Hands before trusting drift signal
-ADAPTATION_RATE = 0.08     # How fast weights shift on new data
+# Default profile library — scanned from strategy_profiles/ directory
+DEFAULT_LIBRARY_DIR = Path("strategy_profiles")
 
-PROFILE_NAMES = [
-    "station_buster",
-    "gto_baseline",
-    "lag_exploiter",
-    "jam_or_fold",
-    "small_ball",
-    "counter_punch",
-]
+# Profile performance tracking file (updated between sessions)
+PERFORMANCE_DB_PATH = Path(".profile-performance.json")
+
+
+@dataclass
+class ProfileEntry:
+    """A profile in the library with metadata."""
+    name: str           # e.g., "station_buster"
+    path: Path          # path to YAML file
+    weight: float = 1.0 # selection weight (higher = picked more often)
+    total_hands: int = 0
+    total_bb_won: float = 0.0
+    adj_bb_per_100: float = 0.0
+    last_used: float = 0.0  # timestamp
+    generation: int = 0     # 0 = original, 1+ = evolved variant
+
+    @property
+    def display_name(self) -> str:
+        return self.name.replace("_", "-").title()
+
+    @property
+    def effective_weight(self) -> float:
+        """Weight with recency decay — don't pick same profile twice in a row."""
+        age = time.time() - self.last_used
+        if age < 30:  # used in last 30 seconds → heavy penalty
+            return self.weight * 0.01
+        return self.weight
+
+
+@dataclass
+class SelectionDecision:
+    """Result of a tick() call."""
+    should_switch: bool
+    profile: Optional[ProfileEntry] = None
+    reason: str = ""
+    hands_on_current: int = 0
+    next_switch_at: int = 0
 
 
 class ProfileSelector:
     """
-    Bayesian bandit meta-strategy switcher using Thompson Sampling.
-    
-    Each profile maintains a Beta(α, β) posterior over its expected value.
-    Selection is done by sampling from each posterior and picking the highest,
-    with exploration bonuses for under-sampled profiles.
-    
-    The epsilon-greedy overlay ensures we never become fully predictable —
-    15% of selections are uniformly random regardless of bandit state.
+    Manages profile switching strategy for live play.
+
+    Switching logic:
+      1. Target interval (default 10 hands) + random variance (±5)
+      2. Emergency trigger: stack drops below threshold (default 50%)
+      3. Weighted random selection from library
+      4. Recency penalty: avoid picking same profile twice in a row
+
+    Selection modes:
+      - "uniform": equal weight to all profiles (unexploitable mixed)
+      - "performance": weight by historical bb/100 (better = more play)
+      - "opponent_reactive": boost profiles that counter detected type
     """
 
     def __init__(
         self,
-        profiles_dir: Path = PROFILES_DIR,
-        state_file: Path = STATE_FILE,
-        entropy_floor: float = ENTROPY_FLOOR,
-        max_weight_cap: float = MAX_WEIGHT_CAP,
-        epsilon: float = EPSILON,
+        library_dir: Path | str = DEFAULT_LIBRARY_DIR,
+        target_switch_interval: int = 10,
+        switch_variance: int = 5,
+        emergency_stack_frac: float = 0.5,
+        selection_mode: str = "performance",
+        performance_db_path: Path | str = PERFORMANCE_DB_PATH,
         seed: Optional[int] = None,
+        approved_only: bool = False,  # System B: only use registry-approved profiles
     ):
-        self.profiles_dir = profiles_dir
-        self.state_file = state_file
-        self.entropy_floor = entropy_floor
-        self.max_weight_cap = max_weight_cap
-        self.epsilon = epsilon
-        self.rng = random.Random(seed)
-        
-        # Bandit state: {profile_name: {"alpha": float, "beta": float, 
-        #   "total_bb100": float, "hands": int, "last_updated": str}}
-        self.state: Dict[str, Dict[str, Any]] = {}
-        self._profiles_cache: Dict[str, Dict] = {}
-        
-        self._load_state()
-        self._load_profiles()
+        self.library_dir = Path(library_dir)
+        self.target_interval = target_switch_interval
+        self.variance = switch_variance
+        self.emergency_frac = emergency_stack_frac
+        self.selection_mode = selection_mode
+        self.performance_db = Path(performance_db_path)
 
-    def _load_state(self) -> None:
-        """Load or initialize bandit state."""
-        if self.state_file.exists():
-            try:
-                with open(self.state_file) as f:
-                    raw = json.load(f)
-                if isinstance(raw, dict):
-                    self.state = raw
-                    logger.info(f"Loaded profile selector state: {len(self.state)} profiles")
-                    return
-            except (json.JSONDecodeError, KeyError) as e:
-                logger.warning(f"Corrupt state file, reinitializing: {e}")
-        
-        # Initialize uniform priors
-        for name in PROFILE_NAMES:
-            self.state[name] = {
-                "alpha": PRIOR_ALPHA,
-                "beta": PRIOR_BETA,
-                "total_bb100": 0.0,
-                "hands": 0,
-                "last_updated": datetime.utcnow().isoformat(),
-            }
-        self._save_state()
+        # Performance history (loaded from disk) — must load BEFORE library
+        # so that _load_library() can weight entries by historical performance
+        self.performance: Dict[str, Dict[str, Any]] = {}
+        self._load_performance()
 
-    def _save_state(self) -> None:
-        """Persist current bandit state."""
-        try:
-            with open(self.state_file, "w") as f:
-                json.dump(self.state, f, indent=2)
-        except IOError as e:
-            logger.error(f"Failed to save profile state: {e}")
+        # Library of available profiles
+        self.library: Dict[str, ProfileEntry] = {}
+        self._load_library()
 
-    def _load_profiles(self) -> None:
-        """Load all YAML profile configs into cache."""
-        if not self.profiles_dir.exists():
-            logger.warning(f"Profiles dir not found: {self.profiles_dir}")
+        # Registry filter (System B: only approved profiles for live play)
+        self.approved_only = approved_only
+        if approved_only:
+            self._filter_to_approved()
+
+        # RNG (needed by _pick_next_switch below)
+        self._rng = random.Random(seed)
+
+        # State machine
+        self.current_profile: Optional[ProfileEntry] = None
+        self.hands_on_current: int = 0
+        self.next_switch_at: int = self._pick_next_switch()
+        self.total_hands_played: int = 0
+        self.session_start_time: float = time.time()
+        self.switch_history: List[Dict[str, Any]] = []
+
+        # Emergency flag
+        self._emergency_mode: bool = False
+        self._emergency_reason: str = ""
+
+        # Pick initial profile
+        if self.library:
+            self.current_profile = self._select_profile()
+            self.current_profile.last_used = time.time()
+            logger.info(
+                "ProfileSelector initialized: mode=%s initial=%s next_switch=%d",
+                selection_mode,
+                self.current_profile.name if self.current_profile else "none",
+                self.next_switch_at,
+            )
+
+    def _load_library(self) -> None:
+        """Scan strategy_profiles/ directory for .yaml files."""
+        if not self.library_dir.exists():
+            logger.warning("Library directory %s not found", self.library_dir)
             return
-        
-        for name in PROFILE_NAMES:
-            path = self.profiles_dir / f"{name}.yaml"
-            if path.exists() and yaml is not None:
-                try:
-                    with open(path) as f:
-                        self._profiles_cache[name] = yaml.safe_load(f)
-                except Exception as e:
-                    logger.error(f"Failed to load profile {name}: {e}")
 
-    @property
-    def available_profiles(self) -> List[str]:
-        return [n for n in PROFILE_NAMES if n in self._profiles_cache]
+        for yaml_file in sorted(self.library_dir.glob("*.yaml")):
+            name = yaml_file.stem  # e.g., "station_buster"
+            entry = ProfileEntry(name=name, path=yaml_file)
+            # Load performance data if available
+            if name in self.performance:
+                perf = self.performance[name]
+                entry.adj_bb_per_100 = perf.get("adj_bb_per_100", 0.0)
+                entry.total_hands = perf.get("total_hands", 0)
+                entry.total_bb_won = perf.get("total_bb_won", 0.0)
+                entry.generation = perf.get("generation", 0)
+                # Convert performance to weight
+                score = max(entry.adj_bb_per_100, -500)  # floor at -500
+                entry.weight = max(0.1, (score + 500) / 1000)  # normalize 0.1–1.0+
+            self.library[name] = entry
 
-    def get_profile_config(self, name: str) -> Optional[Dict]:
-        return self._profiles_cache.get(name)
+        logger.info("Loaded %d profiles from %s", len(self.library), self.library_dir)
 
-    # ── Core Thompson Sampling ──────────────────────────────
+    def _load_performance(self) -> None:
+        """Load historical performance data from JSON."""
+        if self.performance_db.exists():
+            try:
+                self.performance = json.loads(self.performance_db.read_text())
+                logger.debug("Loaded performance data for %d profiles", len(self.performance))
+            except Exception as e:
+                logger.warning("Failed to load performance DB: %s", e)
 
-    def _sample_posteriors(self) -> Dict[str, float]:
-        """Sample one value from each profile's Beta posterior."""
-        samples = {}
-        for name in PROFILE_NAMES:
-            s = self.state.get(name, {})
-            alpha = s.get("alpha", PRIOR_ALPHA)
-            beta = s.get("beta", PRIOR_BETA)
-            samples[name] = self.rng.betavariate(alpha, beta)
-        return samples
+    def _save_performance(self) -> None:
+        """Persist performance data to JSON."""
+        try:
+            self.performance_db.write_text(json.dumps(self.performance, indent=2))
+        except Exception as e:
+            logger.warning("Failed to save performance DB: %s", e)
 
-    def _normalize_weights(self, raw: Dict[str, float]) -> Dict[str, float]:
-        """
-        Apply constraints: entropy floor, max cap, normalize to sum=1.
-        
-        Algorithm:
-          1. Cap any weight > MAX_WEIGHT_CAP at the cap
-          2. Floor any weight < ENTROPY_FLOOR at the floor
-          3. Redistribute excess/deficit proportionally
-          4. Normalize to sum=1.0
-        """
-        n = len(raw)
-        if n == 0:
-            return {}
+    def _filter_to_approved(self) -> None:
+        """Filter self.library to only registry-approved profiles (System B live play)."""
+        try:
+            from src.profile_registry import ProfileRegistry
+            reg = ProfileRegistry()
+            approved_names = set(reg.get_approved_names())
+            before = len(self.library)
+            self.library = {
+                k: v for k, v in self.library.items() if k in approved_names
+            }
+            removed = before - len(self.library)
+            if removed > 0:
+                logger.info(
+                    "🔒 Registry filter: %d profiles available for live play (%d removed)",
+                    len(self.library), removed,
+                )
+            elif len(self.library) == 0:
+                logger.warning(
+                    "⚠️ No approved profiles in registry! "
+                    "All %d profiles are untested. Run benchmarks first.",
+                    before,
+                )
+                # Emergency fallback: allow all but warn
+                from src.profile_registry import ProfileRegistry as _PR
+                _reg = _PR()
+                self.library = {k: v for k, v in self.library.items()}  # reset via reload
+        except ImportError:
+            logger.warning("profile_registry not available, skipping approval filter")
+        except Exception as e:
+            logger.warning("Registry filter failed (%s), using all profiles", e)
 
-        weights = dict(raw)
-        total = sum(weights.values())
-        if total == 0:
-            return {k: 1.0 / n for k in weights}
+    def _pick_next_switch(self) -> int:
+        """Randomized next switch hand number."""
+        base = self.target_interval
+        var = self.variance
+        low = max(1, base - var)
+        high = base + var
+        return self.hands_on_current + self._rng.randint(low, high)
 
-        # Normalize first pass
-        weights = {k: v / total for k, v in weights.items()}
-
-        # Apply max cap
-        for _ in range(10):  # Iterative redistribution
-            capped = False
-            excess = 0.0
-            for k in weights:
-                if weights[k] > self.max_weight_cap:
-                    excess += weights[k] - self.max_weight_cap
-                    weights[k] = self.max_weight_cap
-                    capped = True
-            if not capped:
-                break
-            # Redistribute excess to non-capped profiles
-            eligible = [k for k in weights if weights[k] < self.max_weight_cap]
-            if eligible:
-                share = excess / len(eligible)
-                for k in eligible:
-                    weights[k] += share
-
-        # Apply entropy floor
-        for _ in range(10):
-            floored = False
-            deficit = 0.0
-            for k in weights:
-                if weights[k] < self.entropy_floor:
-                    deficit += self.entropy_floor - weights[k]
-                    weights[k] = self.entropy_floor
-                    floored = True
-            if not floored:
-                break
-            eligible = [k for k in weights if weights[k] > self.entropy_floor]
-            if eligible:
-                share = deficit / len(eligible)
-                for k in eligible:
-                    weights[k] -= share
-
-        # Final normalize
-        total = sum(weights.values())
-        if total > 0:
-            weights = {k: v / total for k, v in weights.items()}
-        
-        return weights
-
-    def compute_weights(
+    def _select_profile(
         self,
-        opponent_signal: Optional[Dict[str, float]] = None,
-        hand_num: int = 0,
-    ) -> Dict[str, float]:
+        opponent_type: Optional[str] = None,
+    ) -> Optional[ProfileEntry]:
         """
-        Compute current selection weights for all profiles.
-        
+        Weighted random selection from library.
+
         Args:
-            opponent_signal: Optional {profile_name: boost} dict from 
-                             drift detector / panel profiler. Used to tilt
-                             priors toward profiles that match the field.
-            hand_num: Current hand number (for warmup period logic).
-        
-        Returns:
-            Dict mapping profile names to selection probabilities (sum=1.0).
+            opponent_type: If provided and mode is "opponent_reactive",
+                           boost profiles that counter this opponent type.
         """
-        # Step 1: Thompson Sampling — draw from posteriors
-        samples = self._sample_posteriors()
+        if not self.library:
+            return None
 
-        # Step 2: Apply opponent signal as multiplicative boost (if enough data)
-        if opponent_signal and hand_num >= MIN_SAMPLES_FOR_SWITCH:
-            for name, boost in opponent_signal.items():
-                if name in samples:
-                    samples[name] *= (1.0 + boost)
+        candidates: List[Tuple[ProfileEntry, float]] = []
+        for entry in self.library.values():
+            # Skip current profile (recency penalty makes it near-impossible anyway)
+            w = entry.effective_weight
 
-        # Step 3: Normalize with constraints
-        weights = self._normalize_weights(samples)
+            # Opponent-reactive boost
+            if opponent_type and self.selection_mode == "opponent_reactive":
+                w = self._apply_opponent_boost(entry, opponent_type, w)
 
-        return weights
+            if w > 0:
+                candidates.append((entry, w))
 
-    def select_profile(
+        if not candidates:
+            # Fallback: uniform random
+            return self._rng.choice(list(self.library.values()))
+
+        # Weighted random choice
+        total_weight = sum(w for _, w in candidates)
+        r = self._rng.uniform(0, total_weight)
+        cumulative = 0.0
+        for entry, w in candidates:
+            cumulative += w
+            if r <= cumulative:
+                return entry
+
+        # Fallback (floating point edge case)
+        return candidates[-1][0]
+
+    def _apply_opponent_boost(
         self,
-        opponent_signal: Optional[Dict[str, float]] = None,
-        hand_num: int = 0,
-    ) -> Tuple[str, Dict]:
-        """
-        Select a profile for the next decision point.
-        
-        Uses epsilon-greedy overlay: with probability ε, pick uniformly
-        at random; otherwise pick according to Thompson Sampling weights.
-        
-        Returns:
-            (profile_name, profile_config_dict)
-        """
-        weights = self.compute_weights(opponent_signal, hand_num)
+        entry: ProfileEntry,
+        opponent_type: str,
+        current_weight: float,
+    ) -> float:
+        """Boost/reduce weight based on opponent type matchup."""
+        # Read panel_exploits from profile YAML to determine matchup quality
+        try:
+            import yaml
+            data = yaml.safe_load(entry.path.read_text()) or {}
+            exploits = data.get("panel_exploits", {})
+            opp_section = exploits.get(opponent_type.upper(), {})
 
-        # Epsilon-greedy exploration
-        if self.rng.random() < self.epsilon:
-            chosen = self.rng.choice(self.available_profiles)
+            if opp_section.get("call_down_lighter"):
+                current_weight *= 1.5
+            if opp_section.get("trap_with_nuts"):
+                current_weight *= 1.3
+            if opp_section.get("bluff_freq_modifier", 1.0) > 1.5:
+                current_weight *= 1.4
+            if opp_section.get("steal_wide"):
+                current_weight *= 1.2
+
+            # Check description for keywords matching opponent
+            desc = data.get("description", "").upper()
+            if opponent_type.upper() == "STATION" and "STATION" in desc:
+                current_weight *= 2.0  # strong boost for specialized counters
+            elif opponent_type.upper() == "ROCK" and ("LAG" in desc or "EXPLOITER" in desc):
+                current_weight *= 1.8
+            elif opponent_type.upper() == "LAG" and ("COUNTER" in desc or "PUNCH" in desc):
+                current_weight *= 1.8
+            elif opponent_type.upper() == "MANIAC" and ("JAM" in desc or "FOLD" in desc):
+                current_weight *= 1.6
+
+        except Exception as e:
+            logger.debug("Silent error in _apply_description_boost: %s", e)  # non-critical: fall back to base weight
+
+        return current_weight
+
+    def tick(
+        self,
+        hand_number: int,
+        stack_size: float,
+        starting_stack: float,
+        opponent_type: Optional[str] = None,
+        bb_won_since_switch: float = 0.0,
+    ) -> SelectionDecision:
+        """
+        Called once per hand after action is submitted.
+
+        Returns SelectionDecision indicating whether to switch profiles now.
+
+        Args:
+            hand_number: Absolute hand number in session/match
+            stack_size: Current chip count
+            starting_stack: Starting chips (for emergency detection)
+            opponent_type: Detected opponent category (optional)
+            bb_won_since_switch: Net BB won while on current profile
+        """
+        self.hands_on_current += 1
+        self.total_hands_played = hand_number
+
+        # Track performance for current profile
+        if self.current_profile:
+            key = self.current_profile.name
+            if key not in self.performance:
+                self.performance[key] = {
+                    "total_hands": 0,
+                    "total_bb_won": 0.0,
+                    "adj_bb_per_100": 0.0,
+                    "generation": 0,
+                    "switches_into": 0,
+                }
+            self.performance[key]["total_hands"] += 1
+            self.performance[key]["total_bb_won"] += bb_won_since_switch
+
+        # ── EMERGENCY CHECK ──
+        if starting_stack > 0 and stack_size / starting_stack < self.emergency_frac:
+            if not self._emergency_mode:
+                self._emergency_mode = True
+                self._emergency_reason = (
+                    f"Stack dropped to {stack_size}/{starting_stack} "
+                    f"({stack_size/starting_stack:.0%}) < {self.emergency_frac:.0%} threshold"
+                )
+                logger.warning("⚠️ EMERGENCY: %s", self._emergency_reason)
+
+                # Force immediate switch to best-performing profile
+                best = self._best_emergency_profile()
+                if best and best != self.current_profile:
+                    return self._do_switch(best, reason=f"EMERGENCY: {self._emergency_reason}")
+
+        # Clear emergency if we've recovered
+        if self._emergency_mode and starting_stack > 0 and stack_size / starting_stack >= self.emergency_frac * 1.2:
+            logger.info("Emergency mode cleared — stack recovered to %.0%%", stack_size / starting_stack * 100)
+            self._emergency_mode = False
+            self._emergency_reason = ""
+
+        # ── NORMAL SWITCH CHECK ──
+        if self.hands_on_current >= self.next_switch_at:
+            next_profile = self._select_profile(opponent_type=opponent_type)
+            if next_profile and next_profile != self.current_profile:
+                return self._do_switch(
+                    next_profile,
+                    reason=f"Scheduled switch after {self.hands_on_current} hands "
+                           f"(target={self.target_interval}±{self.variance})",
+                )
+            else:
+                # Same profile picked (or no alternative) — reschedule
+                self.next_switch_at = self._pick_next_switch()
+                return SelectionDecision(
+                    should_switch=False,
+                    reason=f"No better profile found, rescheduling to hand {self.next_switch_at}",
+                    hands_on_current=self.hands_on_current,
+                    next_switch_at=self.next_switch_at,
+                )
+
+        return SelectionDecision(
+            should_switch=False,
+            hands_on_current=self.hands_on_current,
+            next_switch_at=self.next_switch_at,
+        )
+
+    def _best_emergency_profile(self) -> Optional[ProfileEntry]:
+        """Pick best-performing profile for emergency recovery."""
+        if not self.library:
+            return None
+
+        # Prefer profiles with positive adj_bb_per_100
+        candidates = [e for e in self.library.values() if e.adj_bb_per_100 > 0]
+        if not candidates:
+            # Fall back to least-negative
+            candidates = list(self.library.values())
+
+        return max(candidates, key=lambda e: e.adj_bb_per_100)
+
+    def _do_switch(
+        self,
+        new_profile: ProfileEntry,
+        reason: str = "",
+    ) -> SelectionDecision:
+        """Execute a profile switch."""
+        old_name = self.current_profile.name if self.current_profile else "(none)"
+
+        # Log the switch
+        switch_record = {
+            "at_hand": self.total_hands_played,
+            "hands_on_previous": self.hands_on_current,
+            "from": old_name,
+            "to": new_profile.name,
+            "reason": reason,
+            "emergency": self._emergency_mode,
+            "timestamp": time.time(),
+        }
+        self.switch_history.append(switch_record)
+
+        logger.info(
+            "🔄 PROFILE SWITCH [%s→%s] at hand %d (%s)",
+            old_name,
+            new_profile.name,
+            self.total_hands_played,
+            reason,
+        )
+
+        # Update state
+        if self.current_profile:
+            self.current_profile.last_used = time.time()
+        self.current_profile = new_profile
+        self.current_profile.last_used = time.time()
+        self.hands_on_current = 0
+        self.next_switch_at = self._pick_next_switch()
+
+        # Track switch-into count
+        key = new_profile.name
+        if key in self.performance:
+            self.performance[key]["switches_into"] = self.performance[key].get("switches_into", 0) + 1
+
+        return SelectionDecision(
+            should_switch=True,
+            profile=new_profile,
+            reason=reason,
+            hands_on_current=0,
+            next_switch_at=self.next_switch_at,
+        )
+
+    def force_switch(self, profile_name: Optional[str] = None) -> Optional[ProfileEntry]:
+        """Force an immediate switch (external trigger)."""
+        if profile_name and profile_name in self.library:
+            new_profile = self.library[profile_name]
         else:
-            # Weighted choice by Thompson Sampling weights
-            profiles = list(weights.keys())
-            probs = [weights[p] for p in profiles]
-            r = self.rng.random()
-            cumulative = 0.0
-            chosen = profiles[0]
-            for p, prob in zip(profiles, probs):
-                cumulative += prob
-                if r <= cumulative:
-                    chosen = p
-                    break
+            new_profile = self._select_profile()
 
-        config = self._profiles_cache.get(chosen, {})
-        return chosen, config
+        if new_profile is None:
+            return None
 
-    # ── Feedback Loop ───────────────────────────────────────
+        decision = self._do_switch(new_profile, reason="External force switch")
+        self._save_performance()
+        return decision.profile
 
-    def report_result(
+    def update_profile_score(
         self,
         profile_name: str,
-        bb100_earned: float,
-        hands_played: int = 1,
+        adj_bb_per_100: float,
+        hands: int = 0,
     ) -> None:
-        """
-        Report performance result for a profile, updating its posterior.
-        
-        Args:
-            profile_name: Which profile was used.
-            bb100_earned: Adjusted bb/100 earned during this period.
-            hands_played: Number of hands this result covers.
-        """
-        if profile_name not in self.state:
-            logger.warning(f"Unknown profile reported: {profile_name}")
-            return
+        """Update a profile's performance score (called after benchmark complete)."""
+        if profile_name not in self.performance:
+            self.performance[profile_name] = {
+                "total_hands": 0,
+                "total_bb_won": 0.0,
+                "adj_bb_per_100": 0.0,
+                "generation": 0,
+                "switches_into": 0,
+            }
 
-        s = self.state[profile_name]
-        old_hands = s["hands"]
-        old_total = s["total_bb100"]
+        # Exponential moving average for smooth updates
+        old_score = self.performance[profile_name].get("adj_bb_per_100", 0.0)
+        alpha = 0.3  # weight for new observation
+        new_score = alpha * adj_bb_per_100 + (1 - alpha) * old_score
 
-        # Update running totals
-        new_hands = old_hands + hands_played
-        new_total = old_total + bb100_earned * hands_played
+        self.performance[profile_name]["adj_bb_per_100"] = new_score
+        if hands > 0:
+            self.performance[profile_name]["total_hands"] = hands
 
-        # Compute empirical mean reward (clipped to reasonable range)
-        avg_reward = max(-50.0, min(80.0, new_total / max(new_hands, 1)))
-        
-        # Map to [0, 1] domain for Beta distribution
-        # +50 bb/100 → ~0.85 (great), 0 → ~0.55 (neutral), -20 → ~0.25 (bad)
-        normalized = (avg_reward + 25.0) / 75.0
-        normalized = max(0.05, min(0.95, normalized))
+        # Update library entry weight
+        if profile_name in self.library:
+            score = max(new_score, -500)
+            self.library[profile_name].weight = max(0.1, (score + 500) / 1000)
+            self.library[profile_name].adj_bb_per_100 = new_score
 
-        # Update Beta posterior with Bayesian update rule
-        # Effective sample size controls adaptation speed
-        effective_n = ADAPTATION_RATE * new_hands
-        s["alpha"] = PRIOR_ALPHA + normalized * effective_n
-        s["beta"] = PRIOR_BETA + (1.0 - normalized) * effective_n
-        s["total_bb100"] = new_total
-        s["hands"] = new_hands
-        s["last_updated"] = datetime.utcnow().isoformat()
+        self._save_performance()
+        logger.debug(
+            "Updated %s score: %.1f → %.1f (hands=%d)",
+            profile_name, old_score, new_score, hands,
+        )
 
-        self._save_state()
-
-    def batch_report(self, results: List[Tuple[str, float, int]]) -> None:
-        """Report multiple results at once (end-of-benchmark)."""
-        for profile_name, bb100, hands in results:
-            self.report_result(profile_name, bb100, hands)
-
-    # ── Diagnostics & Introspection ──────────────────────────
+    def get_status(self) -> Dict[str, Any]:
+        """Return current state for monitoring/logging."""
+        return {
+            "current_profile": self.current_profile.name if self.current_profile else None,
+            "hands_on_current": self.hands_on_current,
+            "next_switch_at": self.next_switch_at,
+            "total_hands": self.total_hands_played,
+            "library_size": len(self.library),
+            "emergency_mode": self._emergency_mode,
+            "emergency_reason": self._emergency_reason,
+            "selection_mode": self.selection_mode,
+            "total_switches": len(self.switch_history),
+            "session_duration_sec": time.time() - self.session_start_time,
+            "profile_weights": {
+                name: round(e.effective_weight, 3)
+                for name, e in sorted(self.library.items(), key=lambda x: -x[1].weight)
+            },
+        }
 
     def get_state_summary(self) -> Dict[str, Any]:
-        """Return human-readable summary of bandit state."""
-        weights = self.compute_weights()
-        summary = {
-            "timestamp": datetime.utcnow().isoformat(),
-            "epsilon": self.epsilon,
-            "entropy_floor": self.entropy_floor,
-            "max_weight_cap": self.max_weight_cap,
-            "profiles": {},
-            "dominant_profile": max(weights, key=weights.get),
-            "entropy": self._compute_entropy(weights),
+        """Bandit-state summary for iter_parallel.py profile selection.
+        
+        Returns profiles with weight/mean data so iter_parallel can
+        pick top-weighted profiles for the next benchmark batch.
+        """
+        profiles_dict: Dict[str, Dict[str, Any]] = {}
+        for name, entry in self.library.items():
+            profiles_dict[name] = {
+                "weight": entry.weight,
+                "mean": entry.adj_bb_per_100 / 1000 if entry.adj_bb_per_100 else 0.2,
+                "adj_bb_per_100": entry.adj_bb_per_100,
+                "total_hands": entry.total_hands,
+                "generation": entry.generation,
+            }
+        return {"profiles": profiles_dict}
+
+    def get_session_summary(self) -> Dict[str, Any]:
+        """End-of-session summary for analysis."""
+        # Count how many hands each profile was active for
+        profile_hand_counts: Dict[str, int] = {}
+        for record in self.switch_history:
+            name = record["to"]
+            profile_hand_counts[name] = profile_hand_counts.get(name, 0) + record.get("hands_on_previous", 0)
+        # Add current profile's hands
+        if self.current_profile:
+            name = self.current_profile.name
+            profile_hand_counts[name] = profile_hand_counts.get(name, 0) + self.hands_on_current
+
+        return {
+            "total_hands": self.total_hands_played,
+            "total_switches": len(self.switch_history),
+            "profiles_used": profile_hand_counts,
+            "switch_history": self.switch_history[-20:],  # last 20 switches
+            "final_profile": self.current_profile.name if self.current_profile else None,
+            "emergency_triggered": self._emergency_mode,
+            "duration_sec": time.time() - self.session_start_time,
         }
-        for name in PROFILE_NAMES:
-            s = self.state.get(name, {})
-            summary["profiles"][name] = {
-                "alpha": round(s.get("alpha", PRIOR_ALPHA), 2),
-                "beta": round(s.get("beta", PRIOR_BETA), 2),
-                "mean": round(s.get("alpha", PRIOR_ALPHA) / (
-                    s.get("alpha", PRIOR_ALPHA) + s.get("beta", PRIOR_BETA)
-                ), 4),
-                "total_bb100": round(s.get("total_bb100", 0), 2),
-                "hands": s.get("hands", 0),
-                "weight": round(weights.get(name, 0), 4),
-                "available": name in self._profiles_cache,
-            }
-        return summary
-
-    def _compute_entropy(self, weights: Dict[str, float]) -> float:
-        """Compute Shannon entropy of weight distribution."""
-        ent = 0.0
-        for w in weights.values():
-            if w > 0:
-                ent -= w * math.log(w)
-        return round(ent, 4)
-
-    def reset_profile(self, profile_name: str) -> None:
-        """Reset a single profile's bandit state to prior."""
-        if profile_name in self.state:
-            self.state[profile_name] = {
-                "alpha": PRIOR_ALPHA,
-                "beta": PRIOR_BETA,
-                "total_bb100": 0.0,
-                "hands": 0,
-                "last_updated": datetime.utcnow().isoformat(),
-            }
-            self._save_state()
-
-    def reset_all(self) -> None:
-        """Reset all profiles to initial priors."""
-        self._load_state()
-        self._save_state()
-        logger.info("Profile selector state fully reset")
-
-    def recommend_for_panel(self, panel_stats: Dict[str, Any]) -> Dict[str, float]:
-        """
-        Generate opponent signal from panel statistics.
-        
-        Analyzes panel-wide VPIP/AF/WTSD to produce a boost vector
-        favoring profiles that historically perform well vs that type.
-        
-        Args:
-            panel_stats: Dict with keys like 'avg_vpip', 'avg_af', 'avg_wtsd',
-                         'station_count', 'rock_count', etc.
-        
-        Returns:
-            {profile_name: boost_factor} dict for compute_weights().
-        """
-        boosts = {}
-        vpip = panel_stats.get("avg_vpip", 70.0)
-        af = panel_stats.get("avg_af", 1.5)
-        wtsd = panel_stats.get("avg_wtsd", 40.0)
-
-        # Station-heavy field → station_buster gets big boost
-        if wtsd > 60 or (vpip > 75 and af < 1.2):
-            boosts["station_buster"] = 0.6
-            boosts["counter_punch"] = 0.2
-            boosts["small_ball"] = 0.15
-        # Tight/rocky field → lag_exploiter shines
-        elif vpip < 45 or wtsd < 22:
-            boosts["lag_exploiter"] = 0.7
-            boosts["jam_or_fold"] = 0.35
-            boosts["gto_baseline"] = 0.1
-        # Aggressive/LAG field → counter_punch + small_ball
-        elif af > 2.0:
-            boosts["counter_punch"] = 0.5
-            boosts["small_ball"] = 0.4
-            boosts["jam_or_fold"] = 0.2
-        # Unknown/mixed → slight GTO bias
-        else:
-            boosts["gto_baseline"] = 0.2
-            boosts["station_buster"] = 0.15
-
-        return boosts
 
 
-# ── Convenience: module-level singleton ─────────────────────
-_instance: Optional[ProfileSelector] = None
-
-def get_selector() -> ProfileSelector:
-    """Get or create the global profile selector singleton."""
-    global _instance
-    if _instance is None:
-        _instance = ProfileSelector()
-    return _instance
-
-
-if __name__ == "__main__":
-    # Quick smoke test
-    logging.basicConfig(level=logging.INFO)
-    ps = ProfileSelector(seed=42)
+def get_selector(
+    library_dir: Path | str = DEFAULT_LIBRARY_DIR,
+    target_switch_interval: int = 10,
+    switch_variance: int = 5,
+    emergency_stack_frac: float = 0.5,
+    selection_mode: str = "performance",
+    approved_only: bool = False,  # True for System B (live play), False for System A (farming)
+) -> ProfileSelector:
+    """Factory function for iter_parallel.py / LivePlayer integration.
     
-    print("=" * 60)
-    print("PROFILE SELECTOR — SMOKE TEST")
-    print("=" * 60)
-    
-    # Test 1: Initial state
-    print("\n--- Initial Weights ---")
-    w = ps.compute_weights()
-    for name, weight in sorted(w.items(), key=lambda x: -x[1]):
-        print(f"  {name}: {weight:.4f}")
-    print(f"  Entropy: {ps._compute_entropy(w):.4f}")
-    
-    # Test 2: Select 20 profiles (simulate a session)
-    print("\n--- 20 Selections (ε=0.15) ---")
-    counts = {}
-    for i in range(20):
-        name, cfg = ps.select_profile(hand_num=i)
-        counts[name] = counts.get(name, 0) + 1
-    for name, c in sorted(counts.items(), key=lambda x: -x[1]):
-        print(f"  {name}: {c}/20 ({c/20:.0%})")
-    
-    # Test 3: Report good results for station_buster
-    print("\n--- After reporting station_buster +12.5 bb/100 (50 hands) ---")
-    ps.report_result("station_buster", 12.5, 50)
-    w2 = ps.compute_weights()
-    for name, weight in sorted(w2.items(), key=lambda x: -x[1]):
-        print(f"  {name}: {weight:.4f}")
-    
-    # Test 4: Panel recommendation
-    print("\n--- Panel Recommendation (station-heavy) ---")
-    rec = ps.recommend_for_panel({"avg_vpid": 82, "avg_af": 0.9, "avg_wtsd": 72})
-    for name, boost in sorted(rec.items(), key=lambda x: -x[1]):
-        print(f"  {name}: +{boost:.1%}")
-    
-    # Test 5: Full state summary
-    print("\n--- State Summary JSON ---")
-    summary = ps.get_state_summary()
-    print(json.dumps(summary, indent=2))
-    
-    print("\n✅ All tests passed!")
+    Creates a ProfileSelector with sensible defaults for profile farming
+    or live play usage.
+    """
+    return ProfileSelector(
+        library_dir=library_dir,
+        target_switch_interval=target_switch_interval,
+        switch_variance=switch_variance,
+        emergency_stack_frac=emergency_stack_frac,
+        selection_mode=selection_mode,
+        approved_only=approved_only,
+    )

@@ -40,16 +40,7 @@ import random
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Sequence, Tuple
-
 from src.hand_eval import HandEvaluator, HandTier, RankCategory
-from src.board_texture import (
-    BoardTexture,
-    Wetness,
-    Street as BoardStreet,
-    analyze_board,
-    board_from_strings,
-)
 from src.pot_odds import (
     calculate_pot_odds,
     equity_needed,
@@ -100,6 +91,80 @@ class Position(Enum):
     """Simplified positional classification for postflop."""
     IP = "ip"    # In position (BTN, CO vs earlier)
     OOP = "oop"  # Out of position (UTG, MP, SB, BB vs later)
+
+
+# ---------------------------------------------------------------------------
+# PVP MODE DETECTION (mirrors preflop.py logic)
+# ---------------------------------------------------------------------------
+
+def _is_pvp_mode(profile) -> bool:
+    """Detect if we're running in PVP mode based on profile."""
+    if profile is None:
+        return False
+    try:
+        prof_version = getattr(profile, 'version', '') or ''
+        if isinstance(prof_version, str) and ('pvp' in prof_version.lower()):
+            return True
+        return bool(getattr(profile, 'pvp_mode', False))
+    except Exception:
+        return False
+
+
+def _pvp_invested_ratio(table_state: Dict[str, Any]) -> float:
+    """Calculate how much of our stack we've invested in this pot.
+    
+    Returns ratio 0-1 of stack committed.
+    """
+    my_stack = float(table_state.get("my_stack", table_state.get("stack", 1000)))
+    pot = float(table_state.get("pot", 0))
+    to_call = float(table_state.get("to_call", table_state.get("current_bet", 0)))
+    
+    spr = (my_stack + to_call) / pot if pot > 0 else 999.0
+    if spr <= 1.0:
+        return 0.90
+    elif spr <= 2.0:
+        return 0.70
+    elif spr <= 4.0:
+        return 0.40
+    else:
+        return 0.15
+
+
+def _pvp_should_not_fold(
+    ctx, equity: float, eq_needed: float,
+    strength, street: str, to_call: float, pot: float
+) -> bool:
+    """PVP pot commitment rule: don't fold when heavily invested.
+    
+    Returns True if we should NOT fold (i.e., call or raise instead).
+    """
+    invested = _pvp_invested_ratio(ctx._table_state)
+    
+    if invested >= 0.85:
+        if strength in (RelativeStrength.NUTS, RelativeStrength.STRONG):
+            return True
+        if strength == RelativeStrength.MEDIUM and equity >= 0.20:
+            return True
+        if strength == RelativeStrength.WEAK and street != "river" and equity >= 0.15:
+            return True
+    
+    if invested >= 0.60:
+        if street == "river":
+            if strength in (RelativeStrength.NUTS, RelativeStrength.STRONG, RelativeStrength.MEDIUM):
+                return True
+            if strength == RelativeStrength.WEAK and equity >= 0.25:
+                return True
+        else:
+            if strength in (RelativeStrength.NUTS, RelativeStrength.STRONG, RelativeStrength.MEDIUM):
+                return True
+            has_draw = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+            if has_draw or ctx.draws.get("combo_draw", False):
+                return True
+    
+    if invested >= 0.50 and to_call <= pot * 0.33 and equity >= eq_needed * 0.7:
+        return True
+    
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -716,12 +781,6 @@ def _compute_strategy_flags(
     facing_bet = to_call > 0
     p = ctx._profile  # StrategyProfile for parameterized thresholds
 
-    # --- Check-raise: OOP with EHS > threshold facing a bet ---
-    # When we're out of position with strong equity (top pair good kicker+),
-    # check-raising is more profitable than calling because:
-    # 1) Stations call raises with worse
-    # 2) We extract more value than calling
-    # 3) We avoid giving free cards
     check_raise_min_ehs = p.postflop_check_raise_min_ehs() if p else 0.70
     check_raise_enabled = p.postflop_check_raise_enabled() if p else True
     if (
@@ -734,12 +793,6 @@ def _compute_strategy_flags(
     ):
         ctx.should_check_raise = True
 
-    # --- River overbet: strong hand (EHS > threshold) on river ---
-    # Against calling stations, overbetting 125-300% pot is optimal because:
-    # 1) They call with the same range regardless of sizing
-    # 2) We maximize value extraction
-    # 3) Our range is polarized (nuts or nothing) when we bet big
-    # S5: Lowered threshold to 0.70 (from 0.80) to overbet more frequently
     river_overbet_ehs = p.get("postflop.river_overbet_min_ehs", 0.70) if p else 0.70
     if (
         street == "river"
@@ -804,15 +857,6 @@ def _compute_strategy_flags(
         else:
             ctx.multi_street_plan = ""
 
-    # --- S1: Selective scare-card bluffing ---
-    # Bluff AIR/WEAK hands when:
-    # (a) heads-up, (b) we're PFR on a board that was dry on the flop,
-    # (c) river scare card present (flush completed or straight completed),
-    # (d) probability check from postflop.bluff.scare_card_freq.
-    # Scare cards make opponents fold medium hands fearing we hit the draw.
-    # Note: We check the FLOP texture for dryness (not the full river board)
-    # because a scare card on the river will make the full board WET even
-    # though the flop was originally dry (giving us PFR range advantage).
     flop_was_dry = False
     ts = ctx._table_state or {}
     board_cards = ts.get("board", [])
@@ -838,13 +882,6 @@ def _compute_strategy_flags(
         ctx.scare_card_bluff = True
         logger.debug("S1: Scare-card bluff triggered (freq=%.2f, flop_was_dry=%s)", scare_card_freq, flop_was_dry)
 
-    # --- S2: Multi-street check-raise trap detection ---
-    # On the turn, detect if we called the flop with a strong hand OOP
-    # (slowplay trap). This requires checking table_state for our flop action.
-    # We only activate the trap if:
-    # - We're OOP on the turn with NUTS or STRONG hand
-    # - EHS > check_raise min threshold
-    # - We called (not raised) the flop with a strong hand
     if (
         street == "turn"
         and is_oop
@@ -995,17 +1032,7 @@ def _action_facing_bet(
     if strength == RelativeStrength.STRONG:
         p = ctx._profile
 
-        # DISABLED: S2 trap for STRONG hands — traps are -EV vs calling stations.
-        # Stations don't fold to check-raises, and slowplaying gives free cards.
-        # Keep check-raise as an aggressive action (not a trap setup).
-        # if ctx.trap_active and street == "turn":
-        #     ...
-        # if street == "flop" and not is_ip:
-        #     ...
-
         # T-OVERBET: Check-raise OOP with EHS > threshold
-        # When we're OOP with a strong hand facing a bet, a check-raise
-        # extracts more value than a flat call against calling stations.
         if ctx.should_check_raise and _can_bet(allowed_actions):
             return ("raise", 0, 0.85, "Check-raise strong hand OOP vs station (EHS > threshold)")
 
@@ -1057,20 +1084,21 @@ def _action_facing_bet(
         if ctx.spr < spr_shove_medium and _can_shove(allowed_actions):
             return ("all_in", int(my_stack), 0.70, "All-in with medium hand (very low SPR vs station)")
 
-        # V9: RAISE medium made hands for value on river vs stations
-        # Stations call with worse (2nd pair, weak top-pair). Build bigger pot.
-        if street == "river" and equity >= 0.55:
+        # V17→V18: RAISE medium hands on river more often (AF boost)
+        # V17 had 0.70 threshold — too high, caused AF=0.62 overall.
+        # V18: 0.50 threshold — top pair, good second pair all raise for thin value.
+        # Smart bots in PVP call with worse (second pair, A-high) enough to justify.
+        if street == "river" and equity >= 0.50:
             if _can_bet(allowed_actions):
-                return ("raise", 0, 0.75, "V9: Raise medium hand for value on river vs station")
+                return ("raise", 0, 0.75, "V18: Raise medium hand on river (thin value TP/2P)")
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.65, "Call medium value hand on river")
 
-        # V9: RAISE medium made hands on turn when equity is good
-        # V11: Raised threshold from 0.55 to 0.65 — only raise STRONG medium hands
-        # Calling with 55-64% equity keeps WTSD high and AF in target range (0.6-1.08)
-        if street == "turn" and equity >= 0.65 and is_ip:
+        # V17→V18: RAISE medium hands on turn IP more often (AF boost)
+        # V17 had 0.72 — barely any hands qualified. V18: 0.55 — top pair + draws raise.
+        if street == "turn" and equity >= 0.55 and is_ip:
             if _can_bet(allowed_actions):
-                return ("raise", 0, 0.70, "V9: Raise medium hand on turn (value/protection) vs station")
+                return ("raise", 0, 0.70, "V18: Raise medium hand on turn IP (value/protection)")
 
         # With strong draws: semi-bluff raise or call
         if has_combo_draw:
@@ -1093,8 +1121,25 @@ def _action_facing_bet(
             # On river, draws are dead — treat as pure medium made hand below
 
         # Medium made hand without draw (or on river where draws don't matter)
-        # RIVER: V3 — call down much lighter vs stations for WTSD target
+        # RIVER: V3 AGGRESSIVE — call down medium hands (smart bots can bluff too!)
+        #       Old PVP folded to >50% pot with <55% equity — way too tight.
+        #       New: only fold to genuine overbets with clearly insufficient equity.
         if street == "river":
+            # PVP override: aggressive calling (V3 style)
+            if _is_pvp_mode(ctx._profile):
+                bet_size_relative = to_call / pot if pot > 0 else 1.0
+                # Only fold to genuine overbets (1.2x+ pot) with <45% equity
+                if bet_size_relative > 1.2 and equity < 0.45:
+                    if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
+                        if "fold" in allowed_actions:
+                            return ("fold", 0, 0.58, "PVP-V3: Fold medium river overbet (insufficient equity)")
+                # Call everything else — medium hands have showdown value
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.55, "PVP-V3: Call medium hand on river (showdown value)")
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.52, "Fold medium hand on river")
+            
+            # EVAL mode (vs stations): original V3 logic
             bet_size_relative = to_call / pot if pot > 0 else 1.0
             # V3: Only fold to huge overbets with clearly insufficient equity
             if equity < effective_eq_needed * 0.7 and bet_size_relative > 1.5:
@@ -1107,9 +1152,40 @@ def _action_facing_bet(
             if "fold" in allowed_actions:
                 return ("fold", 0, 0.55, "Fold medium hand on river")
 
-        # TURN: V3 — call down lighter than before (target WTSD 80%+)
+        # TURN: V3→V18 AGGRESSIVE — call OR raise medium hands
+        #       Old PVP folded to >65% pot on wet, >85% pot otherwise — too tight.
+        #       V3: Only fold to genuine overbets. V18: ALSO RAISE small bets (AF boost!)
         bet_size_relative = to_call / pot if pot > 0 else 1.0
         if street == "turn":
+            # PVP override: aggressive play
+            if _is_pvp_mode(ctx._profile):
+                # V18 NEW: Raise small turn bets with decent equity (AF boost!)
+                if to_call > 0 and _can_bet(allowed_actions):
+                    bet_frac = to_call / pot if pot > 0 else 1.0
+                    # Facing ≤50% pot with ≥50% equity → raise for value/protection
+                    if bet_frac <= 0.50 and equity >= 0.50:
+                        return ("raise", 0, 0.65, "V18: Raise medium hand vs small turn bet")
+                    # Facing moderate bet IP with good equity → raise
+                    if bet_frac <= 0.70 and is_ip and equity >= 0.55:
+                        return ("raise", 0, 0.58, "V18: Raise medium hand IP vs moderate turn bet")
+
+                # Only fold to genuine overbets on wet boards
+                if is_wet and bet_size_relative > 1.0 and equity < effective_eq_needed * 0.85:
+                    if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
+                        if "fold" in allowed_actions:
+                            return ("fold", 0, 0.55, "PVP-V3: Fold medium turn overbet wet board")
+                # Only fold to huge overbets (1.5x+) with low equity
+                if bet_size_relative > 1.5 and equity < effective_eq_needed * 0.80:
+                    if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
+                        if "fold" in allowed_actions:
+                            return ("fold", 0, 0.53, "PVP-V3: Fold medium turn huge overbet")
+                # Call everything else — we have a real made hand
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.55, "PVP-V3: Call medium hand on turn")
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.52, "Fold medium hand on turn")
+            
+            # EVAL mode (vs stations): original V3 logic
             # V3: Only fold to very large bets on wet boards
             if is_wet and bet_size_relative > 0.80:
                 if "fold" in allowed_actions:
@@ -1124,29 +1200,106 @@ def _action_facing_bet(
             if "fold" in allowed_actions:
                 return ("fold", 0, 0.55, "Fold medium hand on turn")
 
-        # FLOP: V3 — very liberal calling (massive implied odds vs stations)
-        # Only fold to enormous bets on wet boards
-        if is_wet and bet_size_relative > 1.2:
-            if "fold" in allowed_actions:
-                return ("fold", 0, 0.50, "V3: Fold medium to huge bet on wet flop")
-        # V3: Call with almost any equity on flop (implied odds are massive)
-        call_mult_high = p.get("postflop.call_equity_mult_medium_high", 0.70) if p else 0.70  # V3: was 0.85
-        call_mult_low = p.get("postflop.call_equity_mult_medium_low", 0.55) if p else 0.55  # V3: was 0.75
-        if equity >= effective_eq_needed * call_mult_high:
-            if "call" in allowed_actions:
-                return ("call", int(to_call), 0.60, "V3: Call medium hand vs station (sufficient equity)")
-        elif equity >= effective_eq_needed * call_mult_low and to_call <= pot * 0.75:  # V3: was pot * 0.5
-            if "call" in allowed_actions:
-                return ("call", int(to_call), 0.50, "V3: Call medium hand vs station (close equity)")
-        else:
-            # V3: Still call small bets even with low equity (implied odds)
-            if to_call <= pot * 0.25 and "call" in allowed_actions:
-                return ("call", int(to_call), 0.40, "V3: Call tiny bet on flop (implied odds)")
-            if "fold" in allowed_actions:
-                return ("fold", 0, 0.50, "Fold medium hand — insufficient equity")
+        # FLOP: V3→V18 AGGRESSIVE — raise or call medium hands
+        #       Old PVP folded to >40% pot with <85% eq_needed — folded almost everything.
+        #       V3: Call liberally. V18: RAISE small bets for value/protection + fold equity.
+        #       Smart bots fold to aggression; calling stations get value-raised.
+        if _is_pvp_mode(ctx._profile):
+            # V18 NEW: Raise small-moderate flop bets with decent equity (AF boost!)
+            # When facing ≤50% pot bet and we have ≥40% equity → RAISE for value/protection
+            # This is the single biggest AF fix: medium hands were 100% call/fold on flop.
+            if to_call > 0 and _can_bet(allowed_actions):
+                bet_frac = to_call / pot if pot > 0 else 1.0
+                if bet_frac <= 0.50 and equity >= 0.40:
+                    return ("raise", 0, 0.65, "V18: Raise medium hand vs small flop bet (value/protection)")
+                # Even facing moderate bets: raise IP with good equity
+                if bet_frac <= 0.75 and is_ip and equity >= 0.48:
+                    return ("raise", 0, 0.58, "V18: Raise medium hand IP vs moderate flop bet")
 
-    # --- WEAK: V3 Ultra-Station — call down light vs stations (target WTSD 80%+) ---
+            # Only fold to genuine overbets on wet boards without draw
+            if is_wet and bet_size_relative > 1.2:
+                has_draw_f = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                if not has_draw_f and equity < effective_eq_needed * 0.80:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.50, "PVP-V3: Fold medium to huge wet flop overbet (no draw)")
+            # Call everything else — medium made hands deserve to see turns
+            if "call" in allowed_actions:
+                return ("call", int(to_call), 0.55, "PVP-V3: Call medium hand on flop (showdown + implied value)")
+            elif to_call <= pot * 0.15 and "call" in allowed_actions:
+                return ("call", int(to_call), 0.45, "PVP-V3: Call tiny flop bet")
+            else:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.48, "PVP-V3: Fold medium hand — can't call")
+        else:
+            # Only fold to enormous bets on wet boards
+            if is_wet and bet_size_relative > 1.2:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.50, "V3: Fold medium to huge bet on wet flop")
+            # V3: Call with almost any equity on flop (implied odds are massive)
+            call_mult_high = p.get("postflop.call_equity_mult_medium_high", 0.70) if p else 0.70  # V3: was 0.85
+            call_mult_low = p.get("postflop.call_equity_mult_medium_low", 0.55) if p else 0.55  # V3: was 0.75
+            if equity >= effective_eq_needed * call_mult_high:
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.60, "V3: Call medium hand vs station (sufficient equity)")
+            elif equity >= effective_eq_needed * call_mult_low and to_call <= pot * 0.75:  # V3: was pot * 0.5
+                if "call" in allowed_actions:
+                    return ("call", int(to_call), 0.50, "V3: Call medium hand vs station (close equity)")
+            else:
+                # V3: Still call small bets even with low equity (implied odds)
+                if to_call <= pot * 0.25 and "call" in allowed_actions:
+                    return ("call", int(to_call), 0.40, "V3: Call tiny bet on flop (implied odds)")
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.50, "Fold medium hand — insufficient equity")
+
+    # --- WEAK: V3 AGGRESSIVE — call down more (smart bots bluff too!) ---
+    # --- Old PVP folded weak to ANY bet > 25% pot on turn — way too tight.
+    # --- New: call small-moderate bets, only fold to big bets without draws/equity.
     if strength == RelativeStrength.WEAK:
+        # PVP MODE: Aggressive calling with weak hands
+        if _is_pvp_mode(ctx._profile):
+            # River: fold only to big bets (small bets = showdown value)
+            if street == "river":
+                if to_call > 0:
+                    bet_frac = to_call / pot if pot > 0 else 1.0
+                    # Only fold to big bets (>75% pot) or overbets
+                    if bet_frac > 0.75:
+                        if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
+                            if "fold" in allowed_actions:
+                                return ("fold", 0, 0.55, "PVP-V3: Fold weak river to big bet")
+                    # Call small-moderate bets (showdown value)
+                    elif "call" in allowed_actions:
+                        return ("call", int(to_call), 0.45, "PVP-V3: Call weak river (showdown value)")
+                # Checked to us: check (don't bluff weak)
+                if "check" in allowed_actions:
+                    return ("check", 0, 0.45, "PVP-V3: Check weak hand on river")
+
+            # Turn: call small-moderate bets, fold only to big ones without draws
+            if street == "turn":
+                has_draw_w = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                if to_call > 0 and not has_draw_w:
+                    bet_frac = to_call / pot if pot > 0 else 1.0
+                    # Fold to genuine big bets (>80% pot) without draws
+                    if bet_frac > 0.80:
+                        if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
+                            if "fold" in allowed_actions:
+                                return ("fold", 0, 0.55, "PVP-V3: Fold weak turn to big bet (no draw)")
+                    # Call moderate bets (up to 80% pot) — can improve
+                    elif "call" in allowed_actions:
+                        return ("call", int(to_call), 0.42, "PVP-V3: Call weak turn (can improve)")
+                # With draws: always call reasonable bets
+                elif to_call > 0 and has_draw_w and "call" in allowed_actions:
+                    return ("call", int(to_call), 0.50, "PVP-V3: Call weak turn with draw")
+
+            # Flop: only fold to huge bets without draws
+            if street == "flop":
+                has_draw_f = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                if to_call > pot * 1.2 and not has_draw_f and equity < eq_needed * 0.70:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.50, "PVP-V3: Fold weak to huge flop bet (no draw)")
+                # Call everything else — implied odds + can hit
+                if to_call > 0 and "call" in allowed_actions:
+                    return ("call", int(to_call), 0.40, "PVP-V3: Call weak flop (implied odds)")
+
         p = ctx._profile
         # V14: Read call thresholds from strategy profile (was hardcoded dead params)
         ct_base = _get_call_threshold(p, "equity.call_threshold", 0.18)
@@ -1243,11 +1396,59 @@ def _action_facing_bet(
         if "fold" in allowed_actions:
             return ("fold", 0, 0.65, "Fold weak hand facing bet")
 
-    # --- AIR: V12 Ultra-Station — call MORE vs stations (target WTSD 80%+) ---
+    # --- AIR: V3 AGGRESSIVE — call light on early streets (implied odds + balance) ---
     # V12 KEY CHANGE: Stations call with ANY pair, so implied odds are massive.
     # When we have air (A-high, overcards), we can hit top pair and get 3 streets of value.
     # Top agents achieve WTSD 80-85% by calling very light on early streets.
     if strength == RelativeStrength.AIR:
+        # === PVP MODE: Call light on flop/turn (not as loose as EVAL but still liberal) ===
+        if _is_pvp_mode(ctx._profile):
+            # River: fold air facing any bet (draws dead)
+            if street == "river":
+                if to_call > 0:
+                    # Only call tiny bets with A-high+ (blocker + occasional showdown)
+                    if to_call <= pot * 0.15 and equity >= 0.20:
+                        if "call" in allowed_actions:
+                            return ("call", int(to_call), 0.28,
+                                    "PVP-V3: Call tiny river bet with high-card air")
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.85, "PVP-V3: Fold air on river")
+                if "check" in allowed_actions:
+                    return ("check", 0, 0.35, "PVP-V3: Check air on river")
+
+            # Turn: call small bets with any draw or decent equity
+            if street == "turn":
+                has_draw_t = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                if has_draw_t and equity >= eq_needed * 0.7:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.35,
+                                "PVP-V3: Call with draw + air on turn")
+                # Call small bets even without draws (high-card value)
+                if to_call <= pot * 0.35 and equity >= 0.18:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.25,
+                                "PVP-V3: Call small turn bet with air (high-card value)")
+
+            # Flop: VERY liberal calling — implied odds are real even vs smart bots
+            if street == "flop":
+                has_draw_f = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                # With any draw: call
+                if has_draw_f and equity >= eq_needed * 0.65:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.32,
+                                "PVP-V3: Call with draw + air on flop (implied odds)")
+                # Call any bet up to half-pot with 18%+ equity (gutshot, overcards, backdoor)
+                if to_call <= pot * 0.50 and equity >= 0.18:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.25,
+                                "PVP-V3: Liberal air call on flop (implied odds + balance)")
+                # Call pot-sized with 22%+ equity
+                if to_call <= pot * 1.0 and equity >= 0.22:
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.20,
+                                "PVP-V3: Air call pot-sized flop (decent equity)")
+
+        # === EVAL mode (vs stations): original V12 ultra-station logic ===
         # V14: Read call threshold from profile (was hardcoded)
         p = ctx._profile
         ct_base = _get_call_threshold(p, "equity.call_threshold", 0.18)
@@ -1372,12 +1573,39 @@ def _action_checked_to(
             return ("check", 0, 0.65, "Check strong hand")
 
     # --- MEDIUM: Value bet against stations (they call with worse) ---
+    # In PVP mode: bet MORE often for fold equity (smart bots fold to aggression)
     if strength == RelativeStrength.MEDIUM:
         p = ctx._profile
+        is_pvp = _is_pvp_mode(p)
+
+        if ctx.rank_category in (
+            RankCategory.PAIR, RankCategory.TWO_PAIR, RankCategory.TRIPS,
+            RankCategory.STRAIGHT, RankCategory.FLUSH,
+            RankCategory.FULL_HOUSE, RankCategory.QUADS,
+            RankCategory.STRAIGHT_FLUSH,
+        ):
+            if street == "river":
+                if ctx.should_overbet and _can_bet(allowed_actions):
+                    return ("raise", 0, 0.85, "V16: Overbet made hand (TP+) on river")
+                if _can_bet(allowed_actions):
+                    return ("raise", 0, 0.85, "V16: Value bet made hand (TP+) on river")
+            if _can_bet(allowed_actions):
+                return ("raise", 0, 0.78, "V16: Value bet made hand (TP+) for value")
+
         # Against stations with low SPR: shove with any medium hand
         spr_shove_medium = p.get("postflop.spr_shove_medium", 2.5) if p else 2.5
         if ctx.spr < spr_shove_medium and _can_shove(allowed_actions):
-            return ("all_in", int(my_stack), 0.70, "All-in medium hand (low SPR vs station)")
+            tag = "PVP" if is_pvp else "station"
+            return ("all_in", int(my_stack), 0.70, f"All-in medium hand (low SPR vs {tag})")
+        
+        # PVP: C-bet MORE aggressively as PFR — smart bots fold to aggression
+        if is_pvp and is_preflop_raiser and street == "flop" and num_players <= 2:
+            # C-bet ALL mediums on dry boards (not just some)
+            if is_dry and _can_bet(allowed_actions):
+                return ("raise", 0, 0.78, "PVP: Aggressive c-bet medium on dry flop (fold equity)")
+            # C-bet most mediums on wet boards too (polarized range)
+            if is_wet and ctx.hand_equity >= 0.45 and _can_bet(allowed_actions):
+                return ("raise", 0, 0.65, "PVP: C-bet medium with equity on wet flop")
 
         # T-OVERBET: Range advantage c-bet (80%+ on dry boards as PFR)
         if ctx.range_advantage and street == "flop" and num_players <= 2:
@@ -1406,11 +1634,11 @@ def _action_checked_to(
                 return ("raise", 0, 0.70, "Thin value bet medium hand on river vs station")
 
         # Value bet medium hands on turn — stations call with worse
-        # V15: Added equity threshold (60%+) to reduce AF. Previous code bet
-        # ALL medium hands IP on turn, inflating aggression.
-        if street == "turn" and num_players <= 2 and is_ip and ctx.hand_equity >= 0.60:
+        # V16: Lowered threshold from 60% to 45%. V15 was an over-correction that
+        # dropped AF from 1.39 to 0.7. Top pair / overpair should ALWAYS bet turn.
+        if street == "turn" and num_players <= 2 and is_ip and ctx.hand_equity >= 0.45:
             if _can_bet(allowed_actions):
-                return ("raise", 0, 0.65, "V15: Value bet medium hand on turn vs station (equity>=60%)")
+                return ("raise", 0, 0.65, "V16: Value bet medium hand on turn (equity>=45%)")
 
         # Check-back medium hands on wet boards without draws
         if is_wet and not has_strong_draw:
@@ -1423,18 +1651,29 @@ def _action_checked_to(
                 return ("raise", 0, 0.60, "Semi-bluff bet with strong draw")
 
         # Bet medium hands in position on dry boards (stations call with worse)
-        # V15: Only bet MEDIUM hands IP when equity is decent (55%+) — otherwise
-        # check back and go to showdown. Previous code bet EVERY medium hand IP,
-        # inflating AF far above target (1.39 vs target 0.6-1.08).
-        if is_ip and not is_wet and ctx.hand_equity >= 0.55 and _can_bet(allowed_actions):
-            return ("raise", 0, 0.65, "Value bet medium hand in position vs station (equity>=55%)")
+        # V16: Lowered from 55% to 40%. V15 was an over-correction — AQo on KJ4
+        # (top pair!) has ~50% equity vs a calling range and MUST bet for value.
+        # The 55% threshold caused top-pair-good-kicker to fall through to check.
+        if is_ip and not is_wet and ctx.hand_equity >= 0.40 and _can_bet(allowed_actions):
+            return ("raise", 0, 0.65, "V16: Value bet medium hand IP dry board (equity>=40%)")
 
-        # V15: OOP with medium hand on dry board — CHECK instead of bet.
-        # Betting OOP with medium hands into stations is -EV: they call, we're
-        # out of position, and we bloat the pot with a marginal hand.
-        # Better to check and call down (boosts WTSD, reduces AF).
-        if "check" in allowed_actions:
-            return ("check", 0, 0.55, "V15: Check medium hand (showdown value vs station)")
+        # V16: OOP with medium hand — DON'T auto-check anymore.
+        # V15's "always check OOP medium" dropped AF to 0.7. Now we bet top-pair+
+        # hands even OOP (they're value hands, not showdown traps).
+        if not is_ip and not is_wet and ctx.hand_equity >= 0.45 and _can_bet(allowed_actions):
+            return ("raise", 0, 0.58, "V16: Value bet medium hand OOP dry board (equity>=45%)")
+
+        # V18: Donk-bet medium hands OOP more often (AF boost!)
+        # When OOP with a made hand (pair+) and checked to → DONK BET
+        # Smart bots check back too much; we extract value + deny equity.
+        is_pvp_ct = _is_pvp_mode(ctx._profile)
+        if not is_ip and is_pvp_ct and ctx.hand_equity >= 0.35 and _can_bet(allowed_actions):
+            # Made hand (pair+): donk-bet flop/turn for value
+            if ctx.rank_category.value >= RankCategory.PAIR.value:
+                if street in ("flop", "turn"):
+                    return ("raise", 0, 0.55, "V18: Donk-bet medium made hand OOP (value)")
+                if street == "river":
+                    return ("raise", 0, 0.60, "V18: Donk-bet medium made hand OOP river (thin value)")
 
     # --- WEAK: Check mostly, only bet with draws against stations ---
     if strength == RelativeStrength.WEAK:
@@ -1490,10 +1729,18 @@ def _action_checked_to(
             return ("raise", bluff_size, 0.45,
                     "S1: Scare-card bluff with air on dry river (60-75% pot)")
 
-        # C-bet bluff as preflop raiser — very rare against stations
-        # Only do it on dry flop heads-up if we have some backdoor equity
-        if is_preflop_raiser and is_dry and street == "flop" and num_players <= 2:
-            # Against stations, skip c-bet bluffs — they don't fold
+        # C-bet bluff as preflop raiser
+        # VS STATIONS: skip — they don't fold (pass below)
+        # VS SMART BOTS (PVP): c-bet bluff! Smart bots fold to aggression on dry boards.
+        if is_preflop_raiser and street == "flop" and num_players <= 2:
+            is_pvp_air = _is_pvp_mode(ctx._profile)
+            if is_pvp_air and is_dry and _can_bet(allowed_actions):
+                # V18: C-bet bluff air on dry flops in PVP (smart bots fold ~40-50%)
+                return ("raise", 0, 0.55, "V18: PVP c-bet bluff air on dry flop (fold equity)")
+            if is_pvp_air and ctx.hand_equity >= 0.20 and _can_bet(allowed_actions):
+                # Even on wet boards: semi-bluff with any backdoor equity
+                return ("raise", 0, 0.45, "V18: PVP c-bet semi-bluff air with equity")
+            # Against stations: skip c-bet bluffs — they don't fold
             pass
 
         # Bet with draw backing only (semi-bluff has equity)
@@ -1602,8 +1849,8 @@ def _get_call_threshold(profile: Any, key: str, default: float) -> float:
             val = profile.get(key, default)
             if isinstance(val, (int, float)) and val > 0:
                 return float(val)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("profile_float fallback: %s", e)
     return default
 
 

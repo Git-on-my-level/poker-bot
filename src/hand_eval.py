@@ -92,20 +92,6 @@ class Draws:
         return self.flush_draw or self.straight_draw
 
 
-# ---------------------------------------------------------------------------
-# phevaluator score → RankCategory mapping
-# ---------------------------------------------------------------------------
-# phevaluator returns an integer score where lower = better hand.
-# Score ranges map to categories as follows:
-#   1-10     : Straight Flush (includes Royal Flush)
-#   11-166   : Four of a Kind
-#   167-322  : Full House
-#   323-1599 : Flush
-#   1600-1609: Straight
-#   1610-2467: Three of a Kind
-#   2468-3325: Two Pair
-#   3326-6185: Pair
-#   6186-7462: High Card
 def _ph_score_to_rank_category(score: int) -> RankCategory:
     """Map a phevaluator score to a RankCategory."""
     if score <= 10:
@@ -130,12 +116,6 @@ def _ph_score_to_rank_category(score: int) -> RankCategory:
 # Maximum phevaluator score (worst high card)
 _PH_MAX_SCORE = 7462
 
-
-# ---------------------------------------------------------------------------
-# Card parsing helpers
-# ---------------------------------------------------------------------------
-# Arena uses: rank (2-9, T, J, Q, K, A) + suit (h, d, c, s)
-# treys Card.new expects same format: 'Ah', 'Ts', '2c'
 
 _ARENA_SUIT_MAP = {"h": "h", "d": "d", "c": "c", "s": "s"}
 _ARENA_RANK_MAP = {
@@ -707,12 +687,31 @@ class HandEvaluator:
                     elif hero_score == opp_score:
                         ties += 1
         else:
-            return self.estimate_equity(
-                [Card.int_to_str(c) for c in hole],
-                [Card.int_to_str(c) for c in board],
-                num_opponents=num_opponents,
-                simulations=500,
-            )
+            # Can't enumerate exactly (multi-opponent or nearly-complete deck).
+            # DO NOT call estimate_equity here — that re-enters _deterministic_equity
+            # and causes infinite recursion (RecursionError). Use quick MC instead.
+            #
+            # IMPORTANT: treys evaluate(board, opp_hole) requires exactly 5+2=7 cards.
+            # We always sample exactly 2 opponent cards per simulation.
+            import random as _rng
+            _remaining = [c for c in _FULL_DECK_INTS if c not in known]
+            if len(_remaining) < 2:
+                return 0.5  # Not enough cards left — unknown equity
+            _sims = min(200, len(_remaining))
+            _w = _t = _tot = 0
+            for _ in range(_sims):
+                _rng.shuffle(_remaining)
+                # Always exactly 2 opponent cards (treys requirement)
+                _opp = [_remaining[0], _remaining[1]]
+                _opp_score = self._treys_evaluator.evaluate(board, _opp)
+                _tot += 1
+                if hero_score < _opp_score:
+                    _w += 1
+                elif hero_score == _opp_score:
+                    _t += 1
+            # For multi-opponent: P(beat all) ≈ P(beat one) ^ N (rough approximation)
+            _base_eq = (_w + _t * 0.5) / _tot if _tot > 0 else 0.5
+            return max(0.0, min(1.0, _base_eq ** max(1, num_opponents)))
 
         return (wins + ties * 0.5) / total if total > 0 else 0.5
 
@@ -1016,33 +1015,6 @@ def compute_ehs(
         deadline_ms=deadline_ms,
     )
 
-
-def compute_equity_vs_range(
-    hole_cards: Sequence[Union[str, int]],
-    board_cards: Sequence[Union[str, int]],
-    opponent_range: Union[float, List[Sequence[Union[str, int]]]],
-    mc_sims: int = 300,
-) -> float:
-    """Compute equity against a specific opponent range.
-
-    Args:
-        hole_cards: Hero's 2 hole cards.
-        board_cards: Known community cards.
-        opponent_range: Opponent hand range. Can be:
-            - float: top X% of hands (preflop percentile), e.g. 15.0 = top 15%
-            - list of 2-card sequences: specific hand combos
-        mc_sims: Number of simulation iterations (default 300).
-
-    Returns:
-        Equity as a float in [0, 1].
-    """
-    return get_evaluator().monte_carlo_equity(
-        hole_cards=hole_cards,
-        board_cards=board_cards,
-        num_opponents=1,
-        num_simulations=mc_sims,
-        opponent_range=opponent_range,
-    )
 
 
 def detect_draws(hole_cards: Sequence[Union[str, int]],

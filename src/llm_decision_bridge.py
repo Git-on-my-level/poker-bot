@@ -32,7 +32,7 @@ import logging
 import os
 import re
 import time
-from dataclasses import dataclass, field
+# [REMOVED by linter] from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -40,11 +40,11 @@ logger = logging.getLogger(__name__)
 # ── Configuration ───────────────────────────────────────────
 
 # LLM API settings (override via env or constructor)
-DEFAULT_API_BASE = "https://open.bigmodel.cn/api/paas/v4"  # zai/GLM endpoint
-DEFAULT_MODEL = "glm-5v-turbo"
-DEFAULT_MAX_TOKENS = 256          # Keep responses short for speed
+DEFAULT_API_BASE = "https://api.z.ai/api/coding/paas/v4"  # ZAI coding endpoint
+DEFAULT_MODEL = "glm-5.1"
+DEFAULT_MAX_TOKENS = 2048        # Reasoning models need room: think (~800) + JSON output
 DEFAULT_TEMPERATURE = 0.3         # Low temp = more deterministic poker play
-DEFAULT_TIMEOUT = 8.0             # Max seconds for LLM call (must be < arena deadline)
+DEFAULT_TIMEOUT = 20.0                    # Reasoning models need more time (arena deadline ~30s)
 
 # Fallback: if LLM takes longer than this, use heuristic engine
 FALLBACK_THRESHOLD = 5.0
@@ -78,12 +78,12 @@ SYSTEM_PROMPT = """You are an expert Texas Hold'em poker AI. You make real-time 
 Given a poker game state, output a SINGLE action with reasoning. You must respond in valid JSON format.
 
 ## Output Format (JSON — strict):
-{
+{{
   "action": "fold|check|call|raise|all_in",
   "amount": <int or null>,
   "confidence": <float 0.0-1.0>,
   "reasoning": "<brief explanation>"
-}
+}}
 
 ## Action Rules:
 - "fold": give up the hand. amount=null.
@@ -273,8 +273,8 @@ def parse_llm_response(response_text: str, allowed_actions: List[str]) -> Parsed
         try:
             parsed = json.loads(text)
             json_str = text
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as e:
+            logger.debug("Silent error in _extract_json: %s", e)
     
     # Parse the JSON
     if json_str:
@@ -334,7 +334,7 @@ def parse_llm_response(response_text: str, allowed_actions: List[str]) -> Parsed
                 return ParsedDecision(
                     action=normalized, amount=None, confidence=0.3,
                     reasoning=f"Parsed from text: {text[:80]}...",
-                    raw_response=response_text, parse_error=True,
+                    raw_response=response_text,  # parse_error=False — text extraction succeeded
                 )
     
     # Ultimate fallback
@@ -420,7 +420,10 @@ class LLMBridge:
                 raise RuntimeError(f"API error {resp.status_code}: {error_body}")
             
             data = resp.json()
-            content = data["choices"][0]["message"]["content"]
+            msg = data["choices"][0]["message"]
+            # Coding endpoint returns reasoning_content for thinking models;
+            # prefer content but fall back to reasoning_content
+            content = msg.get("content", "") or msg.get("reasoning_content", "")
             
             self._call_count += 1
             self._total_latency_ms += latency * 1000

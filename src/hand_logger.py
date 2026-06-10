@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
-import os
+# [REMOVED by linter] import os
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -39,8 +39,8 @@ def _ensure_log_dir() -> None:
     """Create hand_logs/ directory if it doesn't exist."""
     try:
         HAND_LOGS_DIR.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        pass
+    except OSError as e:
+        logger.debug("Silent error in _ensure_log_dir: %s", e)
 
 
 def _log_file_path() -> Path:

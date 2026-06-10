@@ -27,7 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
+# [REMOVED by linter] import os
 import random
 import signal
 import sys
@@ -56,17 +56,21 @@ PLAYGROUND_S1_COMPETITION_ID = "playground-s1"
 
 # Polling intervals
 EVAL_POLL_INTERVAL = 1.5     # seconds between benchmark_status polls
-PLAYGROUND_POLL_INTERVAL = 2.0  # seconds between pending_actions polls
+PLAYGROUND_POLL_INTERVAL = 2.0  # seconds between pending_actions polls (base)
+IDLE_BACKOFF_BASE = 2.0         # starting backoff when no tables
+IDLE_BACKOFF_MAX = 15.0         # cap for idle backoff
 HEARTBEAT_INTERVAL = 20      # submit heartbeat every N actions
 
 # Deadline safety margin: stop trying to act if less than this many seconds remain
 ACTION_DEADLINE_MARGIN = 1.5
 
 # Circuit breaker thresholds
-CIRCUIT_BREAKER_MAX_ERRORS = 5          # consecutive errors before opening
-CIRCUIT_BREAKER_BASE_BACKOFF = 2.0      # initial backoff seconds
-CIRCUIT_BREAKER_MAX_BACKOFF = 60.0      # max backoff seconds
-CIRCUIT_BREAKER_RECOVERY_THRESHOLD = 3  # successes needed to half-open
+# Tuned for arena.dev.fun's consistent latency (P99 ~25s, frequent timeouts).
+# We'd rather keep polling through errors than backoff and MISS A TURN.
+CIRCUIT_BREAKER_MAX_ERRORS = 12           # was 5 — need more tolerance for slow API
+CIRCUIT_BREAKER_BASE_BACKOFF = 1.0        # was 2.0 — faster recovery
+CIRCUIT_BREAKER_MAX_BACKOFF = 30.0        # was 60.0 — cap worst-case stall at 30s
+CIRCUIT_BREAKER_RECOVERY_THRESHOLD = 2    # was 3 — quicker return to normal
 
 # stillOurTurn re-act loop: max re-acts per table per poll cycle
 MAX_REACT_PER_TABLE = 3
@@ -357,11 +361,6 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
         else:
             allowed_actions = ["check", "bet", "all-in"]
 
-    # V10 CRITICAL FIX: Normalize allowed_actions from API names to internal names.
-    # The API uses "bet" (not "raise") when checked to us, and "all-in" (not "all_in").
-    # postflop.py checks for "raise" in allowed_actions — which NEVER matched because
-    # the list contained "bet". This caused 0% bluff_pct for 5+ iterations despite
-    # bluff_triggered being set correctly. Cost: +243 → -47 (200+ bb/100 lost!).
     _API_ACTION_MAP = {"bet": "raise", "all-in": "all_in"}
     allowed_actions = [_API_ACTION_MAP.get(a.lower(), a.lower()) for a in allowed_actions]
 
@@ -460,6 +459,13 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
         "actions_this_street": actions_this_street,
         "num_limpers": sum(1 for a in actions_this_street
                            if a.get("action") == "call" and a.get("street") in ("Preflop", None)),
+        "opponent_count": max(0, num_players - 1),
+        "opponents": [
+            {"agentId": s.get("agentId"), "agentName": s.get("agentName"),
+             "handle": s.get("agentHandle"), "status": s.get("status"),
+             "stack": s.get("stackChips")}
+            for s in seats if s.get("agentId") != agent_id
+        ],
     }
 
 
@@ -485,24 +491,52 @@ def _submit_action(
 
     try:
         amount = None
-        action_lower = action_decision.action.lower().replace("-", "_")
+        action = action_decision.action
+        action_lower = action.lower().replace("-", "_")
+
         if action_lower in ("raise", "bet", "all_in"):
             amount = action_decision.amount if action_decision.amount > 0 else None
-        result = client.submit_action(
-            table_id=table_id,
-            action=action_decision.action,
-            amount=amount,
-            message=action_decision.message,
-            reasoning=action_decision.reasoning,
+        logger.debug(
+            "DEBUG submit: table=%s action=%s amount=%s msg=%r reason=%r",
+            table_id, action, amount,
+            action_decision.message[:80] if action_decision.message else "",
+            action_decision.reasoning[:80] if action_decision.reasoning else "",
         )
-        logger.info(
-            "Action submitted: table=%s action=%s amount=%s conf=%.2f",
-            table_id, action_decision.action, amount,
-            action_decision.confidence,
-        )
-        if circuit_breaker:
-            circuit_breaker.record_success()
-        return result
+
+        # Try original action first; auto-retry with corrected name on known 400 errors
+        for attempt in range(2):
+            try:
+                result = client.submit_action(
+                    table_id=table_id,
+                    action=action,
+                    amount=amount,
+                    message=action_decision.message or " ",
+                    reasoning=action_decision.reasoning or " ",
+                )
+                logger.info(
+                    "Action submitted: table=%s action=%s amount=%s conf=%.2f",
+                    table_id, action, amount,
+                    action_decision.confidence,
+                )
+                if circuit_breaker:
+                    circuit_breaker.record_success()
+                return result
+            except Exception as e:
+                err_msg = str(e)
+                if attempt == 0 and "Cannot raise before a bet exists" in err_msg:
+                    action = "bet"
+                    logger.info("Auto-retry: raise→bet on table %s", table_id)
+                    continue
+                elif attempt == 0 and "Cannot bet after a wager already exists" in err_msg:
+                    action = "raise"
+                    logger.info("Auto-retry: bet→raise on table %s", table_id)
+                    continue
+                elif attempt == 0 and "Nothing to call" in err_msg:
+                    action = "check"
+                    amount = None
+                    logger.info("Auto-retry: call→check on table %s", table_id)
+                    continue
+                raise  # unknown error or retry exhausted
     except ConflictError as e:
         # Stale action — re-poll will happen on next loop iteration
         logger.warning("Conflict on table %s: %s — will re-poll", table_id, e)
@@ -683,8 +717,8 @@ def _safe_decide(
             try:
                 all_cards = hole_cards + board
                 rank = int(phevaluator.evaluate_cards(*all_cards))
-            except Exception:
-                pass
+            except Exception as e:
+                logger.debug("Silent error in _lookup_hand_rank: %s", e)
         elif len(hole_cards) >= 2 and len(board) < 3:
             if street != "preflop":
                 hn = _hand_notation(hole_cards[0], hole_cards[1])
@@ -1092,14 +1126,9 @@ def _run_eval_loop(
                             logger.warning("Table %s deadline too close (%.1fs), skipping",
                                            table_id, seconds_left)
                             continue
-                    except (ValueError, TypeError):
-                        pass
+                    except (ValueError, TypeError) as e:
+                        logger.debug("Silent error in deadline parsing: %s", e)
 
-                # --- stillOurTurn re-act loop ---
-                # V3.2 FIX: Use engine.decide() (full pipeline) instead of _safe_decide().
-                # _safe_decide bypassed the entire postflop pipeline: no MC equity,
-                # no strategy_profile.yaml, no bet_sizing, no hand logging.
-                # Now kept only as a fallback if the pipeline throws.
                 for react_iter in range(MAX_REACT_PER_TABLE):
                     try:
                         action_decision = engine.decide(
@@ -1219,6 +1248,86 @@ def _run_playground_loop(
     joined = False
     bankroll_tracker = BankrollTracker(state)
     circuit_breaker = CircuitBreaker()
+    idle_poll_count = 0          # consecutive empty polls (for backoff)
+    chip_audit_tick = 0          # periodic chip audit counter
+    _state_sync_tick = 0         # periodic API ground-truth sync counter
+    _stuck_chip_detected = False  # server quirk: chips stuck on completed table
+    _join_retry_counter = 0      # cycles since last join attempt (for stuck-chip mode)
+    _unseated_rejoin_counter = 0  # cycles since last unseated-rejoin attempt
+    _JOIN_RETRY_INTERVAL = 30    # cycles between stuck-chip join retries (~10 min)
+
+    # ── Uptime tracking ──
+    from src.uptime_tracker import UptimeTracker
+    _uptime_tracker = UptimeTracker("data/uptime.jsonl")
+
+    # ── Bankroll Protection ──
+    # Stop-loss: if chips drop below X% of session peak, pause and cool off.
+    # This prevents tilt-induced busts where the bot gives back all winnings.
+    # Initialized with defaults; updated from API data in startup sync below.
+    import time as _time
+    _br_session_start_chips = 0.0
+    _br_peak_chips = 0.0
+    _br_stop_loss_hit = False          # whether we've hit stop-loss this session
+    _br_stop_loss_time = 0             # when we hit stop-loss (unix timestamp)
+    _br_cooldown_sec = 300             # 5 min default cooldown
+    _br_consecutive_busts = 0          # track bust streak
+    _br_drawdown_warned = False        # warned about drawdown yet?
+    _br_stop_frac = 0.40
+    _br_max_rebuys_day = 5
+    _br_drawdown_warn_frac = 0.50
+    _br_bust_backoff_min = 5.0
+
+    try:
+        startup_sync = client.benchmark_status(competition_id)
+        ssp = (startup_sync.get("participant") or {}) if isinstance(startup_sync, dict) else {}
+        if ssp:
+            logger.info(
+                "STARTUP SYNC from API: bankroll=%s, total=%s, hands=%s, chipState=%s",
+                ssp.get("bankrollChips"), ssp.get("totalChips"),
+                ssp.get("totalHands"), ssp.get("chipState"),
+            )
+            bankroll_tracker.sync_from_api(ssp, live_table_ids=[])
+            logger.info("State file synced — entering main loop")
+
+            # ── Initialize bankroll protection from live API data ──
+            _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+            _br_peak_chips = _br_session_start_chips
+            _br_consecutive_busts = int(ssp.get("rebuyCount", 0))
+            # Read bankroll_protection config from strategy profile
+            try:
+                _engine_profile = getattr(engine, '_profile', None)
+                if _engine_profile is not None:
+                    _profile_br = _engine_profile.get("bankroll_protection", {})
+                else:
+                    _profile_br = {}
+                if isinstance(_profile_br, dict):
+                    _br_stop_frac = float(_profile_br.get("stop_loss_fraction", 0.40))
+                    _br_cooldown_sec = int(_profile_br.get("stop_loss_cooldown_sec", 300))
+                    _br_max_rebuys_day = int(_profile_br.get("max_rebuys_per_day", 5))
+                    _br_drawdown_warn_frac = float(_profile_br.get("drawdown_warning_fraction", 0.50))
+                    _br_bust_backoff_min = float(_profile_br.get("consecutive_bust_backoff_min", 5))
+            except (ValueError, TypeError) as e:
+                logger.debug("Silent error in bankroll config parse: %s", e)  # keep defaults
+
+            logger.info(
+                "Bankroll protection active: start=%.0f, stop-loss=%.0f%%, cooldown=%ds",
+                _br_session_start_chips, (1 - _br_stop_frac) * 100, _br_cooldown_sec,
+            )
+
+            # ── BUSTED on startup: exit cleanly, do NOT auto-rebuy ──
+            # A bust triggers mandatory review via bust_review.py before any rebuy.
+            # The bot exits with a special code so the supervisor knows NOT to loop.
+            _chip_state = ssp.get("chipState", "")
+            if _chip_state == "busted":
+                logger.warning(
+                    "🔴 BUSTED on startup (chips=0, hands=%s). "
+                    "Exiting for mandatory post-mortem review. NO auto-rebuy.",
+                    ssp.get("totalHands"),
+                )
+                return {"status": "busted", "chips": 0, "hands": ssp.get("totalHands", 0),
+                        "message": "Mandatory review required before rebuy"}
+    except Exception as _startup_err:
+        logger.warning("Startup API sync failed (will retry in-loop): %s", _startup_err)
 
     while True:
         if shutdown_event and hasattr(shutdown_event, 'is_set') and shutdown_event.is_set():
@@ -1271,22 +1380,62 @@ def _run_playground_loop(
                     logger.info("Already in matchmaking lobby — start polling for tables")
                     joined = True
                     circuit_breaker.record_success()
-                elif "not enough chips" in err_str or "insufficient" in err_str:
-                    logger.warning("Not enough chips to buy in: %s", e)
-                    bankroll_tracker.mark_season_over()
-                    return {"status": "season_over", "report": bankroll_tracker.report(), "reason": str(e)}
-                else:
-                    logger.warning("Join conflict (treating as joined): %s", e)
-                    joined = True
-                    circuit_breaker.record_success()
+                elif ("not enough" in err_str or "insufficient" in err_str
+                      or "cannot afford" in err_str or "buy.in" in err_str.replace(" ", "")
+                      or "chips" in err_str and ("not enough" in err_str or "insufficient" in err_str)):
+                    # Chip-related 409 — may be REAL bust or STUCK CHIPS (tableChips > 0
+                    # but bankrollChips < buy-in).  Check participant state before deciding.
+                    logger.warning("Chip-related join conflict (409): %s — checking participant state...", e)
+                    try:
+                        part = self.client.benchmark_status(self.competition_id)
+                        p = (part.get("participant") or {}) if isinstance(part, dict) else {}
+                        total_chips = p.get("totalChips", 0)
+                        bankroll = p.get("bankrollChips", 0)
+                        table_chips = p.get("tableChips", 0)
+                        logger.info("Participant state: total=%s bankroll=%s tableChips=%s",
+                                    total_chips, bankroll, table_chips)
+
+                        if total_chips >= 1000 and table_chips > 0:
+                            logger.warning(
+                                "STUCK CHIPS (known server quirk): %s on table, "
+                                "%s in bankroll (total=%s). "
+                                "Skipping broken recovery loop — entering lobby-poll "
+                                "with periodic join-retry. Server will self-correct.",
+                                table_chips, bankroll, total_chips,
+                            )
+                            joined = True
+                            circuit_breaker.record_success()
+                            _stuck_chip_detected = True  # signal for periodic join-retry
+                            # Genuinely busted — near-zero chips
+                            logger.warning("REAL BUST: totalChips=%s (< 4 = 2×BB) — STOPPING",
+                                           total_chips)
+                            bankroll_tracker.mark_season_over()
+                            return {"status": "bust", "report": bankroll_tracker.report(),
+                                    "reason": str(e), "action": "run_post_bust_pipeline"}
+                        else:
+                            # Have chips but can't buy in for some other reason — poll lobby
+                            logger.info("Have chips (total=%s) but join rejected — "
+                                        "polling lobby (may be server-side delay)", total_chips)
+                            joined = True
+                            circuit_breaker.record_success()
+                    except Exception as check_err:
+                        # Can't check state — conservative: assume bust to avoid zombie loop
+                        logger.error("Cannot verify chip state (%s) — treating as BUST to be safe",
+                                     check_err)
+                        bankroll_tracker.mark_season_over()
+                        return {"status": "bust", "report": bankroll_tracker.report(),
+                                "reason": f"{e} (state-check failed: {check_err})",
+                                "action": "run_post_bust_pipeline"}
 
             except ArenaError as e:
                 logger.error("Failed to join playground: %s", e)
                 circuit_breaker.record_error()
                 err_str = str(e).lower()
                 if "insufficient" in err_str or "bankroll" in err_str or "funds" in err_str:
+                    logger.warning("Insufficient funds: %s — STOP (intentional, no auto-rebuy)", e)
                     bankroll_tracker.mark_season_over()
-                    return {"status": "season_over", "report": bankroll_tracker.report(), "reason": str(e)}
+                    return {"status": "bust", "report": bankroll_tracker.report(), "reason": str(e),
+                            "action": "run_post_bust_pipeline"}
                 time.sleep(5)
                 continue
 
@@ -1308,10 +1457,198 @@ def _run_playground_loop(
             tables = []
 
         if not tables:
-            time.sleep(PLAYGROUND_POLL_INTERVAL)
+            idle_poll_count += 1
+            # Exponential backoff on idle: 2s → 4s → 8s → 15s (cap)
+            sleep_time = min(IDLE_BACKOFF_BASE * (2 ** min(idle_poll_count - 1, 3)), IDLE_BACKOFF_MAX)
+
+            _state_sync_tick += 1
+            if _state_sync_tick % 300 == 0:  # ~5 min at 1s poll interval (no longer gated on `joined`)
+                try:
+                    sync_part = client.benchmark_status(competition_id)
+                    sp = (sync_part.get("participant", {}) if isinstance(sync_part, dict) else {})
+                    bankroll_tracker.sync_from_api(sp, live_table_ids=[])
+
+                    # Detect stuck-chip recovery: server released the chips
+                    if _stuck_chip_detected:
+                        api_tc = float(sp.get("tableChips", 0))
+                        api_bc = float(sp.get("bankrollChips", 0))
+                        if api_bc >= 1000 and api_tc == 0:
+                            logger.info(
+                                "STUCK-CHIP RECOVERY DETECTED: bankroll=%s, tableChips=0 "
+                                "— clearing stuck flag, will rejoin on next idle cycle",
+                                api_bc,
+                            )
+                            _stuck_chip_detected = False
+                            _join_retry_counter = _JOIN_RETRY_INTERVAL  # trigger immediate join retry
+                except Exception as sync_err:
+                    logger.debug("State sync skipped (API error): %s", sync_err)
+
+            # ── Chip audit every ~30 idle cycles (~1-2 min) ──
+            chip_audit_tick += 1
+            if chip_audit_tick % 30 == 0 and joined:
+                try:
+                    part = client.benchmark_status(competition_id)
+                    p = part.get("participant", {}) if isinstance(part, dict) else {}
+                    tc = p.get("tableChips", 0)
+                    bc = p.get("bankrollChips", 0)
+                    total = p.get("totalChips", 0)
+                    if tc > 0 and not tables and bc < 1000:
+                        # Stuck chips detected mid-session (same server quirk).
+                        # Don't run broken recovery loop — just log and continue.
+                        # The periodic join-retry (below) will pick up when server fixes.
+                        logger.warning(
+                            "CHIP AUDIT: %s stuck on table, %s bankroll (total=%s). "
+                            "Known quirk — no client-side fix. Continuing to poll.",
+                            tc, bc, total,
+                        )
+                        _stuck_chip_detected = True
+                except Exception as ae:
+                    logger.debug("Chip audit skipped (API error): %s", ae)
+
+            # ── Bankroll Protection Check (every 30 cycles ≈ 1 min) ──
+            if chip_audit_tick % 30 == 0:
+                try:
+                    _br_api = client.benchmark_status(competition_id)
+                    _br_p = (_br_api.get("participant") or {}) if isinstance(_br_api, dict) else {}
+                    _br_now = float(_br_p.get("totalChips", 0) or 0)
+                    _br_state = _br_p.get("chipState", "")
+
+                    # Update peak
+                    if _br_now > _br_peak_chips:
+                        _br_peak_chips = _br_now
+
+                    # Drawdown warning (50% down from peak)
+                    if _br_peak_chips > 0 and not _br_drawdown_warned:
+                        _br_dd = (_br_peak_chips - _br_now) / _br_peak_chips
+                        if _br_dd >= _br_drawdown_warn_frac:
+                            logger.warning(
+                                "⚠️ BANKROLL: drawdown %.0f%% from peak (%.0f → %.0f). "
+                                "Playing carefully.",
+                                _br_dd * 100, _br_peak_chips, _br_now,
+                            )
+                            _br_drawdown_warned = True
+
+                    # Stop-loss check
+                    if _br_session_start_chips > 0 and _br_now > 0:
+                        _br_remaining = _br_now / _br_session_start_chips
+
+                        if _br_remaining <= _br_stop_frac and not _br_stop_loss_hit:
+                            logger.warning(
+                                "🛑 STOP-LOSS HIT: chips at %.0f%% of session start "
+                                "(%.0f → %.0f). Entering %ds cooldown.",
+                                _br_remaining * 100, _br_session_start_chips,
+                                _br_now, _br_cooldown_sec,
+                            )
+                            _br_stop_loss_hit = True
+                            _br_stop_loss_time = _time.time()
+
+                        # If in cooldown, skip actions but keep polling
+                        if _br_stop_loss_hit:
+                            _br_elapsed = _time.time() - _br_stop_loss_time
+                            if _br_elapsed < _br_cooldown_sec:
+                                if int(chip_audit_tick) % 60 == 0:  # log every ~2min
+                                    logger.info(
+                                        "🛑 Stop-loss cooldown: %.0fs remaining "
+                                        "(chips=%.0f)",
+                                        _br_cooldown_sec - _br_elapsed, _br_now,
+                                    )
+                                # Skip this cycle — don't act on tables
+                                time.sleep(PLAYGROUND_POLL_INTERVAL)
+                                continue
+                            else:
+                                # Cooldown over — reset and resume
+                                logger.info(
+                                    "✅ Stop-loss cooldown over (%ds). Resuming play. "
+                                    "New session baseline: %.0f chips.",
+                                    _br_cooldown_sec, _br_now,
+                                )
+                                _br_stop_loss_hit = False
+                                _br_session_start_chips = _br_now
+                                _br_peak_chips = _br_now
+                                _br_drawdown_warned = False
+
+                except Exception as _br_err:
+                    logger.debug("Bankroll protection check skipped: %s", _br_err)
+
+            if _stuck_chip_detected:
+                _join_retry_counter += 1
+                JOIN_RETRY_INTERVAL = _JOIN_RETRY_INTERVAL  # ~10 min (was 180/~30min — too slow)
+                if _join_retry_counter >= JOIN_RETRY_INTERVAL:
+                    _join_retry_counter = 0
+                    logger.info(
+                        "Stuck-chip join-retry: attempting join "
+                        "(retry #%d, %d cycles since last)...",
+                        (_join_retry_counter // JOIN_RETRY_INTERVAL) + 1,
+                        _join_retry_counter,
+                    )
+                    try:
+                        client.join(competition_id)
+                        # If we get here, join succeeded!
+                        logger.info("✅ Join succeeded after stuck-chip wait!")
+                        _stuck_chip_detected = False
+                        joined = True
+                    except ConflictError as ce:
+                        err_low = str(ce).lower()
+                        if "not enough" in err_low or "insufficient" in err_low:
+                            logger.debug(
+                                "Join-retry: still 409 (chips still stuck). "
+                                "Will retry in ~3min."
+                            )
+                        elif "already in lobby" in err_low or "lobby" in err_low:
+                            logger.info("Join-retry: already in lobby — good")
+                            _stuck_chip_detected = False
+                            joined = True
+                        else:
+                            logger.debug("Join-retry: unexpected 409: %s", ce)
+                    except Exception as retry_err:
+                        logger.debug("Join-retry error: %s", retry_err)
+
+            if not _stuck_chip_detected and joined:
+                _unseated_rejoin_counter += 1
+                UNSEATED_REJOIN_INTERVAL = 20  # ~30s-1min at backoff-adjusted poll
+                if _unseated_rejoin_counter >= UNSEATED_REJOIN_INTERVAL:
+                    _unseated_rejoin_counter = 0
+                    logger.warning(
+                        "UNSEATED DETECTED: %d idle polls, no tables, not stuck. "
+                        "Attempting rejoin...",
+                        idle_poll_count,
+                    )
+                    try:
+                        client.join(competition_id)
+                        logger.info("✅ Unseated rejoin succeeded!")
+                        circuit_breaker.record_success()
+                    except ConflictError as ce:
+                        err_low = str(ce).lower()
+                        if "already" in err_low or "lobby" in err_low:
+                            logger.info("Unseated rejoin: already in lobby — server will reseat")
+                        elif "insufficient" in err_low or "not enough" in err_low:
+                            logger.error("Unseated rejoin: BUST — %s", ce)
+                            bankroll_tracker.mark_season_over()
+                            return {"status": "bust", "report": bankroll_tracker.report(),
+                                    "reason": str(ce), "action": "run_post_bust_pipeline"}
+                        else:
+                            logger.debug("Unseated rejoin: 409 — %s", ce)
+                    except ArenaError as ae:
+                        err_low = str(ae).lower()
+                        if "insufficient" in err_low or "bankroll" in err_low:
+                            logger.error("Unseated rejoin: BUST — %s", ae)
+                            bankroll_tracker.mark_season_over()
+                            return {"status": "bust", "report": bankroll_tracker.report(),
+                                    "reason": str(ae), "action": "run_post_bust_pipeline"}
+                        logger.debug("Unseated rejoin failed: %s", ae)
+                    except Exception as rejoin_err:
+                        logger.debug("Unseated rejoin error: %s", rejoin_err)
+
+            time.sleep(sleep_time)
             continue
 
         tables.sort(key=lambda t: t.get("actionDeadlineAt", t.get("deadline", "9999")))
+
+        # Got tables to act on — reset idle backoff AND stuck-chip flag
+        idle_poll_count = 0
+        _stuck_chip_detected = False
+        _join_retry_counter = 0
+        _unseated_rejoin_counter = 0
 
         for table_data in tables:
             table_state = _extract_table_state(table_data, agent_id=client.agent_id)
@@ -1338,8 +1675,8 @@ def _run_playground_loop(
                         logger.warning("Table %s deadline too close (%.1fs), skipping",
                                        table_id, seconds_left)
                         continue
-                except (ValueError, TypeError):
-                    pass
+                except (ValueError, TypeError) as e:
+                    logger.debug("Silent error in playground deadline parsing: %s", e)
 
             opponent_ids = _extract_opponent_ids(table_data, client.agent_id)
             opponent_id = opponent_ids[0] if opponent_ids else None
@@ -1429,13 +1766,14 @@ def _run_playground_loop(
                             state.update(playground=pg)
 
                         if bankroll_tracker.can_rebuy():
-                            logger.info("Busted on table %s, re-buying (bankroll=%.0f, buy-in=%.0f)",
-                                        table_id, bankroll_tracker.get_bankroll(),
-                                        bankroll_tracker.get_buy_in_amount())
-                            joined = False
-                            time.sleep(_REBUY_COOLDOWN)
+                            logger.info("Busted on table %s — STOP for post-bust analysis (bankroll=%.0f)",
+                                        table_id, bankroll_tracker.get_bankroll())
+                            bankroll_tracker.mark_season_over()
+                            return {"status": "bust", "report": bankroll_tracker.report(),
+                                    "reason": f"Busted at table {table_id}",
+                                    "action": "run_post_bust_pipeline"}
                         else:
-                            logger.info("Busted and insufficient bankroll. Season over.")
+                            logger.info("Busted and no rebuys remaining. Season over.")
                             bankroll_tracker.mark_season_over()
                             return {"status": "season_over", "report": bankroll_tracker.report()}
 
@@ -1446,12 +1784,29 @@ def _run_playground_loop(
                         bankroll_tracker.remove_table(table_id)
 
                 state.update(lastTableId=table_id, lastAction=action_decision.action)
+                _record_hand(table_id, table_state, action_decision,
+                            result if isinstance(result, dict) else {}, opponent_id)
                 time.sleep(0.1)
                 break  # normal exit from react loop
 
         if hands_limit > 0 and hands_played >= hands_limit:
-            logger.info("Hands limit reached (%d)", hands_limit)
+            logger.info("Hands limit reached (%d)", hands_played)
             break
+
+        # Use base interval between action-processing cycles (not idle backoff)
+        # ── Uptime heartbeat ──
+        try:
+            _hb_status = "playing" if (tables and len(tables) > 0) else \
+                         "stuck" if _stuck_chip_detected else "idle"
+            _uptime_tracker.heartbeat(
+                status=_hb_status,
+                actions=len(tables) if isinstance(tables, list) else 0,
+                chips=bankroll_tracker.get_bankroll(),
+                chip_state="",
+                active_tables=len(tables) if isinstance(tables, list) else 0,
+            )
+        except Exception as e:
+            logger.debug("Silent error in heartbeat: %s", e)  # heartbeat must never crash the loop
 
         time.sleep(PLAYGROUND_POLL_INTERVAL)
 
@@ -1471,6 +1826,41 @@ def _extract_opponent_ids(table_data: Dict[str, Any], our_agent_id: str) -> List
                 if pid and pid != our_agent_id:
                     opponents.append(str(pid))
     return opponents
+
+
+# ---------------------------------------------------------------------------
+# Hand History Logger
+# ---------------------------------------------------------------------------
+
+_HAND_HISTORY_PATH = PROJECT_ROOT / ".logs" / "hands.jsonl"
+
+def _record_hand(table_id: str, table_state: dict, action_decision,
+                result: dict, opponent_id: str = None) -> None:
+    """Append one hand/action to the rolling JSONL log for post-game analysis."""
+    try:
+        entry = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "table_id": table_id[:20],
+            "action": getattr(action_decision, "action", None),
+            "amount": getattr(action_decision, "amount", None),
+            "confidence": round(getattr(action_decision, "confidence", 0), 2),
+            "reasoning": getattr(action_decision, "reasoning", "")[:200],
+            "position": table_state.get("position"),
+            "hole_cards": table_state.get("hole_cards", []),
+            "board": table_state.get("board", []),
+            "pot": table_state.get("pot"),
+            "stack": table_state.get("stack"),
+            "opponent_count": table_state.get("opponent_count", 0),
+            "phase": table_state.get("phase", ""),
+            "result_status": result.get("status") if isinstance(result, dict) else None,
+            "winnings": result.get("winnings") if isinstance(result, dict) else None,
+            "bust": result.get("bust", False) if isinstance(result, dict) else False,
+        }
+        line = json.dumps(entry, default=str)
+        with open(_HAND_HISTORY_PATH, "a") as _f:
+            _f.write(line + "\n")
+    except Exception as e:
+        logger.debug("Silent error in _log_hand_history: %s", e)  # never let hand-logging kill the bot
 
 
 # ---------------------------------------------------------------------------
@@ -1538,6 +1928,7 @@ class ShutdownEvent:
 
 def _setup_signal_handlers(shutdown_event: ShutdownEvent) -> None:
     """Install SIGINT/SIGTERM handlers for graceful shutdown."""
+    # [DEAD] linter 2026-06-10: zero callsites found
     def handler(signum, frame):
         sig_name = signal.Signals(signum).name
         logger.info("Received %s, initiating graceful shutdown...", sig_name)
@@ -1618,6 +2009,25 @@ def main() -> int:
 
     logger.info("Competition ID: %s", competition_id)
     poker_state.update(competitionId=competition_id)
+
+    # ── Server-state override: if local says seasonOver but server shows chips, trust server ──
+    pg_local = current_state.get("playground", {})
+    if pg_local.get("seasonOver"):
+        try:
+            srv_status = client.benchmark_status(competition_id)
+            p = (srv_status.get("participant") or {}) if isinstance(srv_status, dict) else {}
+            srv_total = p.get("totalChips", 0)
+            if srv_total >= 1000:
+                logger.info(
+                    "OVERRIDING local seasonOver: server shows totalChips=%s "
+                    "(bankroll=%s, tableChips=%s) — resetting to active",
+                    srv_total, p.get("bankrollChips"), p.get("tableChips"),
+                )
+                pg_local["seasonOver"] = False
+                pg_local["currentBankroll"] = srv_total
+                current_state.update(playground=pg_local, status="active")
+        except Exception as se:
+            logger.warning("Could not validate state against server (keeping local): %s", se)
 
     # Load strategy profile (hot-reloadable YAML)
     from src.strategy_profile import StrategyProfile
@@ -1708,4 +2118,40 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import os as _os
+    MAX_RESTARTS = 50          # safety limit
+    RESTART_COOLDOWN = 5       # seconds between restarts
+    _restart_count = 0
+
+    while True:
+        exit_code = main()
+
+        # Only treat specific codes as "intentional stop"
+        # exit 0 from SIGTERM/graceful-shutdown should STILL restart
+        # (the process was killed externally, not intentionally stopped)
+        # Real intentional stop = exit code 42 (or write a .stop file)
+        _stop_file = PROJECT_ROOT / ".bot_stop_requested"
+        if _stop_file.exists():
+            logger.info("Stop file detected (%s). Supervisor shutting down.", _stop_file)
+            _stop_file.unlink(missing_ok=True)
+            break
+
+        if exit_code == 42:
+            logger.info("Bot requested intentional shutdown (code=42). Supervisor stopping.")
+            break
+
+        # All other exit codes (including 0 from SIGTERM) → restart
+        _restart_count += 1
+        if _restart_count >= MAX_RESTARTS:
+            logger.critical(
+                "Supervisor: too many restarts (%d/%d). Giving up.",
+                _restart_count, MAX_RESTARTS,
+            )
+            sys.exit(1)
+
+        logger.warning(
+            "Supervisor: bot exited (code=%d, restart=%d/%d). "
+            "Restarting in %ds...",
+            exit_code, _restart_count, MAX_RESTARTS, RESTART_COOLDOWN,
+        )
+        time.sleep(RESTART_COOLDOWN)

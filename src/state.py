@@ -253,8 +253,8 @@ class _FileLock:
         # Best-effort cleanup of lock file
         try:
             os.unlink(str(self._lock_path))
-        except OSError:
-            pass
+        except OSError as e:
+            logger.debug("Silent error in lock cleanup: %s", e)
         return False
 
 
@@ -389,6 +389,61 @@ class BankrollTracker:
     def get_active_tables(self) -> list[str]:
         return self._pg().get("activeTableIds", [])
 
+    # -- API Ground Truth Sync -----------------------------------------------
+
+    def sync_from_api(self, api_participant: dict, live_table_ids: list[str] | None = None) -> dict[str, Any]:
+        """Overwrite local cache with API ground truth.
+
+        Call this periodically (e.g., every 5 min) with the participant object
+        from ``GET /api/arena/texas/pending-actions``  and the current list of
+        table IDs from the same response's ``tables`` field.
+
+        This is the single defence against the local arithmetic drift that has
+        caused repeated "stale state" incidents:  ``currentBankroll`` is set
+        from ``bankrollChips`` (server source of truth) instead of relying on
+        local buy-in / win subtraction, and ``activeTableIds`` is replaced with
+        the live table list instead of accumulating zombie entries.
+
+        Returns the updated playground dict.
+        """
+        pg = self._pg()
+
+        # 1. Bankroll from API (source of truth)
+        api_bankroll = float(api_participant.get("bankrollChips", pg["currentBankroll"]))
+        api_total = float(api_participant.get("totalChips", api_bankroll))
+        api_hands = int(api_participant.get("totalHands", 0))
+
+        old_bankroll = pg["currentBankroll"]
+        drift = abs(old_bankroll - api_bankroll)
+        if drift > 1.0:  # more than 1-chip rounding difference
+            logger.warning(
+                "STATE SYNC: bankroll drifted — local=%.0f, API=%.0f (Δ=%.0f). "
+                "Overwriting with API ground truth.",
+                old_bankroll, api_bankroll, drift,
+            )
+
+        # 2. Active tables from live response (not accumulated garbage)
+        old_table_count = len(pg.get("activeTableIds", []))
+        new_tables = live_table_ids if live_table_ids is not None else pg.get("activeTableIds", [])
+        if len(new_tables) != old_table_count:
+            logger.debug(
+                "STATE SYNC: activeTables %d → %d (pruned %d zombie entries)",
+                old_table_count, len(new_tables), max(0, old_table_count - len(new_tables)),
+            )
+
+        pg["currentBankroll"] = api_bankroll
+        pg["activeTableIds"] = new_tables
+
+        # 3. Derive buy-ins-spent from totalWinnings math (best-effort)
+        # totalChips = startingBankroll - totalBuyInCost + totalWinnings
+        # We don't want to break existing accounting, just fix the big numbers.
+        # Store the API total so reporters can use it.
+        pg["_apiTotalChips"] = api_total
+        pg["_apiTotalHands"] = api_hands
+
+        self._state.update(playground=pg)
+        return pg
+
     # -- Reporting --
 
     def report(self) -> dict[str, Any]:
@@ -404,7 +459,7 @@ class BankrollTracker:
         buy_in = pg["buyInAmount"]
         if buy_in > 0:
             buy_ins_remaining = int(current / buy_in)
-        return {
+        r = {
             "startingBankroll": starting,
             "currentBankroll": current,
             "profitLoss": profit,
@@ -417,3 +472,9 @@ class BankrollTracker:
             "buyInsRemaining": buy_ins_remaining,
             "seasonOver": pg["seasonOver"],
         }
+        # Include API ground truth if a recent sync populated it
+        if "_apiTotalChips" in pg:
+            r["_apiTotalChips"] = pg["_apiTotalChips"]
+            r["_apiTotalHands"] = pg.get("_apiTotalHands", 0)
+            r["_apiBankroll"] = pg["currentBankroll"]  # synced value
+        return r
