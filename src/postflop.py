@@ -242,6 +242,9 @@ class PipelineContext:
     # S2: Multi-street check-raise trap
     trap_active: bool = False          # Called flop with strong hand OOP, trap on turn
 
+    # T3: Opponent type for variance scaling
+    _opponent_type: Any = None         # OpponentType enum or string from tracker
+
     # Strategy profile for parameterized thresholds
     _profile: Any = None
 
@@ -348,6 +351,9 @@ def decide_postflop(
         profile = StrategyProfile()
     ctx._profile = profile
     ctx._table_state = table_state
+
+    # T3: Extract opponent type from table_state (set by decision_engine)
+    ctx._opponent_type = table_state.get("_opponent_type", None)
 
     # Set absolute deadline as a monotonic timestamp for easy checking
     if deadline_ms is not None and deadline_ms > 0:
@@ -958,7 +964,10 @@ def _stage_select_action(
     strength = ctx.relative_strength
 
     # Bluff probability (near-zero against calling stations)
-    bluff_base_prob = _bluff_probability(street, num_players, is_wet, profile=ctx._profile)
+    # T3: Pass opponent_type for per-opponent-type bluff modifier
+    _opp_type = getattr(ctx, '_opponent_type', None)
+    bluff_base_prob = _bluff_probability(street, num_players, is_wet, profile=ctx._profile,
+                                          opponent_type=_opp_type)
     ctx.bluff_triggered = random.random() < bluff_base_prob
 
     # V10 DIAGNOSTIC: Log bluff probability for debugging 0% bluff issue
@@ -1857,12 +1866,30 @@ def _get_call_threshold(profile: Any, key: str, default: float) -> float:
 
 
 def _bluff_probability(street: str, num_players: int, is_wet: bool,
-                       profile: Any = None) -> float:
+                       profile: Any = None,
+                       opponent_type: Any = None) -> float:
     """Calculate bluff probability based on context.
 
     Uses profile.postflop_bluff_prob() when available, otherwise falls back
     to the near-zero station-adjusted heuristic.
+
+    T3: Applies small opponent-type-dependent additive modifier in [-0.05, +0.05].
+    Enforces a minimum bluff floor of 5% (0.05) regardless of opponent type.
+    V9 proved that 0% bluff vs stations drove +243 → -47 bb/100 regression.
+
+    Args:
+        street: Current street ("flop", "turn", "river").
+        num_players: Number of active players.
+        is_wet: Whether board texture is wet.
+        profile: StrategyProfile for base probability lookup.
+        opponent_type: T3 — OpponentType enum or string name for
+            type-aware bluff modifier.
+
+    Returns:
+        Bluff probability in [0.05, 1.0] range (floor at 5%).
     """
+    BLUFF_FLOOR = 0.05  # T3: Minimum 5% bluff — never go to zero
+
     if profile is not None:
         heads_up = num_players <= 2
         prob = profile.postflop_bluff_prob(
@@ -1871,18 +1898,114 @@ def _bluff_probability(street: str, num_players: int, is_wet: bool,
         )
         # Multiway: zero bluffing — no fold equity
         if num_players >= 3:
-            return 0.00
-        return prob
+            return max(BLUFF_FLOOR, 0.00)
+
+        # T3: Apply opponent-type bluff modifier
+        if opponent_type is not None:
+            opp_mod = _get_opponent_bluff_modifier(opponent_type, profile)
+            prob += opp_mod
+
+        # T3: Enforce bluff floor of 5%
+        return max(BLUFF_FLOOR, min(1.0, prob))
 
     # Fallback heuristic (station-adjusted, near-zero)
     base = 0.02
     street_mult = {"flop": 1.5, "turn": 0.8, "river": 0.2}
     base *= street_mult.get(street, 1.0)
     if num_players >= 3:
-        return 0.00
+        return max(BLUFF_FLOOR, 0.00)
     if is_wet:
-        return 0.00
-    return max(0.00, min(0.05, base))
+        return max(BLUFF_FLOOR, 0.00)
+    return max(BLUFF_FLOOR, min(1.0, base))
+
+
+# T3: Opponent-type bluff modifiers (ADDITIVE to base bluff probability)
+# All values in [-0.05, +0.05] range — these are nudges, not overhauls.
+_T3_DEFAULT_BLUFF_MODIFIERS = {
+    "CALLING_STATION": -0.02,   # Bluff less vs stations (but floor at 5%!)
+    "ROCK":            +0.03,   # Bluff more vs rocks — they fold too much
+    "MANIAC":          -0.04,   # Bluff much less vs maniacs — they call light
+    "TAG":             +0.00,   # Balanced baseline
+    "LAG":             -0.01,   # Slightly less vs LAGs — they play back
+    "UNKNOWN":         +0.00,   # No data — baseline
+}
+
+
+def _get_opponent_bluff_modifier(opponent_type: Any, profile: Any = None) -> float:
+    """Get the T3 bluff frequency modifier for an opponent type.
+
+    Reads from profile's opponent_type_modifiers.bluff.* section first,
+    falls back to built-in defaults. All values clamped to [-0.05, +0.05].
+
+    Args:
+        opponent_type: OpponentType enum or string name.
+        profile: StrategyProfile for custom modifier lookup.
+
+    Returns:
+        Additive modifier in [-0.05, +0.05].
+    """
+    # Convert to uppercase string key
+    try:
+        type_name = getattr(opponent_type, 'name', str(opponent_type))
+        type_name = str(type_name).upper()
+    except Exception:
+        type_name = str(opponent_type).upper()
+
+    # Try profile first (T3 YAML config)
+    if profile is not None:
+        try:
+            profile_mods = profile.get("opponent_type_modifiers.bluff", None)
+            if isinstance(profile_mods, dict) and type_name in profile_mods:
+                val = float(profile_mods[type_name])
+                return max(-0.05, min(0.05, val))
+        except Exception:
+            pass
+
+    # Fall back to built-in defaults
+    return _T3_DEFAULT_BLUFF_MODIFIERS.get(type_name, 0.0)
+
+
+def _get_opponent_sizing_modifier(opponent_type: Any, profile: Any = None) -> float:
+    """Get the T3 bet sizing multiplier modifier for an opponent type.
+
+    Returns a MULTIPLICATIVE modifier (1.0 = no change) for value bet sizing.
+    Reads from profile's opponent_type_modifiers.sizing.* section first,
+    falls back to built-in defaults. All values clamped to [0.95, 1.05].
+
+    Args:
+        opponent_type: OpponentType enum or string name.
+        profile: StrategyProfile for custom modifier lookup.
+
+    Returns:
+        Multiplicative sizing modifier in [0.95, 1.05].
+    """
+    # Convert to uppercase string key
+    try:
+        type_name = getattr(opponent_type, 'name', str(opponent_type))
+        type_name = str(type_name).upper()
+    except Exception:
+        type_name = str(opponent_type).upper()
+
+    # Try profile first (T3 YAML config)
+    if profile is not None:
+        try:
+            profile_mods = profile.get("opponent_type_modifiers.sizing", None)
+            if isinstance(profile_mods, dict) and type_name in profile_mods:
+                val = float(profile_mods[type_name])
+                return max(0.95, min(1.05, val))
+        except Exception:
+            pass
+
+    # Built-in defaults for sizing (MULTIPLICATIVE, range [0.95, 1.05])
+    _T3_DEFAULT_SIZING_MODIFIERS = {
+        "CALLING_STATION": 1.04,   # Bigger value bets — stations call with worse
+        "ROCK":            0.97,   # Smaller — rocks only continue strong
+        "MANIAC":          1.02,   # Slightly bigger — maniacs pay off light
+        "TAG":             1.00,   # Balanced baseline
+        "LAG":             1.01,   # Slightly bigger
+        "UNKNOWN":         1.00,   # No data — baseline
+    }
+    return _T3_DEFAULT_SIZING_MODIFIERS.get(type_name, 1.00)
 
 
 def _validate_action(action: str, allowed_actions: list, current_bet: float) -> str:

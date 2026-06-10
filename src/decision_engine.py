@@ -607,6 +607,11 @@ class DecisionEngine:
         # --- Normal postflop pipeline (SPR >= 3) ---
         from src import postflop as postflop_mod  # lazy import to avoid circular
         try:
+            # T3: Determine opponent type for variance scaling and inject into table_state
+            _opp_type = self._resolve_opponent_type(opponent_id) if opponent_id else None
+            if _opp_type is not None:
+                table_state["_opponent_type"] = _opp_type
+
             # Postflop module returns a Decision directly
             decision = postflop_mod.decide_postflop(table_state, profile=self._profile)
 
@@ -698,31 +703,63 @@ class DecisionEngine:
 
         Routes to the jam_fold module which implements binary
         jam-or-fold logic (no intermediate sizing).
+
+        T3: Determines opponent_type from exploit_table or OpponentTracker
+        and passes it through for per-opponent-type threshold adjustment.
         """
+        # T3: Determine opponent type (OpponentType enum) for variance scaling
+        opponent_type = None  # Default: no type-specific modifier
+
         # Determine if opponent is a station — check exploit_table first
         is_station = False  # Default: don't assume station (was True hardcoded)
         if opponent_id and opponent_id in self._exploit_table:
             bot_entry = self._exploit_table[opponent_id]
             bot_type_str = bot_entry.get("type", "UNKNOWN")
             is_station = bot_type_str == "STATION"
+            # T3: Map panel bot type to OpponentType
+            try:
+                from src.opponent_tracker import OpponentType
+                _type_map = {
+                    "STATION": OpponentType.CALLING_STATION,
+                    "ROCK": OpponentType.ROCK,
+                    "MANIAC": OpponentType.MANIAC,
+                    "TAG": OpponentType.TAG,
+                    "LAG": OpponentType.LAG,
+                }
+                opponent_type = _type_map.get(bot_type_str, OpponentType.UNKNOWN)
+            except Exception:
+                pass
         elif opponent_id:
             stats = self._tracker.get_stats(opponent_id)
             if stats and stats.hands_played >= 10:
                 # Use tracked opponent type
-                opp_type = self._tracker.classify_opponent(opponent_id)
-                is_station = opp_type == OpponentType.CALLING_STATION
+                opponent_type = self._tracker.classify(opponent_id)
+                is_station = opponent_type == OpponentType.CALLING_STATION
             else:
                 # No data yet — assume station for Eval S1 panel
                 is_station = True
+                try:
+                    from src.opponent_tracker import OpponentType
+                    opponent_type = OpponentType.CALLING_STATION
+                except Exception:
+                    opponent_type = None
         else:
             # No opponent ID — assume station for Eval S1 panel
             is_station = True
+            try:
+                from src.opponent_tracker import OpponentType
+                opponent_type = OpponentType.CALLING_STATION
+            except Exception:
+                opponent_type = None
 
         try:
             # Build JamFoldConfig from profile when available
             from src.jam_fold import JamFoldConfig
             cfg = JamFoldConfig.from_profile(self._profile) if self._profile else JamFoldConfig()
-            jf_decision = jam_or_fold(table_state, is_station=is_station, config=cfg)
+            jf_decision = jam_or_fold(
+                table_state, is_station=is_station, config=cfg,
+                opponent_type=opponent_type,  # T3: pass opponent type
+            )
             logger.info(
                 "Jam-or-fold: SPR %.1f, EHS %.2f, threshold %.2f -> %s (%s)",
                 jf_decision.spr, jf_decision.effective_ehs,
@@ -863,6 +900,45 @@ class DecisionEngine:
             # 3bet or bigger
             return preflop_mod.PotState.FACING_3BET
 
+    def _resolve_opponent_type(self, opponent_id: str) -> Any:
+        """T3: Resolve OpponentType for a given opponent.
+
+        Uses the same resolution logic as _decide_jam_fold:
+        1. Check exploit_table bot type mapping
+        2. Use tracker.classify() for known opponents
+        3. Default to CALLING_STATION for unknown
+
+        Returns the OpponentType enum value or None if unresolvable.
+        """
+        try:
+            from src.opponent_tracker import OpponentType
+            # Check exploit table first (bot type → OpponentType)
+            if self._exploit_table is not None and opponent_id in self._exploit_table:
+                et = self._exploit_table[opponent_id]
+                # [T3 fix] exploit_table entries are dicts, not objects — use .get() not getattr
+                bot_type_str = et.get("type", "UNKNOWN") if isinstance(et, dict) else getattr(et, "type", "UNKNOWN")
+                _type_map = {
+                    "STATION": OpponentType.CALLING_STATION,
+                    "ROCK": OpponentType.ROCK,
+                    "MANIAC": OpponentType.MANIAC,
+                    "TAG": OpponentType.TAG,
+                    "LAG": OpponentType.LAG,
+                }
+                resolved = _type_map.get(str(bot_type_str).upper())
+                if resolved is not None:
+                    return resolved
+
+            # Use tracker classification for known opponents
+            if self._tracker is not None and hasattr(self._tracker, "classify"):
+                opp_type = self._tracker.classify(opponent_id)
+                if opp_type != OpponentType.UNKNOWN:
+                    return opp_type
+
+            # Default: CALLING_STATION (conservative — wider jams, less bluff)
+            return OpponentType.CALLING_STATION
+        except Exception:
+            return None
+
     def _apply_bet_sizing(
         self,
         decision: Decision,
@@ -890,6 +966,9 @@ class DecisionEngine:
 
             spr = table_state.get("spr", (my_stack / pot) if pot > 0 else 999.0)
 
+            # T3: Include opponent_type for sizing modifier
+            _opp_type = table_state.get("_opponent_type", None)
+
             situation = {
                 "street": table_state.get("street", "flop"),
                 "pot_size": pot,
@@ -904,6 +983,7 @@ class DecisionEngine:
                 "bb": bb,
                 "position": table_state.get("position", "MP"),
                 "invested_ratio": table_state.get("invested_ratio", 0.0),
+                "opponent_type": _opp_type,  # T3: pass through for sizing
             }
 
             sized_amount = bet_sizing.choose_size(situation, min_raise, max_raise, profile=self._profile)

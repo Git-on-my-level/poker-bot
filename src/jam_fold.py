@@ -32,18 +32,48 @@ Thresholds (T1-adjusted):
     than bloating the pot and getting shown down.
   - SPR >= 3.0: jam-or-fold does NOT apply (use normal postflop pipeline)
 
-Against calling stations (WTSD 91%+), jam_threshold is further lowered
-by station_threshold_modifier (-0.03 default) because stations call wider,
-meaning we need less equity to get all-in profitably.
+T3: Opponent-Type Variance Scaling
+-----------------------------------
+Small opponent-type-dependent nudges to jam thresholds. These are ADDITIVE
+modifiers on top of T1 base thresholds. All modifiers are in [-0.05, +0.05].
+
+CRITICAL COMMITTEE CORRECTION: Station jam modifier must be NEGATIVE (-0.03).
+Stations call with WORSE hands than other opponents. When you jam and get
+called by a station, your realized equity is HIGHER (they're calling with
+hands you beat). V9 proved suppressing aggression vs stations drove regression.
+
+Per-opponent-type jam modifiers (T3):
+  - CALLING_STATION: -0.03  (WIDER jams — stations pay off with worse)
+  - ROCK:            +0.02  (tighter — rocks only continue with strong hands)
+  - MANIAC:          +0.03  (tighter — maniacs call/raise very light)
+  - TAG:             +0.00  (balanced baseline)
+  - LAG:             +0.01  (slightly tighter — LAGs play back aggressively)
+  - UNKNOWN:         +0.00  (no data — use T1 baseline)
+
+The legacy station_threshold_modifier field is kept for backward compat;
+when opponent_type_modifiers are configured, they take precedence.
 """
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.hand_eval import HandEvaluator, HandTier, RankCategory
+
+# Import OpponentType for type-aware modifiers (T3)
+try:
+    from src.opponent_tracker import OpponentType
+except ImportError:
+    # Fallback enum for when opponent_tracker isn't available
+    class OpponentType:
+        CALLING_STATION = "CALLING_STATION"
+        ROCK = "ROCK"
+        MANIAC = "MANIAC"
+        TAG = "TAG"
+        LAG = "LAG"
+        UNKNOWN = "UNKNOWN"
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +90,10 @@ class JamFoldConfig:
     committee-corrected targets for variance reduction. These replace
     the original defaults (0.55 ultra-low, 0.60 normal) with slightly
     tighter thresholds that reduce variance without folding TPGK.
+
+    T3 (Opponent-Type Variance Scaling): Per-opponent-type jam threshold
+    modifiers that nudge the T1 base thresholds based on opponent classification.
+    All modifiers are in [-0.05, +0.05] range — these are nudges, not overhauls.
     """
     # SPR thresholds
     spr_threshold: float = 3.0       # activate jam-or-fold when SPR < this
@@ -72,9 +106,21 @@ class JamFoldConfig:
     jam_threshold_ultra_low: float = 0.57  # EHS threshold for SPR < spr_ultra_low
                                            # was 0.55 → 0.57 (+0.02, midpoint of 0.56-0.58)
 
-    # Station adjustment: lower threshold since stations call wider,
-    # meaning we get more value when we jam good hands
+    # Legacy station adjustment (T1) — kept for backward compat
+    # When opponent_type_modifiers are set, those take precedence
     station_threshold_modifier: float = -0.03  # lower by 3% vs stations
+
+    # T3: Per-opponent-type jam threshold modifiers (ADDITIVE to base threshold)
+    # Key = opponent type name, value = modifier in [-0.05, +0.05]
+    # Negative = WIDER jams (lower threshold), Positive = TIGHTER jams (higher threshold)
+    opponent_type_jam_modifiers: Dict[str, float] = field(default_factory=lambda: {
+        "CALLING_STATION": -0.03,   # WIDER — stations call with worse hands
+        "ROCK":            +0.02,   # tighter — rocks fold too much
+        "MANIAC":          +0.03,   # tighter — maniacs call/raise light
+        "TAG":             +0.00,   # balanced baseline
+        "LAG":             +0.01,   # slightly tighter — LAGs play back
+        "UNKNOWN":         +0.00,   # no data — baseline
+    })
 
     # Minimum equity to call a bet (even if not jamming)
     # At low SPR we're priced in more often
@@ -98,10 +144,15 @@ class JamFoldConfig:
         Reads jam_fold.* keys from the profile, falling back to T1-adjusted
         dataclass defaults when a key is absent.  Fallbacks use the
         committee-corrected targets (0.57 ultra-low, 0.58 normal).
+
+        T3: Also reads opponent_type_modifiers.jam.* keys from the profile
+        if the opponent_type_modifiers section exists.
         """
         if profile is None:
             return cls()
-        return cls(
+
+        # Build base config from jam_fold.* keys
+        cfg = cls(
             spr_threshold=profile.get("jam_fold.spr_threshold", 3.0),
             spr_ultra_low=profile.get("jam_fold.spr_ultra_low", 2.0),
             jam_threshold_default=profile.get("jam_fold.jam_threshold_default", 0.58),
@@ -114,6 +165,57 @@ class JamFoldConfig:
             allow_draw_call=profile.get("jam_fold.allow_draw_call", True),
             mc_simulations=profile.get("jam_fold.mc_simulations", 200),
         )
+
+        # T3: Load opponent-type jam modifiers from profile if available
+        opp_mods = cfg.opponent_type_jam_modifiers.copy()
+        try:
+            profile_mods = profile.get("opponent_type_modifiers.jam", None)
+            if isinstance(profile_mods, dict):
+                for opp_type, modifier in profile_mods.items():
+                    # Clamp to valid range [-0.05, +0.05]
+                    clamped = max(-0.05, min(0.05, float(modifier)))
+                    opp_mods[str(opp_type).upper()] = clamped
+                cfg.opponent_type_jam_modifiers = opp_mods
+        except Exception:
+            pass  # Keep defaults if profile read fails
+
+        return cfg
+
+    def get_jam_modifier(self, opponent_type: Any = None) -> float:
+        """Get the jam threshold modifier for a given opponent type.
+
+        T3: Returns per-opponent-type additive modifier in [-0.05, +0.05].
+        Falls back to legacy station_threshold_modifier for backward compat
+        when no opponent type is provided or when called with is_station=True.
+
+        Args:
+            opponent_type: An OpponentType enum value, or string name,
+                           or None (uses UNKNOWN modifier = 0.0).
+
+        Returns:
+            Additive modifier to apply to the base jam threshold.
+        """
+        if opponent_type is None:
+            return 0.0
+
+        # Convert enum or string to uppercase key
+        try:
+            # Handle enum values (has .name attribute)
+            type_name = getattr(opponent_type, 'name', str(opponent_type))
+            type_name = str(type_name).upper()
+        except Exception:
+            type_name = str(opponent_type).upper()
+
+        modifier = self.opponent_type_jam_modifiers.get(type_name)
+        if modifier is not None:
+            return modifier
+
+        # Fallback: check if it's a station-like type for legacy compat
+        if type_name == "CALLING_STATION" or type_name == "STATION":
+            return self.station_threshold_modifier
+
+        # Unknown type — no modifier
+        return 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -156,13 +258,20 @@ def is_jam_fold_zone(spr: float, config: Optional[JamFoldConfig] = None) -> bool
 def compute_jam_threshold(
     spr: float,
     is_station: bool = False,
+    opponent_type: Any = None,
     config: Optional[JamFoldConfig] = None,
 ) -> float:
     """Compute the jam threshold based on SPR and opponent type.
 
+    T1: Uses SPR-aware base thresholds (0.57 ultra-low, 0.58 normal).
+    T3: Applies per-opponent-type additive modifier in [-0.05, +0.05].
+
     Args:
         spr: Current Stack-to-Pot Ratio.
-        is_station: True if opponent is a calling station (WTSD 91%+).
+        is_station: Legacy flag — True if opponent is a calling station.
+            Used as fallback when opponent_type is None.
+        opponent_type: T3 — OpponentType enum or string name for
+            type-aware modifier selection. Takes precedence over is_station.
         config: Optional configuration override.
 
     Returns:
@@ -175,8 +284,11 @@ def compute_jam_threshold(
     else:
         threshold = cfg.jam_threshold_default
 
-    # Station adjustment: lower threshold since stations pay off more
-    if is_station:
+    # T3: Apply opponent-type modifier if provided
+    if opponent_type is not None:
+        threshold += cfg.get_jam_modifier(opponent_type)
+    # Legacy: station adjustment for backward compat
+    elif is_station:
         threshold += cfg.station_threshold_modifier
 
     return max(0.0, threshold)
@@ -252,11 +364,15 @@ def jam_or_fold(
     table_state: Dict[str, Any],
     is_station: bool = True,
     config: Optional[JamFoldConfig] = None,
+    opponent_type: Any = None,
 ) -> JamFoldDecision:
     """Make a jam-or-fold decision for low SPR situations.
 
     This is the main entry point. It should be called ONLY when
     SPR < 3 (checked by the decision engine before calling).
+
+    T3: Accepts opponent_type for per-opponent-type threshold adjustment.
+    When opponent_type is provided, it takes precedence over is_station.
 
     Args:
         table_state: Dict with keys:
@@ -269,8 +385,9 @@ def jam_or_fold(
             - max_raise: maximum raise amount (stack cap)
             - num_players: number of active players
             - allowed_actions: list of allowed action strings
-        is_station: True if opponent is a calling station.
+        is_station: Legacy — True if opponent is a calling station.
         config: Optional configuration override.
+        opponent_type: T3 — OpponentType enum or string name.
 
     Returns:
         JamFoldDecision with action, amount, and reasoning.
@@ -294,8 +411,8 @@ def jam_or_fold(
     # Compute SPR
     spr = compute_spr(my_stack, pot)
 
-    # Compute jam threshold
-    jam_threshold = compute_jam_threshold(spr, is_station, cfg)
+    # Compute jam threshold (T3: uses opponent_type when available)
+    jam_threshold = compute_jam_threshold(spr, is_station, opponent_type, cfg)
 
     # Estimate hand strength
     ehs = estimate_ehs(

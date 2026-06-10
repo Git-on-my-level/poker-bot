@@ -183,6 +183,10 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
     - Nut advantage multiplier for strong value bets
     - Showdown value sizing (A-high) at 25-33% pot
     - Range advantage c-bet at 80%+ pot on dry boards
+
+    T3: Applies small opponent-type-dependent multiplicative modifier to
+    value bet sizing in [0.95, 1.05] range. Extracted from situation dict's
+    'opponent_type' key (set by decision_engine).
     """
     street = situation.get("street", "flop")
     hand_strength = situation.get("hand_strength", 0.5)
@@ -195,6 +199,9 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
     is_overbet = situation.get("is_overbet", False)
     is_showdown_value = situation.get("is_showdown_value", False)
     range_advantage = situation.get("range_advantage", False)
+
+    # T3: Extract opponent type for sizing modifier
+    opponent_type = situation.get("opponent_type", None)
 
     # Read sizing fractions from profile when available
     bluff_frac = profile.get("postflop.sizing.bluff_frac", 0.33) if profile else 0.33
@@ -346,6 +353,17 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
     nut_mult = _nut_advantage_multiplier(situation)
     if nut_mult > 1.0:
         size *= nut_mult
+
+    # T3: Apply opponent-type sizing modifier (multiplicative, [0.95, 1.05])
+    if is_value and opponent_type is not None:
+        try:
+            # Import from postflop where the helper lives (avoids circular deps)
+            from src.postflop import _get_opponent_sizing_modifier
+            sizing_mod = _get_opponent_sizing_modifier(opponent_type, profile)
+            if sizing_mod != 1.0:
+                size *= sizing_mod
+        except Exception:
+            pass  # Silently skip if import/helper fails
 
     # T2: Apply position-aware sizing to main (non-early-return) value path
     size = _apply_position(size, is_val=True, is_blf=False)

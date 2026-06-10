@@ -274,5 +274,32 @@ panel_exploits:
     steal_width: 1.8
   tight_folder:
     bluff_freq_modifier: 2.0
-    description: "Tight folders \u2014 max bluffs, very thin value"
+    description: "Tight folders — max bluffs, very thin value"
     value_sizing_multiplier: 0.65
+
+# T3: Opponent-Type Variance Scaling (committee-corrected)
+# Small nudges (-0.05 to +0.05) on top of existing logic.
+# Station jam modifier is NEGATIVE (wider jams) — V9 proved suppressing aggression
+# vs stations caused +243 → -47 bb/100 regression.
+opponent_type_modifiers:
+  jam:
+    CALLING_STATION: -0.03   # WIDER jams — stations call with worse hands
+    ROCK: +0.02              # Tighter jams — rocks only call with strong hands
+    MANIAC: +0.03            # Tighter jams — maniacs 3bet wide, avoid flips
+    TAG: 0.00                # Baseline
+    LAG: +0.01               # Slightly tighter
+    UNKNOWN: 0.00             # Baseline
+  bluff:
+    CALLING_STATION: -0.02   # Less bluffing (floor enforced at 5%)
+    ROCK: +0.03              # More bluffing — rocks fold too much
+    MANIAC: -0.04            # Much less bluffing — maniacs don't fold
+    TAG: 0.00                # Baseline
+    LAG: -0.01               # Slightly less bluffing
+    UNKNOWN: 0.00             # Baseline
+  sizing:
+    CALLING_STATION: 1.04    # Bigger value bets — stations pay off light
+    ROCK: 0.97               # Smaller bets — rocks fold to big bets
+    MANIAC: 1.02             # Slightly bigger — maniacs call anyway
+    TAG: 1.00                # Baseline
+    LAG: 1.01                # Slightly bigger
+    UNKNOWN: 1.00             # Baseline
