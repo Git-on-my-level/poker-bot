@@ -295,11 +295,11 @@ class TestJamFoldProfileWiring:
 
     def test_from_profile_reads_values(self, aggressive_profile):
         """JamFoldConfig.from_profile should read jam_fold.* keys."""
-        # With aggressive profile (no jam_fold overrides), should use defaults
+        # With aggressive profile (no jam_fold overrides), should use T1-adjusted defaults
         cfg = JamFoldConfig.from_profile(aggressive_profile)
         assert cfg.spr_threshold == 3.0
-        assert cfg.jam_threshold_default == 0.60
-        assert cfg.jam_threshold_ultra_low == 0.55
+        assert cfg.jam_threshold_default == 0.58   # T1: was 0.60
+        assert cfg.jam_threshold_ultra_low == 0.57  # T1: was 0.55
 
     def test_from_profile_with_overrides(self):
         """JamFoldConfig.from_profile should use profile overrides."""
@@ -315,8 +315,8 @@ class TestJamFoldProfileWiring:
         assert cfg.spr_threshold == 4.0
         assert cfg.jam_threshold_default == 0.50
         assert cfg.station_threshold_modifier == -0.05
-        # Non-overridden values should use dataclass defaults
-        assert cfg.jam_threshold_ultra_low == 0.55
+        # Non-overridden values should use T1-adjusted dataclass defaults
+        assert cfg.jam_threshold_ultra_low == 0.57  # T1: was 0.55
 
     def test_from_profile_none(self):
         """JamFoldConfig.from_profile(None) should return default config."""

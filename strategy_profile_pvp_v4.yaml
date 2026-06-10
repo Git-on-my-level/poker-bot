@@ -4,12 +4,15 @@ vpip_target: 0.28
 pvp_mode: false
 agent_id: poker-bot-v4
 jam_fold:
+  # T1: SPR-Aware Jam Thresholds (committee-corrected, variance reduction)
+  # Ultra-low SPR (<2.0): was 0.55 → 0.57 (midpoint of 0.56-0.58 range)
+  # Normal low SPR (2.0-3.0): was 0.60 → 0.58 (-0.02 tightening)
   allow_draw_call: true
   call_equity_spr_under_2: 0.4
   call_equity_spr_under_3: 0.45
   combo_draw_boost: 0.1
-  jam_threshold_default: 0.6
-  jam_threshold_ultra_low: 0.55
+  jam_threshold_default: 0.58
+  jam_threshold_ultra_low: 0.57
   mc_simulations: 200
   spr_threshold: 3.0
   spr_ultra_low: 2.0

@@ -171,8 +171,10 @@ DEFAULTS: Dict[str, Any] = {
     "jam_fold": {
         "spr_threshold": 3.0,
         "spr_ultra_low": 2.0,
-        "jam_threshold_default": 0.60,
-        "jam_threshold_ultra_low": 0.55,
+        # T1: SPR-Aware Jam Thresholds (committee-corrected)
+        # was 0.60/0.55 → now 0.58/0.57 (variance reduction)
+        "jam_threshold_default": 0.58,
+        "jam_threshold_ultra_low": 0.57,
         "station_threshold_modifier": -0.03,
         "call_equity_spr_under_2": 0.40,
         "call_equity_spr_under_3": 0.45,
@@ -762,10 +764,12 @@ class StrategyProfile:
         return self.get("jam_fold.spr_ultra_low", 2.0)
 
     def jam_fold_threshold_default(self) -> float:
-        return self.get("jam_fold.jam_threshold_default", 0.60)
+        # T1-adjusted: was 0.60 → 0.58
+        return self.get("jam_fold.jam_threshold_default", 0.58)
 
     def jam_fold_threshold_ultra_low(self) -> float:
-        return self.get("jam_fold.jam_threshold_ultra_low", 0.55)
+        # T1-adjusted: was 0.55 → 0.57
+        return self.get("jam_fold.jam_threshold_ultra_low", 0.57)
 
     def jam_fold_station_modifier(self) -> float:
         return self.get("jam_fold.station_threshold_modifier", -0.03)

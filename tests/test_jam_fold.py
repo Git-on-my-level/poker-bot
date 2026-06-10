@@ -104,11 +104,11 @@ class TestIsJamFoldZone:
 class TestComputeJamThreshold:
     def test_spr_under_2_ultra_low(self):
         threshold = compute_jam_threshold(1.5)
-        assert threshold == 0.55  # ultra-low threshold
+        assert threshold == 0.57  # T1-adjusted ultra-low threshold (was 0.55)
 
     def test_spr_under_3_default(self):
         threshold = compute_jam_threshold(2.5)
-        assert threshold == 0.60  # default threshold
+        assert threshold == 0.58  # T1-adjusted default threshold (was 0.60)
 
     def test_station_lowers_threshold(self):
         normal = compute_jam_threshold(2.5, is_station=False)
@@ -117,7 +117,7 @@ class TestComputeJamThreshold:
 
     def test_station_ultra_low(self):
         threshold = compute_jam_threshold(1.5, is_station=True)
-        assert threshold < 0.55  # lower than ultra-low base
+        assert threshold < 0.57  # lower than T1 ultra-low base
 
     def test_custom_config(self):
         cfg = JamFoldConfig(
@@ -211,8 +211,8 @@ class TestJamOrFold:
             assert "CHECK" in result.reason
 
     def test_spr_under_2_lower_threshold(self):
-        """At SPR < 2, threshold should be lower (0.55 vs 0.60)."""
-        # Hand with EHS 0.57 — above ultra-low threshold but below default
+        """At SPR < 2, threshold should be T1-adjusted (0.57 vs 0.58 default)."""
+        # Hand with EHS 0.57 — at ultra-low threshold (exactly at boundary)
         with patch("src.jam_fold._evaluator") as mock_eval:
             mock_eval.estimate_equity.return_value = 0.57
             mock_eval.detect_draws.return_value = {}
@@ -222,11 +222,11 @@ class TestJamOrFold:
             state = _make_table_state(pot=100, to_call=0, stack=100)
             result = jam_or_fold(state, is_station=False)
 
-            assert result.should_jam is True  # 0.57 > 0.55
-            assert result.jam_threshold == 0.55
+            assert result.should_jam is True  # 0.57 >= 0.57 (T1 ultra-low)
+            assert result.jam_threshold == 0.57
 
     def test_spr_between_2_and_3_default_threshold(self):
-        """At SPR 2-3, uses default threshold (0.60)."""
+        """At SPR 2-3, uses T1 default threshold (0.58)."""
         with patch("src.jam_fold._evaluator") as mock_eval:
             mock_eval.estimate_equity.return_value = 0.57
             mock_eval.detect_draws.return_value = {}
@@ -236,27 +236,27 @@ class TestJamOrFold:
             state = _make_table_state(pot=100, to_call=0, stack=250)
             result = jam_or_fold(state, is_station=False)
 
-            assert result.should_jam is False  # 0.57 < 0.60
-            assert result.jam_threshold == 0.60
+            assert result.should_jam is False  # 0.57 < 0.58 (T1 default)
+            assert result.jam_threshold == 0.58
 
     def test_station_lowers_threshold(self):
         """Against a calling station, threshold is lowered."""
         with patch("src.jam_fold._evaluator") as mock_eval:
-            # EHS = 0.58 — above station-adjusted threshold (0.57) but below default (0.60)
-            mock_eval.estimate_equity.return_value = 0.58
+            # EHS = 0.56 — above station-adjusted threshold (0.55) but below T1 default (0.58)
+            mock_eval.estimate_equity.return_value = 0.56
             mock_eval.detect_draws.return_value = {}
             mock_eval.classify_hand_tier.return_value = 3  # MARGINAL
 
             # SPR = 2.5
             state = _make_table_state(pot=100, to_call=0, stack=250)
 
-            # Against station: threshold = 0.60 - 0.03 = 0.57
+            # Against station: threshold = 0.58 - 0.03 = 0.55
             result_station = jam_or_fold(state, is_station=True)
-            assert result_station.should_jam is True  # 0.58 > 0.57
+            assert result_station.should_jam is True  # 0.56 > 0.55
 
-            # Against non-station: threshold = 0.60
+            # Against non-station: threshold = 0.58 (T1 default)
             result_normal = jam_or_fold(state, is_station=False)
-            assert result_normal.should_jam is False  # 0.58 < 0.60
+            assert result_normal.should_jam is False  # 0.56 < 0.58
 
     def test_combo_draw_calls_facing_bet(self):
         """Combo draw with sufficient EHS should call (not fold) facing a bet."""
@@ -431,12 +431,14 @@ class TestStrategyProfileJamFold:
     def test_jam_fold_threshold_default(self):
         from src.strategy_profile import StrategyProfile
         profile = StrategyProfile()
-        assert profile.jam_fold_threshold_default() == 0.60
+        # T1-adjusted default
+        assert profile.jam_fold_threshold_default() == 0.58
 
     def test_jam_fold_threshold_ultra_low(self):
         from src.strategy_profile import StrategyProfile
         profile = StrategyProfile()
-        assert profile.jam_fold_threshold_ultra_low() == 0.55
+        # T1-adjusted default (midpoint of committee 0.56-0.58 range)
+        assert profile.jam_fold_threshold_ultra_low() == 0.57
 
     def test_jam_fold_station_modifier(self):
         from src.strategy_profile import StrategyProfile
@@ -447,5 +449,5 @@ class TestStrategyProfileJamFold:
         from src.strategy_profile import StrategyProfile
         profile = StrategyProfile(data={"jam_fold": {"spr_threshold": 4.0}})
         assert profile.jam_fold_spr_threshold() == 4.0
-        # Other defaults should still work
-        assert profile.jam_fold_threshold_default() == 0.60
+        # Other defaults should still use T1-adjusted values
+        assert profile.jam_fold_threshold_default() == 0.58

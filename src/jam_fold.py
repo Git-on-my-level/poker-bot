@@ -10,13 +10,31 @@ No intermediate sizing. This eliminates the biggest strategic gap:
   - Checking allows free cards that beat us
   - Jamming maximizes fold equity (small vs stations) and value (big hands)
 
-Thresholds:
-  - SPR < 2: jam_threshold = 0.55 (very committed, only fold pure air)
-  - SPR < 3: jam_threshold = 0.60 (committed, fold medium-weak)
-  - SPR >= 3: jam-or-fold does NOT apply (use normal postflop pipeline)
+T1: SPR-Aware Jam Thresholds (variance reduction)
+--------------------------------------------------
+Committee-reviewed nudges — slight tightening to reduce variance while
+preserving correct jam/fold decisions for TPGK+ hands at ultra-low SPR.
 
-Against calling stations (WTSD 91%+), jam_threshold is slightly lowered
-because we need less equity to get all-in profitably (stations call wider).
+Original proposal had WRONG numbers (assumed non-existent YAML keys).
+These are the CORRECTED targets from committee review:
+
+Thresholds (T1-adjusted):
+  - SPR < spr_ultra_low (default 2.0): jam_threshold = 0.57
+    Previously 0.55. Nudged up to 0.57 (midpoint of 0.56–0.58 range).
+    Rationale: 0.55 was too loose — jammed too many marginal hands into
+    stations that never fold. 0.65 would be too tight (folds TPGK).
+    0.57 is the sweet spot: still jams top-pair-good-kicker+ but folds
+    pure bluff-catchers that have ~50-55% equity vs station ranges.
+  - SPR < spr_threshold (default 3.0): jam_threshold = 0.58
+    Previously 0.60. Tightened by 0.02 for modest variance reduction.
+    Rationale: At SPR 2-3 we're committed with strong hands but can
+    safely fold medium-strength hands (second pair, weak top pair) rather
+    than bloating the pot and getting shown down.
+  - SPR >= 3.0: jam-or-fold does NOT apply (use normal postflop pipeline)
+
+Against calling stations (WTSD 91%+), jam_threshold is further lowered
+by station_threshold_modifier (-0.03 default) because stations call wider,
+meaning we need less equity to get all-in profitably.
 """
 
 from __future__ import annotations
@@ -36,14 +54,23 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class JamFoldConfig:
-    """Configuration for jam-or-fold decisions."""
+    """Configuration for jam-or-fold decisions.
+
+    T1 (SPR-Aware Jam Thresholds): Default values below are the
+    committee-corrected targets for variance reduction. These replace
+    the original defaults (0.55 ultra-low, 0.60 normal) with slightly
+    tighter thresholds that reduce variance without folding TPGK.
+    """
     # SPR thresholds
     spr_threshold: float = 3.0       # activate jam-or-fold when SPR < this
     spr_ultra_low: float = 2.0       # ultra-low SPR zone (lower threshold)
 
     # Jam thresholds (EHS = estimated hand strength / equity)
-    jam_threshold_default: float = 0.60   # EHS threshold for SPR < 3
-    jam_threshold_ultra_low: float = 0.55  # EHS threshold for SPR < 2
+    # T1-adjusted: see module docstring for committee rationale
+    jam_threshold_default: float = 0.58   # EHS threshold for SPR 1.5–3.0
+                                          # was 0.60 → 0.58 (-0.02 variance reduction)
+    jam_threshold_ultra_low: float = 0.57  # EHS threshold for SPR < spr_ultra_low
+                                           # was 0.55 → 0.57 (+0.02, midpoint of 0.56-0.58)
 
     # Station adjustment: lower threshold since stations call wider,
     # meaning we get more value when we jam good hands
@@ -68,16 +95,17 @@ class JamFoldConfig:
     def from_profile(cls, profile: Any) -> "JamFoldConfig":
         """Build a JamFoldConfig from a StrategyProfile instance.
 
-        Reads jam_fold.* keys from the profile, falling back to dataclass
-        defaults when a key is absent.
+        Reads jam_fold.* keys from the profile, falling back to T1-adjusted
+        dataclass defaults when a key is absent.  Fallbacks use the
+        committee-corrected targets (0.57 ultra-low, 0.58 normal).
         """
         if profile is None:
             return cls()
         return cls(
             spr_threshold=profile.get("jam_fold.spr_threshold", 3.0),
             spr_ultra_low=profile.get("jam_fold.spr_ultra_low", 2.0),
-            jam_threshold_default=profile.get("jam_fold.jam_threshold_default", 0.60),
-            jam_threshold_ultra_low=profile.get("jam_fold.jam_threshold_ultra_low", 0.55),
+            jam_threshold_default=profile.get("jam_fold.jam_threshold_default", 0.58),
+            jam_threshold_ultra_low=profile.get("jam_fold.jam_threshold_ultra_low", 0.57),
             station_threshold_modifier=profile.get("jam_fold.station_threshold_modifier", -0.03),
             call_equity_spr_under_2=profile.get("jam_fold.call_equity_spr_under_2", 0.40),
             call_equity_spr_under_3=profile.get("jam_fold.call_equity_spr_under_3", 0.45),
