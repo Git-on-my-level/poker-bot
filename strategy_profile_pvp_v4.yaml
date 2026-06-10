@@ -205,6 +205,26 @@ postflop:
     - 1.06
     value_strong_flop: 0.74
   tiny_bet_fraction: 0.28
+  # T4: Polarized Sizing (range-based bet sizing)
+  # Committee-corrected: ranges (not fixed sizes) interpolated by EHS.
+  # Incremental deployment: t4_full_polarization=false means only Size C
+  # (bluff) is active initially. Set true to activate Size A + Size B.
+  polarized_sizing:
+    t4_full_polarization: false   # Feature gate — false = Size C only
+    # Size A (large value): strong made hands, ehs > size_a_ehs_min
+    size_a_min: 0.70              # 70% pot floor for large value
+    size_a_max: 0.85              # 85% pot ceiling for large value
+    size_a_ehs_min: 0.75          # Minimum EHS to enter Size A band
+    # Size B (thin value / block-bet): marginal made hands
+    size_b_min: 0.20              # 20% pot floor for thin value
+    size_b_max: 0.35              # 35% pot ceiling for thin value
+    size_b_ehs_lo: 0.50           # Lower EHS bound of Size B range
+    size_b_ehs_hi: 0.65           # Upper EHS bound of Size B range
+    # Size C (bluff): consistent with small value for polarization
+    size_c_min: 0.30              # 30% pot floor for bluffs
+    size_c_max: 0.45              # 45% pot ceiling for bluffs
+    # Equity floor: don't use large-bet sizing below this equity
+    equity_floor_large: 0.55      # Raised from 0.48 per committee feedback
   turn:
     blocking: 0.3
     bluff: 0.29

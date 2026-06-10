@@ -8,6 +8,14 @@ Overbet strategy (T-OVERBET):
   - Nut advantage sizing multiplier (1.15-1.30x) when we hold the nuts
   - Range advantage c-bets at 80%+ on dry boards as preflop raiser
   - Showdown value bets (A-high) at 25-33% pot on dry rivers
+
+T4: Polarized Sizing (range-based bet sizing)
+  - Size A (large value): 0.70-0.85 pot for ehs > 0.75
+  - Size B (thin value): 0.20-0.35 pot for ehs 0.50-0.65
+  - Size C (bluff): 0.30-0.45 pot for bluffs
+  - Equity floor for large bets: 0.55
+  - Feature-gated behind t4_full_polarization flag (default false)
+  - All sizing multiplicative with T2/T3 modifiers
 """
 
 from __future__ import annotations
@@ -40,6 +48,28 @@ SHOWDOWN_VALUE_FRAC_MAX = 0.33
 
 # Range advantage c-bet fraction (dry boards as PFR)
 RANGE_ADV_CBET_DRY = 0.80   # 80% pot — high frequency, large sizing
+
+# ---------------------------------------------------------------------------
+# T4: Polarized Sizing Constants
+# ---------------------------------------------------------------------------
+
+# Size A (large value): strong made hands — charge maximum
+POLARIZED_SIZE_A_MIN = 0.70   # 70% pot
+POLARIZED_SIZE_A_MAX = 0.85   # 85% pot
+POLARIZED_SIZE_A_EHS_MIN = 0.75  # Minimum EHS to enter Size A band
+
+# Size B (thin value / block-bet): marginal made hands
+POLARIZED_SIZE_B_MIN = 0.20   # 20% pot
+POLARIZED_SIZE_B_MAX = 0.35   # 35% pot
+POLARIZED_SIZE_B_EHS_LO = 0.50  # Lower bound of Size B EHS range
+POLARIZED_SIZE_B_EHS_HI = 0.65  # Upper bound of Size B EHS range
+
+# Size C (bluff): consistent with small value for polarization
+POLARIZED_SIZE_C_MIN = 0.30   # 30% pot
+POLARIZED_SIZE_C_MAX = 0.45   # 45% pot
+
+# Equity floor: don't use large bet sizing below this equity
+POLARIZED_EQUITY_FLOOR_LARGE = 0.55
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +197,117 @@ def _preflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, m
 
 
 # ---------------------------------------------------------------------------
+# T4: Polarized Sizing
+# ---------------------------------------------------------------------------
+
+def _polarized_size(situation: Dict[str, Any], pot_size: float,
+                    profile: Any = None) -> tuple:
+    """Return (size_frac, applied) for polarized range-based bet sizing.
+
+    T4 implements three size tiers that interpolate within ranges based on
+    hand strength (EHS), making the bot harder to exploit than fixed sizing:
+
+      Size A (large value): 0.70–0.85 pot  for EHS > 0.75
+      Size B (thin value):  0.20–0.35 pot  for EHS 0.50–0.65
+      Size C (bluff):       0.30–0.45 pot  when is_bluff=True
+
+    Interpolation within each band uses EHS to pick a precise fraction.
+    An equity floor of 0.55 prevents large bets with marginal hands.
+
+    Feature gate: ``t4_full_polarization`` flag in YAML config.
+      - False (default): only Size C (bluff) is active; value bets use
+        legacy sizing from _postflop_size().
+      - True: all three tiers active; replaces standard value/bluff frac.
+
+    Args:
+        situation: Game situation dict with hand_strength, is_bluff, is_value.
+        pot_size: Current pot size (float).
+        profile: StrategyProfile or None.
+
+    Returns:
+        (frac, applied) where:
+          - frac: float bet-as-fraction-of-pot (or None if not applied)
+          - applied: bool — True if polarized sizing was used
+    """
+    hand_strength = situation.get("hand_strength", 0.5)
+    is_bluff = situation.get("is_bluff", False)
+    is_value = situation.get("is_value", False)
+
+    # Read feature flag and ranges from profile (or use defaults)
+    if profile:
+        try:
+            pol_cfg = profile.get("polarized_sizing", None)
+            if isinstance(pol_cfg, dict):
+                full_pol = pol_cfg.get("t4_full_polarization", False)
+                size_a_min = pol_cfg.get("size_a_min", POLARIZED_SIZE_A_MIN)
+                size_a_max = pol_cfg.get("size_a_max", POLARIZED_SIZE_A_MAX)
+                size_a_ehs_min = pol_cfg.get("size_a_ehs_min", POLARIZED_SIZE_A_EHS_MIN)
+                size_b_min = pol_cfg.get("size_b_min", POLARIZED_SIZE_B_MIN)
+                size_b_max = pol_cfg.get("size_b_max", POLARIZED_SIZE_B_MAX)
+                size_b_ehs_lo = pol_cfg.get("size_b_ehs_lo", POLARIZED_SIZE_B_EHS_LO)
+                size_b_ehs_hi = pol_cfg.get("size_b_ehs_hi", POLARIZED_SIZE_B_EHS_HI)
+                size_c_min = pol_cfg.get("size_c_min", POLARIZED_SIZE_C_MIN)
+                size_c_max = pol_cfg.get("size_c_max", POLARIZED_SIZE_C_MAX)
+                equity_floor = pol_cfg.get("equity_floor_large", POLARIZED_EQUITY_FLOOR_LARGE)
+            else:
+                full_pol = False
+                size_a_min, size_a_max = POLARIZED_SIZE_A_MIN, POLARIZED_SIZE_A_MAX
+                size_a_ehs_min = POLARIZED_SIZE_A_EHS_MIN
+                size_b_min, size_b_max = POLARIZED_SIZE_B_MIN, POLARIZED_SIZE_B_MAX
+                size_b_ehs_lo, size_b_ehs_hi = POLARIZED_SIZE_B_EHS_LO, POLARIZED_SIZE_B_EHS_HI
+                size_c_min, size_c_max = POLARIZED_SIZE_C_MIN, POLARIZED_SIZE_C_MAX
+                equity_floor = POLARIZED_EQUITY_FLOOR_LARGE
+        except Exception:
+            full_pol = False
+            size_a_min, size_a_max = POLARIZED_SIZE_A_MIN, POLARIZED_SIZE_A_MAX
+            size_a_ehs_min = POLARIZED_SIZE_A_EHS_MIN
+            size_b_min, size_b_max = POLARIZED_SIZE_B_MIN, POLARIZED_SIZE_B_MAX
+            size_b_ehs_lo, size_b_ehs_hi = POLARIZED_SIZE_B_EHS_LO, POLARIZED_SIZE_B_EHS_HI
+            size_c_min, size_c_max = POLARIZED_SIZE_C_MIN, POLARIZED_SIZE_C_MAX
+            equity_floor = POLARIZED_EQUITY_FLOOR_LARGE
+    else:
+        full_pol = False
+        size_a_min, size_a_max = POLARIZED_SIZE_A_MIN, POLARIZED_SIZE_A_MAX
+        size_a_ehs_min = POLARIZED_SIZE_A_EHS_MIN
+        size_b_min, size_b_max = POLARIZED_SIZE_B_MIN, POLARIZED_SIZE_B_MAX
+        size_b_ehs_lo, size_b_ehs_hi = POLARIZED_SIZE_B_EHS_LO, POLARIZED_SIZE_B_EHS_HI
+        size_c_min, size_c_max = POLARIZED_SIZE_C_MIN, POLARIZED_SIZE_C_MAX
+        equity_floor = POLARIZED_EQUITY_FLOOR_LARGE
+
+    # --- Size C (bluff) — always available regardless of feature flag ---
+    # This is the incremental deployment entry point: small bluffs first.
+    if is_bluff:
+        # Interpolate within [size_c_min, size_c_max] based on hand strength
+        # Stronger bluffs (semi-bluffs with draw equity) bet slightly larger
+        t = min(1.0, max(0.0, hand_strength))
+        frac = size_c_min + t * (size_c_max - size_c_min)
+        return (frac, True)
+
+    # --- Size A and Size B require full polarization enabled ---
+    if not full_pol:
+        return (None, False)
+
+    # --- Size A (large value) ---
+    # Only for strong hands above both the tier threshold AND equity floor
+    if is_value and hand_strength >= size_a_ehs_min and hand_strength >= equity_floor:
+        # Interpolate: at ehs_min → size_a_min, at 1.0 → size_a_max
+        t = min(1.0, max(0.0, (hand_strength - size_a_ehs_min) / (1.0 - size_a_ehs_min)))
+        frac = size_a_min + t * (size_a_max - size_a_min)
+        return (frac, True)
+
+    # --- Size B (thin value / block-bet) ---
+    # For marginal made hands in the thin-value EHS band
+    if is_value and size_b_ehs_lo <= hand_strength <= size_b_ehs_hi:
+        # Interpolate: at ehs_lo → size_b_min, at ehs_hi → size_b_max
+        t = min(1.0, max(0.0, (hand_strength - size_b_ehs_lo) / (size_b_ehs_hi - size_b_ehs_lo)))
+        frac = size_b_min + t * (size_b_max - size_b_min)
+        return (frac, True)
+
+    # No polarized tier matched — caller should use legacy sizing
+    return (None, False)
+
+
+# ---------------------------------------------------------------------------
 # Postflop sizing
 # ---------------------------------------------------------------------------
 
@@ -249,11 +390,17 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
 
     # Against calling stations: never bluff big, always value bet big
     # Stations call with worse, so we charge maximum.
+    #
+    # T4: Use polarized Size C for bluffs (range-based 0.30-0.45 pot)
+    # instead of fixed bluff_frac.  Active even when t4_full_polarization
+    # is false — this is the incremental deployment entry point.
     if is_bluff:
-        # Minimal bluff sizing — just enough to sometimes get folds
-        # Against stations, this should rarely trigger anyway
-        size = pot_size * bluff_frac
-        size = _apply_position(size, is_value=False, is_blf=True)
+        pol_frac, pol_applied = _polarized_size(situation, pot_size, profile)
+        if pol_applied:
+            size = pot_size * pol_frac
+        else:
+            size = pot_size * bluff_frac
+        size = _apply_position(size, is_val=False, is_blf=True)
         return _clamp(size, min_amount, max_amount)
 
     # --- Showdown value bet (A-high on dry river) ---
@@ -339,6 +486,15 @@ def _postflop_size(situation: Dict[str, Any], pot_size: float, min_amount: int, 
             frac = river_other_frac
     else:
         frac = default_frac
+
+    # T4: Polarized Sizing — override frac for value bets when active
+    # Only applies when t4_full_polarization is true (Size A / Size B).
+    # Size C (bluffs) is handled in the early-return bluff path above.
+    # This runs AFTER street logic so we have a fallback, but BEFORE
+    # T2/T3 multipliers so those still apply on top of polarized base.
+    pol_frac, pol_applied = _polarized_size(situation, pot_size, profile)
+    if pol_applied and pol_frac is not None:
+        frac = pol_frac
 
     size = pot_size * frac
 
