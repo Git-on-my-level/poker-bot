@@ -51,7 +51,7 @@ from src.pot_odds import (
 )
 from src.bet_sizing import choose_size
 from src.decision_engine import Decision
-from src.board_texture import board_from_strings, BoardTexture
+from src.board_texture import board_from_strings, BoardTexture, Wetness
 
 logger = logging.getLogger(__name__)
 
