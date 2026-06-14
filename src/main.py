@@ -1382,14 +1382,18 @@ def _run_playground_loop(
                     circuit_breaker.record_success()
                 elif ("max_concurrent" in err_str or "already seated" in err_str
                       or "already at table" in err_str or "active table" in err_str):
-                    # Ghost table / already seated — enter polling mode with stuck-chip recovery
+                    # Already seated at a table — check pending-actions immediately
+                    # to see if we have a real table with actions available.
                     logger.warning(
-                        "GHOST TABLE DETECTED (%s) — entering polling mode, "
-                        "stuck-chip recovery will attempt rejoin periodically", e,
+                        "ALREADY SEATED (%s) — checking for active table before "
+                        "entering stuck-chip mode", e,
                     )
                     joined = True
                     circuit_breaker.record_success()
-                    _stuck_chip_detected = True
+                    # Don't set _stuck_chip_detected yet — let the main loop
+                    # discover tables naturally. Only set it if NO tables appear
+                    # after several polls (handled by unseated-rejoin logic).
+                    _stuck_chip_detected = False  # was: True — fixes infinite ghost-loop
                 elif ("not enough" in err_str or "insufficient" in err_str
                       or "cannot afford" in err_str or "buy.in" in err_str.replace(" ", "")
                       or "chips" in err_str and ("not enough" in err_str or "insufficient" in err_str)):
