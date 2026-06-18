@@ -86,15 +86,19 @@ STAT_TO_PARAMS = {
         ("postflop.committed_ratio",        0.05, -1),   # lower → feel committed later
         ("postflop.postflop_committed_ratio", 0.05, -1),
     ],
-    "bluffPct": [  # Too high → reduce bluffing (DECREASE bluff params)
-        ("equity.bluff_threshold",          0.02, +1),   # higher threshold → harder to bluff
-        ("postflop.bluff.base_prob_heads_up", 0.03, +1),  # directly reduces bluff freq
-        ("postflop.river.bluff_base",       0.03, +1),
-        ("postflop.flop.bluff",             0.03, +1),
-        ("decision_engine.bluff_boost_max_strength", 0.03, +1),
-        # V5: also tune river boost and street-specific floors
-        ("postflop.bluff.river_boost",      0.10, +1),   # reduce river bluff mult
-        ("postflop.turn.bluff",             0.03, +1),
+    "bluffPct": [
+        # V7 FIX (Jun 18): Removed dead param equity.bluff_threshold —
+        # it's defined in YAML but NEVER consumed by any decision code.
+        # The actual bluff frequency is controlled by base_prob_heads_up
+        # (postflop.py L972: random.random() < bluff_base_prob).
+        # step_dir=+1: higher param = more bluffs.
+        # direction="low" → adj=+step → INCREASE param → more bluffs ✅
+        # direction="high" → adj=-step → DECREASE param → fewer bluffs ✅
+        ("postflop.bluff.base_prob_heads_up", 0.02, +1),
+        ("postflop.bluff.river_boost",       0.10, +1),
+        ("postflop.bluff.wet_modifier",      0.05, +1),
+        ("postflop.flop.bluff",              0.03, +1),
+        ("postflop.turn.bluff",              0.03, +1),
     ],
     "wsd": [   # Too low → value bet thinner OR check back marginal hands
         ("postflop.river.value_thin_base",  0.03, +1),  # thin more to win more at SD

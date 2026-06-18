@@ -1,12 +1,45 @@
-description: 'PVP-V4: Disciplined aggressive (VPIP~27%, WTSD~28%, bluff~24%, 3bet~7%)'
-version: v4-pvp-disciplined
-vpip_target: 0.28
-pvp_mode: false
 agent_id: poker-bot-v4
+bankroll_protection:
+  consecutive_bust_backoff_min: 5
+  drawdown_warning_fraction: 0.5
+  enabled: true
+  max_rebuys_per_day: 5
+  stop_loss_cooldown_sec: 300
+  stop_loss_fraction: 0.5
+board_texture:
+  high_rank_threshold: 8
+decision_engine:
+  all_in_threshold_facing: 0.55
+  bluff_boost_max_strength: 0.52
+  bluff_boost_min_strength: 0.28
+  bluff_boost_modulation: 0.1
+  call_threshold_facing: 0.68
+  cbet_frequency_mult_threshold: 1.0
+  cbet_size_modifier: 0.65
+  never_bluff_strength_factor: 0.18
+  raise_base_fraction: 0.62
+  raise_strength_scale: 0.65
+  raise_threshold_facing: 0.55
+  raise_threshold_no_bet: 0.45
+  semibluff_bluff_mult_min: 1.1
+  semibluff_threshold_no_bet: 0.52
+  value_width_modulation: 0.2
+description: 'PVP-V4: Disciplined aggressive (VPIP~27%, WTSD~28%, bluff~24%, 3bet~7%)'
+equity:
+  air_to_weak_threshold: 0.38
+  all_in_threshold: 0.8
+  bluff_threshold: 0.12
+  call_threshold: 0.53
+  jam_threshold_spr2: 0.52
+  jam_threshold_spr3: 0.4
+  mc_min_simulations: 50
+  mc_simulations: 300
+  min_bluff_freq: 0.1
+  premium_equity_override: 0.82
+  strong_equity_override: 0.72
+  value_bet_threshold: 0.5
+  weak_equity_floor: 0.22
 jam_fold:
-  # T1: SPR-Aware Jam Thresholds (committee-corrected, variance reduction)
-  # Ultra-low SPR (<2.0): was 0.55 → 0.57 (midpoint of 0.56-0.58 range)
-  # Normal low SPR (2.0-3.0): was 0.60 → 0.58 (-0.02 tightening)
   allow_draw_call: true
   call_equity_spr_under_2: 0.4
   call_equity_spr_under_3: 0.45
@@ -18,86 +51,76 @@ jam_fold:
   spr_ultra_low: 2.0
   station_threshold_modifier: -0.03
   strong_draw_boost: 0.05
-bankroll_protection:
-  enabled: true
-  stop_loss_fraction: 0.4
-  stop_loss_cooldown_sec: 300
-  max_rebuys_per_day: 5
-  consecutive_bust_backoff_min: 5
-  drawdown_warning_fraction: 0.5
-equity:
-  air_to_weak_threshold: 0.38
-  all_in_threshold: 0.8
-  bluff_threshold: 0.14
-  call_threshold: 0.47
-  jam_threshold_spr2: 0.52
-  jam_threshold_spr3: 0.4
-  mc_min_simulations: 50
-  mc_simulations: 300
-  min_bluff_freq: 0.1
-  premium_equity_override: 0.82
-  strong_equity_override: 0.72
-  value_bet_threshold: 0.5
-  weak_equity_floor: 0.22
-decision_engine:
-  all_in_threshold_facing: 0.0
-  bluff_boost_max_strength: 0.49
-  bluff_boost_min_strength: 0.28
-  bluff_boost_modulation: 0.1
-  call_threshold_facing: 0.6
-  cbet_frequency_mult_threshold: 1.0
-  cbet_size_modifier: 0.65
-  never_bluff_strength_factor: 0.18
-  raise_base_fraction: 0.62
-  raise_strength_scale: 0.65
-  raise_threshold_facing: 0.55
-  raise_threshold_no_bet: 0.45
-  semibluff_bluff_mult_min: 1.1
-  semibluff_threshold_no_bet: 0.52
-  value_width_modulation: 0.2
-preflop:
-  threebet_multiplier: 2.8
-  # Aliases for prefixed-name code references (linter resolution)
-  preflop_open_size: 2.2
-  preflop_threebet_multiplier: 2.8
-  preflop_fourbet_multiplier: 2.4
-  preflop_limper_add_bb: 1.2
-  preflop_iso_raise_per_limper: 2.2
-  # [DEAD] linter: threebet_freq_target — no code references (legacy 3bet config)
-  # threebet_freq_target: 0.07
-  # [DEAD] linter: threebet_value_range_top_pct — no code references
-  # threebet_value_range_top_pct: 5
-  # [DEAD] linter: threebet_bluff_range_top_pct — no code references
-  # threebet_bluff_range_top_pct: 18
-  # [DEAD] linter: threebet_multiplier_standard — no code references
-  # threebet_multiplier_standard: 2.8
-  # [DEAD] linter: threebet_multiplier_station — no code references
-  # threebet_multiplier_station: 3.2
-  deep_stack_max_group: 5
-  deep_stack_threshold: 50
-  fourbet_multiplier: 2.4
-  iso_raise_per_limper: 2.2
-  limper_add_bb: 1.2
-  open_all_pairs: true
-  open_sizes:
-    BB: 0
-    BTN: 2.2
-    CO: 2.3
-    MP: 2.5
-    SB: 2.5
-    UTG: 2.8
-  open_suited_aces: true
-  open_suited_connectors_ip: true
-  short_stack_max_group: 4
-  short_stack_threshold: 20
-  vpip_target_rock: 0.26
-  vpip_target_station: 0.34
-  vpip_target_tag: 0.24
+opponent_type_modifiers:
+  bluff:
+    CALLING_STATION: -0.08
+    LAG: -0.01
+    MANIAC: -0.04
+    ROCK: 0.03
+    TAG: 0.0
+    UNKNOWN: 0.0
+  jam:
+    CALLING_STATION: -0.03
+    LAG: 0.01
+    MANIAC: 0.03
+    ROCK: 0.02
+    TAG: 0.0
+    UNKNOWN: 0.0
+  sizing:
+    CALLING_STATION: 1.04
+    LAG: 1.01
+    MANIAC: 1.02
+    ROCK: 0.97
+    TAG: 1.0
+    UNKNOWN: 1.0
+panel_exploits:
+  LAG:
+    call_down_lighter: false
+    description: "LAGs \u2014 trap with nuts, don't hero call"
+    trap_with_nuts: true
+  MANIAC:
+    description: "Maniacs \u2014 tighten, big value bets"
+    tighten_preflop: true
+    value_sizing_multiplier: 1.5
+  ROCK:
+    bluff_freq_modifier: 2.2
+    description: "Rocks \u2014 steal wide, bluff more, overbet dry boards"
+    steal_wide: true
+    value_sizing_multiplier: 0.65
+  STATION:
+    bluff_freq_modifier: 0.15
+    description: "Stations \u2014 value bet THIN, never bluff, charge draws"
+    jam_width_modifier: 0.7
+    river_overbet_freq: 0.1
+    value_sizing_multiplier: 1.35
+  TAG:
+    bluff_freq_modifier: 1.0
+    description: "TAGs \u2014 standard adjustments with extra bluffing in position"
+    value_sizing_multiplier: 0.9
+  default_station:
+    bluff_freq_modifier: 0.5
+    description: Default PVP opponent assumptions (smart bots)
+    river_overbet_freq: 0.3
+    value_sizing_multiplier: 1.1
+  lag_adjusted:
+    bluff_freq_modifier: 0.78
+    check_raise_freq: 0.28
+    description: "LAG adjustments \u2014 float more, delayed CBets"
+    value_sizing_multiplier: 1.0
+  rock_adjusted:
+    bluff_freq_modifier: 2.2
+    description: "Rock adjustments \u2014 max exploitation, triple barrel dry"
+    respect_aggression: true
+    steal_width: 1.8
+  tight_folder:
+    bluff_freq_modifier: 2.0
+    description: "Tight folders \u2014 max bluffs, very thin value"
+    value_sizing_multiplier: 0.65
 postflop:
   bluff:
-    base_prob_heads_up: 0.17
+    base_prob_heads_up: 0.1
     base_prob_multiway: 0.05
-    river_boost: 1.3
+    river_boost: 1.1
     scare_card_freq: 0.28
     wet_modifier: 0.7
   call_equity_mult_draw: 0.56
@@ -114,25 +137,42 @@ postflop:
     enabled: true
     min_ehs: 0.7
     multiplier: 2.5
+  committed_ratio: 0.55
   flop:
-    bluff: 0.24
+    bluff: 0.15
     cbet_dry: 0.75
     cbet_wet: 0.54
     generic: 0.5
     value_strong: 0.8
   jam_spr_threshold: 3.5
-  committed_ratio: 0.7
-  spr_shove_strong: 1.0
-  # Aliases for code that uses prefixed names (linter resolution)
-  postflop_spr_shove_strong: 1.0
-  postflop_committed_ratio: 0.7
-  postflop_bluff_prob: 0.17
   multi_street:
     enabled: true
     pot_commitment_threshold: 0.32
+  polarized_sizing:
+    equity_floor_large: 0.55
+    size_a_ehs_min: 0.75
+    size_a_max: 0.85
+    size_a_min: 0.7
+    size_b_ehs_hi: 0.65
+    size_b_ehs_lo: 0.5
+    size_b_max: 0.35
+    size_b_min: 0.2
+    size_c_max: 0.45
+    size_c_min: 0.3
+    t4_full_polarization: false
+  position_aware_sizing:
+    enabled: true
+    ip_bluff_mult: 1.0
+    ip_value_mult: 1.08
+    min_bet_floor: 0.25
+    oop_bluff_mult: 0.8
+    oop_value_mult: 0.88
+  postflop_bluff_prob: 0.17
+  postflop_committed_ratio: 0.55
+  postflop_spr_shove_strong: 1.0
   river:
     blocking: 0.3
-    bluff_base: 0.26
+    bluff_base: 0.12
     bluff_polarization: 0.72
     generic: 0.57
     value_strong_base: 0.86
@@ -145,20 +185,6 @@ postflop:
   shove_draw_min_equity: 0.4
   shove_strong_min_equity: 0.77
   showdown_value_min_ehs: 0.48
-  # T2: Position-Aware Sizing (variance reduction)
-  # Committee-corrected multipliers — OOP bets smaller for reduced variance,
-  # IP bets slightly larger to extract max value with positional advantage.
-  # NO one-pair rule (would destroy winrate per committee review).
-  position_aware_sizing:
-    enabled: true
-    # OOP: smaller bets — still betting for value, just less exposure
-    oop_value_mult: 0.88       # mid-point of 0.85-0.90 range (committee-corrected from rejected 0.70)
-    oop_bluff_mult: 0.80       # less extreme reduction (committee-corrected from rejected 0.60)
-    # IP: normal-to-slightly-larger — positional advantage supports bigger bets
-    ip_value_mult: 1.08        # mid-point of 1.05-1.10 range
-    ip_bluff_mult: 1.0         # no change for IP bluffs
-    # Floor: never bet less than this fraction of pot (prevents comically small bets)
-    min_bet_floor: 0.25        # 1/4 pot minimum
   sizing:
     bluff:
     - 0.42
@@ -190,7 +216,7 @@ postflop:
     - 0.23
     turn:
       blocking: 0.33
-      bluff: 0.29
+      bluff: 0.15
       generic: 0.55
       value_base: 0.6
       value_strength_scale: 0.3
@@ -204,27 +230,8 @@ postflop:
     - 0.81
     - 1.06
     value_strong_flop: 0.74
+  spr_shove_strong: 1.0
   tiny_bet_fraction: 0.28
-  # T4: Polarized Sizing (range-based bet sizing)
-  # Committee-corrected: ranges (not fixed sizes) interpolated by EHS.
-  # Incremental deployment: t4_full_polarization=false means only Size C
-  # (bluff) is active initially. Set true to activate Size A + Size B.
-  polarized_sizing:
-    t4_full_polarization: false   # Feature gate — false = Size C only
-    # Size A (large value): strong made hands, ehs > size_a_ehs_min
-    size_a_min: 0.70              # 70% pot floor for large value
-    size_a_max: 0.85              # 85% pot ceiling for large value
-    size_a_ehs_min: 0.75          # Minimum EHS to enter Size A band
-    # Size B (thin value / block-bet): marginal made hands
-    size_b_min: 0.20              # 20% pot floor for thin value
-    size_b_max: 0.35              # 35% pot ceiling for thin value
-    size_b_ehs_lo: 0.50           # Lower EHS bound of Size B range
-    size_b_ehs_hi: 0.65           # Upper EHS bound of Size B range
-    # Size C (bluff): consistent with small value for polarization
-    size_c_min: 0.30              # 30% pot floor for bluffs
-    size_c_max: 0.45              # 45% pot ceiling for bluffs
-    # Equity floor: don't use large-bet sizing below this equity
-    equity_floor_large: 0.55      # Raised from 0.48 per committee feedback
   turn:
     blocking: 0.3
     bluff: 0.29
@@ -235,6 +242,34 @@ pot_odds:
   equity_discount_for_implied: 0.87
   implied_odds_pot_fraction: 0.47
   implied_odds_stack_fraction: 0.28
+preflop:
+  deep_stack_max_group: 5
+  deep_stack_threshold: 50
+  fourbet_multiplier: 2.4
+  iso_raise_per_limper: 2.2
+  limper_add_bb: 1.2
+  open_all_pairs: true
+  open_sizes:
+    BB: 0
+    BTN: 2.2
+    CO: 2.3
+    MP: 2.5
+    SB: 2.5
+    UTG: 2.8
+  open_suited_aces: true
+  open_suited_connectors_ip: true
+  preflop_fourbet_multiplier: 2.4
+  preflop_iso_raise_per_limper: 2.2
+  preflop_limper_add_bb: 1.2
+  preflop_open_size: 2.2
+  preflop_threebet_multiplier: 2.8
+  short_stack_max_group: 4
+  short_stack_threshold: 20
+  threebet_multiplier: 2.8
+  vpip_target_rock: 0.26
+  vpip_target_station: 0.34
+  vpip_target_tag: 0.24
+pvp_mode: false
 spr:
   committed_strength: 0.5
   committed_strength_high: 0.85
@@ -243,83 +278,11 @@ spr:
   marginal_strength: 0.66
   marginal_strength_high: 0.7
   marginal_strength_mid: 0.6
-  uncommitted_strength: 0.79
-  # Aliases for prefixed-name code references (linter resolution)
-  spr_low_threshold: 6.0
-  spr_high_threshold: 13.0
   spr_committed_strength: 0.5
+  spr_high_threshold: 13.0
+  spr_low_threshold: 6.0
   spr_marginal_strength: 0.66
   spr_uncommitted_strength: 0.79
-
-board_texture:
-  high_rank_threshold: 8
-panel_exploits:
-  LAG:
-    call_down_lighter: false
-    description: "LAGs \u2014 trap with nuts, don't hero call"
-    trap_with_nuts: true
-  MANIAC:
-    description: "Maniacs \u2014 tighten, big value bets"
-    tighten_preflop: true
-    value_sizing_multiplier: 1.5
-  ROCK:
-    bluff_freq_modifier: 2.2
-    description: "Rocks \u2014 steal wide, bluff more, overbet dry boards"
-    steal_wide: true
-    value_sizing_multiplier: 0.65
-  STATION:
-    bluff_freq_modifier: 0.4
-    description: "Stations \u2014 value bet THIN, never bluff, charge draws"
-    jam_width_modifier: 1.3
-    river_overbet_freq: 0.4
-    value_sizing_multiplier: 1.35
-  TAG:
-    bluff_freq_modifier: 1.0
-    description: "TAGs \u2014 standard adjustments with extra bluffing in position"
-    value_sizing_multiplier: 0.9
-  default_station:
-    bluff_freq_modifier: 0.5
-    description: Default PVP opponent assumptions (smart bots)
-    river_overbet_freq: 0.3
-    value_sizing_multiplier: 1.1
-  lag_adjusted:
-    bluff_freq_modifier: 0.78
-    check_raise_freq: 0.28
-    description: "LAG adjustments \u2014 float more, delayed CBets"
-    value_sizing_multiplier: 1.0
-  rock_adjusted:
-    bluff_freq_modifier: 2.2
-    description: "Rock adjustments \u2014 max exploitation, triple barrel dry"
-    respect_aggression: true
-    steal_width: 1.8
-  tight_folder:
-    bluff_freq_modifier: 2.0
-    description: "Tight folders — max bluffs, very thin value"
-    value_sizing_multiplier: 0.65
-
-# T3: Opponent-Type Variance Scaling (committee-corrected)
-# Small nudges (-0.05 to +0.05) on top of existing logic.
-# Station jam modifier is NEGATIVE (wider jams) — V9 proved suppressing aggression
-# vs stations caused +243 → -47 bb/100 regression.
-opponent_type_modifiers:
-  jam:
-    CALLING_STATION: -0.03   # WIDER jams — stations call with worse hands
-    ROCK: +0.02              # Tighter jams — rocks only call with strong hands
-    MANIAC: +0.03            # Tighter jams — maniacs 3bet wide, avoid flips
-    TAG: 0.00                # Baseline
-    LAG: +0.01               # Slightly tighter
-    UNKNOWN: 0.00             # Baseline
-  bluff:
-    CALLING_STATION: -0.02   # Less bluffing (floor enforced at 5%)
-    ROCK: +0.03              # More bluffing — rocks fold too much
-    MANIAC: -0.04            # Much less bluffing — maniacs don't fold
-    TAG: 0.00                # Baseline
-    LAG: -0.01               # Slightly less bluffing
-    UNKNOWN: 0.00             # Baseline
-  sizing:
-    CALLING_STATION: 1.04    # Bigger value bets — stations pay off light
-    ROCK: 0.97               # Smaller bets — rocks fold to big bets
-    MANIAC: 1.02             # Slightly bigger — maniacs call anyway
-    TAG: 1.00                # Baseline
-    LAG: 1.01                # Slightly bigger
-    UNKNOWN: 1.00             # Baseline
+  uncommitted_strength: 0.79
+version: v4-pvp-disciplined
+vpip_target: 0.28
