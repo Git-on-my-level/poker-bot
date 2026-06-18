@@ -246,6 +246,10 @@ class PipelineContext:
     # T3: Opponent type for variance scaling
     _opponent_type: Any = None         # OpponentType enum or string from tracker
 
+    # V19: Opponent range estimate for logging/debugging
+    _opponent_range_pct: float = 100.0  # 100 = random (no narrowing)
+    _opponent_range_src: str = ""       # Human-readable range source
+
     # Strategy profile for parameterized thresholds
     _profile: Any = None
 
@@ -399,7 +403,14 @@ def decide_postflop(
         return _quick_fallback(table_state, ctx)
 
     # --- Pipeline stage 2: Hand evaluation (deadline-aware MC) ---
-    _stage_hand_eval(ctx, hole_cards, board, num_players, num_sims, mc_deadline_ms)
+    # V19 (Jun 18): Pass betting context for opponent-range-adjusted equity.
+    # This is the architectural fix for the "call down too light" bust pattern.
+    # Equity is now computed vs opponent's likely range, not random hands.
+    _stage_hand_eval(
+        ctx, hole_cards, board, num_players, num_sims, mc_deadline_ms,
+        to_call=to_call, pot=pot, street=street,
+        opponents_aggressive=opponents_aggressive,
+    )
 
     # Deadline check after the expensive stage
     if _seconds_remaining(ctx) < FAST_FALLBACK_SECONDS:
@@ -564,8 +575,17 @@ def _stage_hand_eval(
     num_players: int,
     num_sims: int = 300,
     mc_deadline_ms: int = 0,
+    to_call: float = 0.0,
+    pot: float = 0.0,
+    street: str = "flop",
+    opponents_aggressive: bool = False,
 ) -> None:
     """Stage 2: Evaluate hand strength, tier, draws, and equity.
+
+    V19 (Jun 18): Now computes opponent-range-adjusted equity instead of
+    equity vs random hands. When facing a bet, opponent range is narrowed
+    based on bet size and multi-street aggression. This gives realistic
+    equity estimates that prevent the "call down too light" bust pattern.
 
     Uses monte_carlo_equity() with deadline support instead of the
     older estimate_equity().  The mc_deadline_ms parameter controls
@@ -579,6 +599,10 @@ def _stage_hand_eval(
         num_players: Number of active players.
         num_sims: Max number of MC simulations to run.
         mc_deadline_ms: Time budget for MC equity in ms. 0 = no time limit.
+        to_call: Amount to call (0 = checked to us). For range estimation.
+        pot: Current pot size. For range estimation.
+        street: Current street. For range estimation.
+        opponents_aggressive: Whether opponent showed aggression. For range.
     """
     if not hole_cards or len(hole_cards) < 2:
         ctx.hand_score = 0.0
@@ -628,13 +652,35 @@ def _stage_hand_eval(
         }
 
     # Estimate equity via deadline-aware Monte Carlo
+    # V19 (Jun 18): Use opponent-range-adjusted equity instead of random.
+    # This is the core architectural fix — equity vs betting range, not random.
     deadline_arg = mc_deadline_ms if mc_deadline_ms > 0 else None
-    ctx.hand_equity = _evaluator.monte_carlo_equity(
-        hole_cards, board,
-        num_opponents=max(1, num_players - 1),
-        num_simulations=num_sims,
-        deadline_ms=deadline_arg,
-    )
+
+    try:
+        from src.opponent_range import (
+            estimate_opponent_range,
+            compute_range_adjusted_equity,
+        )
+        _range_est = estimate_opponent_range(
+            to_call=to_call, pot=pot, street=street,
+            opponents_aggressive=opponents_aggressive,
+            num_players=num_players,
+        )
+        ctx.hand_equity = compute_range_adjusted_equity(
+            hole_cards, board, num_players, num_sims,
+            deadline_arg, _range_est,
+        )
+        # Store range info for logging/debugging
+        ctx._opponent_range_pct = _range_est.percentile
+        ctx._opponent_range_src = _range_est.source
+    except Exception as e:
+        logger.warning("Range equity failed (%s), falling back to random MC", e)
+        ctx.hand_equity = _evaluator.monte_carlo_equity(
+            hole_cards, board,
+            num_opponents=max(1, num_players - 1),
+            num_simulations=num_sims,
+            deadline_ms=deadline_arg,
+        )
     ctx.equity_sims_used = num_sims  # approximate; actual may be fewer due to deadline
 
 
@@ -1081,6 +1127,25 @@ def _action_facing_bet(
     # stations for value, not just call. This was a major AF killer.
     if strength == RelativeStrength.MEDIUM:
         p = ctx._profile
+
+        # V5 FIX: All-in call threshold — prevent calling off entire stack
+        # with weak medium hands (like 55). This was a DEAD PARAMETER (0.0)
+        # that is now activated.
+        if to_call > 0 and my_stack > 0:
+            call_pct_of_stack = to_call / (my_stack + to_call)
+            ai_threshold = p.get("decision_engine.all_in_threshold_facing", 0.55)
+            if call_pct_of_stack >= 0.85:  # Effective all-in shove
+                if equity < ai_threshold:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.60,
+                                f"V5: Fold medium hand to all-in "
+                                f"(EHS {equity:.2f} < threshold {ai_threshold:.2f}, "
+                                f"call={call_pct_of_stack:.0%} of stack)")
+                    # Can't fold? Call with very low confidence (will hit clamp guard)
+                    if "call" in allowed_actions:
+                        return ("call", int(to_call), 0.30,
+                                "V5: Reluctant all-in call below threshold "
+                                "(cannot fold, low confidence)")
 
         # Use raw equity_needed on river (no implied odds — no future streets)
         # On flop/turn, adjusted_equity_needed is OK (implied odds exist)

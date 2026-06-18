@@ -70,6 +70,7 @@ def log_decision(
     hand_tier: Optional[str] = None,
     relative_strength: Optional[str] = None,
     spr: Optional[float] = None,
+    is_bluff: Optional[bool] = None,
 ) -> None:
     """Log a single decision as a JSON line.
 
@@ -89,6 +90,8 @@ def log_decision(
         hand_tier: Hand tier string (PREMIUM/STRONG/MARGINAL/WEAK/TRASH), if available.
         relative_strength: Relative strength (AIR/WEAK/MEDIUM/STRONG/NUTS), if available.
         spr: Stack-to-Pot Ratio, if available.
+        is_bluff: Whether this action is a bluff (True/False/None). If None,
+            auto-detected from confidence < 0.5 or reasoning text.
     """
     try:
         now = datetime.now(timezone.utc)
@@ -97,6 +100,16 @@ def log_decision(
 
         # Use existing hand_id from table_state if provided, else generate one
         hand_id = table_state.get("hand_id") or _generate_hand_id(table_id, street)
+
+        # V7 FIX (Jun 18): Auto-detect is_bluff when not explicitly provided.
+        # V9 raised bluff confidence 0.30→0.70 which broke conf<0.50 detection.
+        # Use three signals: explicit flag, confidence threshold, reasoning text.
+        if is_bluff is None:
+            is_bluff = False
+            if isinstance(confidence, float) and confidence < 0.50:
+                is_bluff = True
+            if not is_bluff and reasoning and "bluff" in reasoning.lower():
+                is_bluff = True
 
         record = {
             "timestamp": now.isoformat(),
@@ -116,6 +129,7 @@ def log_decision(
             "reasoning": reasoning[:200] if reasoning else "",
             "confidence": round(confidence, 3) if confidence is not None else None,
             "spr": round(spr, 2) if spr is not None else None,
+            "is_bluff": is_bluff,
             "position": table_state.get("position", ""),
             "num_players": table_state.get("num_players", 0),
         }

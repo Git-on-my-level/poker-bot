@@ -250,12 +250,48 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
 
     # Downgrade paths
     if action_lower in ("raise", "all_in", "bet"):
+        # V5 FIX: Detect when we're facing an effective all-in shove
+        # This is critical: calling off your entire stack with a weak hand
+        # is the #1 bust cause. We need stricter handling here.
+        table_state_for_clamp = getattr(decision, '_table_state', None)
+        is_facing_shove = False
+        shove_call_pct = 0.0
+        if table_state_for_clamp:
+            tc_clamp = float(table_state_for_clamp.get("to_call",
+                            table_state_for_clamp.get("current_bet", 0)))
+            ms_clamp = float(table_state_for_clamp.get("my_stack",
+                            table_state_for_clamp.get("stack", 1000)))
+            if tc_clamp > 0 and ms_clamp > 0:
+                shove_call_pct = tc_clamp / (ms_clamp + tc_clamp)
+                is_facing_shove = shove_call_pct >= 0.85
+        
         # Try call first (often legal when facing a bet)
         if "call" in allowed_lower:
             to_call = decision.amount  # rough: use the amount as the call size
-            return Decision(action="call", amount=to_call,
-                            confidence=decision.confidence * 0.8,
-                            reasoning=decision.reasoning + " [clamped: raise->call]")
+            
+            # V5 FIX: When facing a shove, apply MUCH harsher confidence penalty
+            # AND fold if original confidence was below threshold
+            if is_facing_shove:
+                if decision.confidence < 0.60:
+                    # Original raise/confident action was actually low-conf.
+                    # Facing an all-in with a weak raising hand → FOLD, don't call
+                    if "fold" in allowed_lower:
+                        return Decision(action="fold", confidence=0.6,
+                                        reasoning=decision.reasoning +
+                                        f" [SHOVE GUARD: folded to all-in, "
+                                        f"orig_conf={decision.confidence:.2f}, "
+                                        f"call={shove_call_pct:.0%} of stack]")
+                
+                # Even if above fold threshold, heavily penalize
+                conf_mult = 0.5  # Much harsher than normal 0.8
+            else:
+                conf_mult = 0.8  # Normal downgrade
+            
+            return Decision(action="call", amount=int(to_call),
+                            confidence=round(decision.confidence * conf_mult, 3),
+                            reasoning=decision.reasoning + 
+                            (f" [clamped: raise->call, SHOVE GUARD]" 
+                             if is_facing_shove else " [clamped: raise->call]"))
 
         # Try check (no bet to call)
         if "check" in allowed_lower:
@@ -969,14 +1005,20 @@ class DecisionEngine:
             # T3: Include opponent_type for sizing modifier
             _opp_type = table_state.get("_opponent_type", None)
 
+            # V7 FIX (Jun 18): is_bluff from reasoning text, not just confidence.
+            # V9 raised bluff confidence 0.30→0.70 to clear suppression thresholds,
+            # which made conf<0.50 always False for real bluffs.
+            _reason_for_bluff = (decision.reasoning or "").lower()
+            _is_bluff_decision = decision.confidence < 0.5 or "bluff" in _reason_for_bluff
+
             situation = {
                 "street": table_state.get("street", "flop"),
                 "pot_size": pot,
                 "hand_strength": hand_strength,
                 "board_texture": texture,
                 "spr": spr,
-                "is_bluff": decision.confidence < 0.5,
-                "is_value": decision.confidence >= 0.5,
+                "is_bluff": _is_bluff_decision,
+                "is_value": not _is_bluff_decision,
                 "is_cbet": table_state.get("is_preflop_raiser", False) and decision.confidence >= 0.4,
                 "is_blocking": False,
                 "num_opponents": table_state.get("num_players", 2) - 1,
