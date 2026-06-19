@@ -242,11 +242,19 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
     if action_lower == "raise" and "bet" in allowed_lower:
         return Decision(action="bet", amount=decision.amount,
                         confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+                        reasoning=decision.reasoning,
+                        hand_equity=decision.hand_equity,
+                        hand_tier=decision.hand_tier,
+                        relative_strength=decision.relative_strength,
+                        spr=decision.spr)
     if action_lower == "bet" and "raise" in allowed_lower:
         return Decision(action="raise", amount=decision.amount,
                         confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+                        reasoning=decision.reasoning,
+                        hand_equity=decision.hand_equity,
+                        hand_tier=decision.hand_tier,
+                        relative_strength=decision.relative_strength,
+                        spr=decision.spr)
 
     # Downgrade paths
     if action_lower in ("raise", "all_in", "bet"):
@@ -1040,6 +1048,10 @@ class DecisionEngine:
                     amount=sized_amount,
                     confidence=decision.confidence,
                     reasoning=decision.reasoning,
+                    hand_equity=decision.hand_equity,
+                    hand_tier=decision.hand_tier,
+                    relative_strength=decision.relative_strength,
+                    spr=decision.spr,
                 )
 
             return decision
