@@ -652,10 +652,12 @@ class DecisionEngine:
             decision = postflop_mod.decide_postflop(table_state, profile=self._profile)
 
             # V10 DIAGNOSTIC: Log postflop decision for debugging
+            # V19 FIX: Handle hand_equity=None (range equity returns None for preflop/passthrough)
+            _ehs_log = decision.hand_equity if decision.hand_equity is not None else 0.0
             logger.info(
                 "V10-DBG: postflop returned action=%s conf=%.2f rel_str=%s ehs=%.3f",
                 decision.action, decision.confidence,
-                decision.relative_strength, decision.hand_equity,
+                decision.relative_strength, _ehs_log,
             )
 
             # Apply opponent adjustments if we have a tracked opponent
