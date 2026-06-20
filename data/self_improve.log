@@ -1,0 +1,1445 @@
+2026-06-09T06:14:44.583156+00:00 ============================================================
+2026-06-09T06:14:44.583249+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T06:14:44.583276+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T06:14:44.583307+00:00 Status breakdown: {}
+2026-06-09T06:14:44.583327+00:00 Dominant failure: None
+2026-06-09T06:14:44.583345+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T06:14:44.583363+00:00 Last heartbeat: infs ago
+2026-06-09T06:14:44.583381+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T06:14:44.583401+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T06:14:44.583421+00:00 FIX: process down detected
+2026-06-09T06:14:44.583438+00:00   [DRY RUN] Would run deploy.sh
+2026-06-09T06:14:44.583453+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-09T06:20:33.427753+00:00 ============================================================
+2026-06-09T06:20:33.427808+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T06:20:33.427833+00:00 Uptime: 100.0% (3 heartbeats)
+2026-06-09T06:20:33.427862+00:00 Status breakdown: {"playing": 3}
+2026-06-09T06:20:33.427884+00:00 Dominant failure: None
+2026-06-09T06:20:33.427903+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T06:20:33.427932+00:00 Last heartbeat: 43.0s ago
+2026-06-09T06:20:33.427954+00:00 Actions (window): 3 | Chips: 0.0
+2026-06-09T06:20:33.427975+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T06:21:46.911830+00:00 ============================================================
+2026-06-09T06:21:46.911882+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T06:21:46.911919+00:00 Uptime: 14.3% (35 heartbeats)
+2026-06-09T06:21:46.911953+00:00 Status breakdown: {"playing": 5, "stuck": 30}
+2026-06-09T06:21:46.911975+00:00 Dominant failure: stuck
+2026-06-09T06:21:46.912009+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T06:21:46.912028+00:00 Last heartbeat: 4.0s ago
+2026-06-09T06:21:46.912060+00:00 Actions (window): 4 | Chips: 0.0
+2026-06-09T06:21:46.912081+00:00 ⚠️  Uptime 14.3% < 90.0% — DIAGNOSING...
+2026-06-09T06:21:46.912105+00:00 FIX: stuck-chip mode detected
+2026-06-09T06:21:47.317512+00:00   API: tableChips=1742.0, bankroll=0.0, chipState=locked_in_play, total=1742
+2026-06-09T06:21:47.319147+00:00   Changed _JOIN_RETRY_INTERVAL: 60 → 30
+2026-06-09T06:21:47.319282+00:00   Retry interval tweaked to 30 cycles
+2026-06-09T06:21:47.620988+00:00   join() returned 409 (expected in stuck-chip mode)
+2026-06-09T06:21:47.621596+00:00 ✅ FIX APPLIED — next cron run will verify improvement
+2026-06-09T06:46:23.139063+00:00 ============================================================
+2026-06-09T06:46:23.139112+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T06:46:23.139137+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-09T06:46:23.139167+00:00 Status breakdown: {"playing": 12}
+2026-06-09T06:46:23.139188+00:00 Dominant failure: None
+2026-06-09T06:46:23.139207+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T06:46:23.139226+00:00 Last heartbeat: 89.0s ago
+2026-06-09T06:46:23.139245+00:00 Actions (window): 12 | Chips: 0.0
+2026-06-09T06:46:23.139266+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T07:17:03.583094+00:00 ============================================================
+2026-06-09T07:17:03.583149+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T07:17:03.583174+00:00 Uptime: 100.0% (26 heartbeats)
+2026-06-09T07:17:03.583205+00:00 Status breakdown: {"playing": 26}
+2026-06-09T07:17:03.583227+00:00 Dominant failure: None
+2026-06-09T07:17:03.583247+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T07:17:03.583265+00:00 Last heartbeat: 127.0s ago
+2026-06-09T07:17:03.583285+00:00 Actions (window): 26 | Chips: 0.0
+2026-06-09T07:17:03.583306+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T07:47:44.452473+00:00 ============================================================
+2026-06-09T07:47:44.452522+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T07:47:44.452546+00:00 Uptime: 100.0% (21 heartbeats)
+2026-06-09T07:47:44.452587+00:00 Status breakdown: {"playing": 21}
+2026-06-09T07:47:44.452609+00:00 Dominant failure: None
+2026-06-09T07:47:44.452626+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T07:47:44.452643+00:00 Last heartbeat: 293.0s ago
+2026-06-09T07:47:44.452660+00:00 Actions (window): 21 | Chips: 0.0
+2026-06-09T07:47:44.452678+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T08:18:41.850591+00:00 ============================================================
+2026-06-09T08:18:41.850642+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T08:18:41.850667+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-09T08:18:41.850698+00:00 Status breakdown: {"playing": 17}
+2026-06-09T08:18:41.850719+00:00 Dominant failure: None
+2026-06-09T08:18:41.850738+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T08:18:41.850763+00:00 Last heartbeat: 176.0s ago
+2026-06-09T08:18:41.850783+00:00 Actions (window): 17 | Chips: 0.0
+2026-06-09T08:18:41.850807+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T08:49:51.472190+00:00 ============================================================
+2026-06-09T08:49:51.472247+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T08:49:51.472273+00:00 Uptime: 100.0% (19 heartbeats)
+2026-06-09T08:49:51.472304+00:00 Status breakdown: {"playing": 19}
+2026-06-09T08:49:51.472325+00:00 Dominant failure: None
+2026-06-09T08:49:51.472343+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T08:49:51.472361+00:00 Last heartbeat: 147.0s ago
+2026-06-09T08:49:51.472381+00:00 Actions (window): 19 | Chips: 0.0
+2026-06-09T08:49:51.472401+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T09:20:38.021420+00:00 ============================================================
+2026-06-09T09:20:38.021475+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T09:20:38.021501+00:00 Uptime: 100.0% (18 heartbeats)
+2026-06-09T09:20:38.021531+00:00 Status breakdown: {"playing": 18}
+2026-06-09T09:20:38.021553+00:00 Dominant failure: None
+2026-06-09T09:20:38.021572+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T09:20:38.021591+00:00 Last heartbeat: 123.0s ago
+2026-06-09T09:20:38.021611+00:00 Actions (window): 18 | Chips: 0.0
+2026-06-09T09:20:38.021632+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T09:51:19.745577+00:00 ============================================================
+2026-06-09T09:51:19.745632+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T09:51:19.745658+00:00 Uptime: 100.0% (22 heartbeats)
+2026-06-09T09:51:19.745688+00:00 Status breakdown: {"playing": 22}
+2026-06-09T09:51:19.745710+00:00 Dominant failure: None
+2026-06-09T09:51:19.745729+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T09:51:19.745748+00:00 Last heartbeat: 5.0s ago
+2026-06-09T09:51:19.745767+00:00 Actions (window): 22 | Chips: 0.0
+2026-06-09T09:51:19.745788+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T10:22:12.301385+00:00 ============================================================
+2026-06-09T10:22:12.301435+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T10:22:12.301460+00:00 Uptime: 100.0% (26 heartbeats)
+2026-06-09T10:22:12.301490+00:00 Status breakdown: {"playing": 26}
+2026-06-09T10:22:12.301512+00:00 Dominant failure: None
+2026-06-09T10:22:12.301530+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T10:22:12.301549+00:00 Last heartbeat: 112.0s ago
+2026-06-09T10:22:12.301568+00:00 Actions (window): 26 | Chips: 0.0
+2026-06-09T10:22:12.301589+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T10:52:41.969833+00:00 ============================================================
+2026-06-09T10:52:41.969887+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T10:52:41.969923+00:00 Uptime: 100.0% (23 heartbeats)
+2026-06-09T10:52:41.969955+00:00 Status breakdown: {"playing": 23}
+2026-06-09T10:52:41.969976+00:00 Dominant failure: None
+2026-06-09T10:52:41.969995+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T10:52:41.970013+00:00 Last heartbeat: 263.0s ago
+2026-06-09T10:52:41.970039+00:00 Actions (window): 23 | Chips: 3890.0
+2026-06-09T10:52:41.970059+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T11:23:10.385520+00:00 ============================================================
+2026-06-09T11:23:10.385571+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T11:23:10.385596+00:00 Uptime: 100.0% (19 heartbeats)
+2026-06-09T11:23:10.385626+00:00 Status breakdown: {"playing": 19}
+2026-06-09T11:23:10.385648+00:00 Dominant failure: None
+2026-06-09T11:23:10.385666+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T11:23:10.385684+00:00 Last heartbeat: 291.0s ago
+2026-06-09T11:23:10.385703+00:00 Actions (window): 19 | Chips: 3890.0
+2026-06-09T11:23:10.385723+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T11:53:38.211648+00:00 ============================================================
+2026-06-09T11:53:38.211705+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T11:53:38.211731+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-09T11:53:38.211762+00:00 Status breakdown: {"playing": 15}
+2026-06-09T11:53:38.211784+00:00 Dominant failure: None
+2026-06-09T11:53:38.211802+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T11:53:38.211820+00:00 Last heartbeat: 73.0s ago
+2026-06-09T11:53:38.211840+00:00 Actions (window): 15 | Chips: 0.0
+2026-06-09T11:53:38.211863+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T12:24:04.735575+00:00 ============================================================
+2026-06-09T12:24:04.735636+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T12:24:04.735662+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-09T12:24:04.735694+00:00 Status breakdown: {"playing": 14}
+2026-06-09T12:24:04.735717+00:00 Dominant failure: None
+2026-06-09T12:24:04.735737+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T12:24:04.735756+00:00 Last heartbeat: 29.0s ago
+2026-06-09T12:24:04.735776+00:00 Actions (window): 14 | Chips: 0.0
+2026-06-09T12:24:04.735797+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T12:54:31.357662+00:00 ============================================================
+2026-06-09T12:54:31.357722+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T12:54:31.357748+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-09T12:54:31.357778+00:00 Status breakdown: {"playing": 12}
+2026-06-09T12:54:31.357800+00:00 Dominant failure: None
+2026-06-09T12:54:31.357819+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T12:54:31.357838+00:00 Last heartbeat: 612.0s ago
+2026-06-09T12:54:31.357857+00:00 Actions (window): 12 | Chips: 0.0
+2026-06-09T12:54:31.357878+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T13:24:58.917152+00:00 ============================================================
+2026-06-09T13:24:58.917206+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T13:24:58.917232+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T13:24:58.917263+00:00 Status breakdown: {"playing": 13}
+2026-06-09T13:24:58.917285+00:00 Dominant failure: None
+2026-06-09T13:24:58.917305+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T13:24:58.917323+00:00 Last heartbeat: 163.0s ago
+2026-06-09T13:24:58.917343+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T13:24:58.917364+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T13:55:36.555340+00:00 ============================================================
+2026-06-09T13:55:36.555401+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T13:55:36.555428+00:00 Uptime: 100.0% (7 heartbeats)
+2026-06-09T13:55:36.555459+00:00 Status breakdown: {"playing": 7}
+2026-06-09T13:55:36.555482+00:00 Dominant failure: None
+2026-06-09T13:55:36.555502+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T13:55:36.555528+00:00 Last heartbeat: 2001.0s ago
+2026-06-09T13:55:36.555550+00:00 Actions (window): 7 | Chips: 0.0
+2026-06-09T13:55:36.555572+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T14:26:14.607811+00:00 ============================================================
+2026-06-09T14:26:14.607891+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T14:26:14.607968+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T14:26:14.608012+00:00 Status breakdown: {}
+2026-06-09T14:26:14.608049+00:00 Dominant failure: None
+2026-06-09T14:26:14.608071+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T14:26:14.608090+00:00 Last heartbeat: infs ago
+2026-06-09T14:26:14.608107+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T14:26:14.608127+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T14:26:14.608151+00:00 FIX: process down detected
+2026-06-09T14:26:14.608168+00:00   [DRY RUN] Would run deploy.sh
+2026-06-09T14:26:14.608183+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-09T14:26:18.248915+00:00 ============================================================
+2026-06-09T14:26:18.248969+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T14:26:18.248994+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T14:26:18.249022+00:00 Status breakdown: {}
+2026-06-09T14:26:18.249043+00:00 Dominant failure: None
+2026-06-09T14:26:18.249061+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T14:26:18.249079+00:00 Last heartbeat: infs ago
+2026-06-09T14:26:18.249097+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T14:26:18.249117+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T14:26:18.249141+00:00 FIX: process down detected
+2026-06-09T14:26:18.257174+00:00   deploy.sh exit code: 1
+2026-06-09T14:26:18.257227+00:00   [0;31m❌ Another deploy is already running (lock file: /workspace/poker-bot/data/deploy.lock)[0m
+2026-06-09T14:26:18.257252+00:00     [0;31m❌ If stuck, remove: rm /workspace/poker-bot/data/deploy.lock[0m
+2026-06-09T14:26:18.257272+00:00 ❌ No fix applicable for current state
+2026-06-09T14:56:50.396238+00:00 ============================================================
+2026-06-09T14:56:50.396298+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T14:56:50.396324+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T14:56:50.396355+00:00 Status breakdown: {}
+2026-06-09T14:56:50.396377+00:00 Dominant failure: None
+2026-06-09T14:56:50.396397+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T14:56:50.396417+00:00 Last heartbeat: infs ago
+2026-06-09T14:56:50.396437+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T14:56:50.396459+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T14:56:50.396496+00:00 FIX: process down detected
+2026-06-09T14:56:50.396518+00:00   [DRY RUN] Would run deploy.sh
+2026-06-09T14:56:50.396536+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-09T14:56:53.181154+00:00 ============================================================
+2026-06-09T14:56:53.181205+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T14:56:53.181230+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T14:56:53.181260+00:00 Status breakdown: {}
+2026-06-09T14:56:53.181282+00:00 Dominant failure: None
+2026-06-09T14:56:53.181301+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T14:56:53.181320+00:00 Last heartbeat: infs ago
+2026-06-09T14:56:53.181339+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T14:56:53.181361+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T14:56:53.181386+00:00 FIX: process down detected
+2026-06-09T14:56:53.189516+00:00   deploy.sh exit code: 1
+2026-06-09T14:56:53.189582+00:00   [0;31m❌ Another deploy is already running (lock file: /workspace/poker-bot/data/deploy.lock)[0m
+2026-06-09T14:56:53.189608+00:00     [0;31m❌ If stuck, remove: rm /workspace/poker-bot/data/deploy.lock[0m
+2026-06-09T14:56:53.189629+00:00 ❌ No fix applicable for current state
+2026-06-09T14:57:09.022482+00:00 ============================================================
+2026-06-09T14:57:09.022531+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T14:57:09.022555+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-09T14:57:09.022583+00:00 Status breakdown: {}
+2026-06-09T14:57:09.022604+00:00 Dominant failure: None
+2026-06-09T14:57:09.022622+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T14:57:09.022669+00:00 Last heartbeat: infs ago
+2026-06-09T14:57:09.022703+00:00 Actions (window): 0 | Chips: 0
+2026-06-09T14:57:09.022722+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-09T14:57:09.022745+00:00 FIX: process down detected
+2026-06-09T15:31:48.070687+00:00 ============================================================
+2026-06-09T15:31:48.070741+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T15:31:48.070766+00:00 Uptime: 100.0% (5 heartbeats)
+2026-06-09T15:31:48.070797+00:00 Status breakdown: {"playing": 5}
+2026-06-09T15:31:48.070818+00:00 Dominant failure: None
+2026-06-09T15:31:48.070836+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T15:31:48.070854+00:00 Last heartbeat: 249.0s ago
+2026-06-09T15:31:48.070873+00:00 Actions (window): 5 | Chips: 1000.0
+2026-06-09T15:31:48.070896+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T16:25:13.688426+00:00 ============================================================
+2026-06-09T16:25:13.688478+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T16:25:13.688504+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-09T16:25:13.688534+00:00 Status breakdown: {"playing": 8}
+2026-06-09T16:25:13.688556+00:00 Dominant failure: None
+2026-06-09T16:25:13.688575+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T16:25:13.688594+00:00 Last heartbeat: 393.0s ago
+2026-06-09T16:25:13.688618+00:00 Actions (window): 8 | Chips: 0.0
+2026-06-09T16:25:13.688639+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T16:55:54.317462+00:00 ============================================================
+2026-06-09T16:55:54.317511+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T16:55:54.317536+00:00 Uptime: 100.0% (6 heartbeats)
+2026-06-09T16:55:54.317565+00:00 Status breakdown: {"playing": 6}
+2026-06-09T16:55:54.317586+00:00 Dominant failure: None
+2026-06-09T16:55:54.317605+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T16:55:54.317623+00:00 Last heartbeat: 502.0s ago
+2026-06-09T16:55:54.317642+00:00 Actions (window): 6 | Chips: 0.0
+2026-06-09T16:55:54.317662+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T17:26:33.718789+00:00 ============================================================
+2026-06-09T17:26:33.718841+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T17:26:33.718868+00:00 Uptime: 100.0% (10 heartbeats)
+2026-06-09T17:26:33.718898+00:00 Status breakdown: {"playing": 10}
+2026-06-09T17:26:33.718932+00:00 Dominant failure: None
+2026-06-09T17:26:33.718953+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T17:26:33.718973+00:00 Last heartbeat: 110.0s ago
+2026-06-09T17:26:33.718997+00:00 Actions (window): 10 | Chips: 0.0
+2026-06-09T17:26:33.719019+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T17:57:19.800138+00:00 ============================================================
+2026-06-09T17:57:19.800196+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T17:57:19.800222+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T17:57:19.800256+00:00 Status breakdown: {"playing": 13}
+2026-06-09T17:57:19.800278+00:00 Dominant failure: None
+2026-06-09T17:57:19.800297+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T17:57:19.800317+00:00 Last heartbeat: 113.0s ago
+2026-06-09T17:57:19.800341+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T17:57:19.800363+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T18:28:06.397183+00:00 ============================================================
+2026-06-09T18:28:06.397242+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T18:28:06.397268+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T18:28:06.397298+00:00 Status breakdown: {"playing": 13}
+2026-06-09T18:28:06.397320+00:00 Dominant failure: None
+2026-06-09T18:28:06.397339+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T18:28:06.397358+00:00 Last heartbeat: 98.0s ago
+2026-06-09T18:28:06.397381+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T18:28:06.397403+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T18:59:00.059876+00:00 ============================================================
+2026-06-09T18:59:00.059940+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T18:59:00.059968+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-09T18:59:00.059999+00:00 Status breakdown: {"playing": 12}
+2026-06-09T18:59:00.060021+00:00 Dominant failure: None
+2026-06-09T18:59:00.060040+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T18:59:00.060059+00:00 Last heartbeat: 94.0s ago
+2026-06-09T18:59:00.060080+00:00 Actions (window): 12 | Chips: 1201.0
+2026-06-09T18:59:00.060100+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T19:29:37.411727+00:00 ============================================================
+2026-06-09T19:29:37.411780+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T19:29:37.411806+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-09T19:29:37.411837+00:00 Status breakdown: {"playing": 14}
+2026-06-09T19:29:37.411858+00:00 Dominant failure: None
+2026-06-09T19:29:37.411877+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T19:29:37.411896+00:00 Last heartbeat: 138.0s ago
+2026-06-09T19:29:37.411929+00:00 Actions (window): 14 | Chips: 1201.0
+2026-06-09T19:29:37.411952+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T20:00:17.090702+00:00 ============================================================
+2026-06-09T20:00:17.090752+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T20:00:17.090777+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T20:00:17.090828+00:00 Status breakdown: {"playing": 13}
+2026-06-09T20:00:17.090850+00:00 Dominant failure: None
+2026-06-09T20:00:17.090870+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T20:00:17.090888+00:00 Last heartbeat: 66.0s ago
+2026-06-09T20:00:17.090907+00:00 Actions (window): 13 | Chips: 1201.0
+2026-06-09T20:00:17.090938+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T20:30:53.740826+00:00 ============================================================
+2026-06-09T20:30:53.740880+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T20:30:53.740905+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T20:30:53.740936+00:00 Status breakdown: {"playing": 13}
+2026-06-09T20:30:53.740969+00:00 Dominant failure: None
+2026-06-09T20:30:53.740989+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T20:30:53.741008+00:00 Last heartbeat: 97.0s ago
+2026-06-09T20:30:53.741027+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T20:30:53.741047+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T21:01:35.214540+00:00 ============================================================
+2026-06-09T21:01:35.214593+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T21:01:35.214619+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-09T21:01:35.214650+00:00 Status breakdown: {"playing": 14}
+2026-06-09T21:01:35.214672+00:00 Dominant failure: None
+2026-06-09T21:01:35.214698+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T21:01:35.214718+00:00 Last heartbeat: 134.0s ago
+2026-06-09T21:01:35.214738+00:00 Actions (window): 14 | Chips: 0.0
+2026-06-09T21:01:35.214758+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T21:32:13.962431+00:00 ============================================================
+2026-06-09T21:32:13.962487+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T21:32:13.962513+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-09T21:32:13.962546+00:00 Status breakdown: {"playing": 11}
+2026-06-09T21:32:13.962568+00:00 Dominant failure: None
+2026-06-09T21:32:13.962588+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T21:32:13.962608+00:00 Last heartbeat: 169.0s ago
+2026-06-09T21:32:13.962632+00:00 Actions (window): 11 | Chips: 0.0
+2026-06-09T21:32:13.962655+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T22:02:51.146027+00:00 ============================================================
+2026-06-09T22:02:51.146080+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T22:02:51.146106+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-09T22:02:51.146137+00:00 Status breakdown: {"playing": 11}
+2026-06-09T22:02:51.146166+00:00 Dominant failure: None
+2026-06-09T22:02:51.146185+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T22:02:51.146202+00:00 Last heartbeat: 96.0s ago
+2026-06-09T22:02:51.146220+00:00 Actions (window): 11 | Chips: 0.0
+2026-06-09T22:02:51.146239+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T22:33:28.143657+00:00 ============================================================
+2026-06-09T22:33:28.143712+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T22:33:28.143738+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T22:33:28.143768+00:00 Status breakdown: {"playing": 13}
+2026-06-09T22:33:28.143790+00:00 Dominant failure: None
+2026-06-09T22:33:28.143809+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T22:33:28.143828+00:00 Last heartbeat: 156.0s ago
+2026-06-09T22:33:28.143848+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T22:33:28.143869+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T23:04:09.270549+00:00 ============================================================
+2026-06-09T23:04:09.270609+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T23:04:09.270642+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T23:04:09.270712+00:00 Status breakdown: {"playing": 13}
+2026-06-09T23:04:09.270735+00:00 Dominant failure: None
+2026-06-09T23:04:09.270755+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T23:04:09.270774+00:00 Last heartbeat: 213.0s ago
+2026-06-09T23:04:09.270798+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T23:04:09.270820+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-09T23:34:45.379407+00:00 ============================================================
+2026-06-09T23:34:45.379468+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-09T23:34:45.379495+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-09T23:34:45.379526+00:00 Status breakdown: {"playing": 13}
+2026-06-09T23:34:45.379548+00:00 Dominant failure: None
+2026-06-09T23:34:45.379566+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-09T23:34:45.379585+00:00 Last heartbeat: 27.0s ago
+2026-06-09T23:34:45.379604+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-09T23:34:45.379624+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T00:05:29.204412+00:00 ============================================================
+2026-06-10T00:05:29.204471+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T00:05:29.204497+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-10T00:05:29.204527+00:00 Status breakdown: {"playing": 13}
+2026-06-10T00:05:29.204549+00:00 Dominant failure: None
+2026-06-10T00:05:29.204568+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T00:05:29.204586+00:00 Last heartbeat: 245.0s ago
+2026-06-10T00:05:29.204609+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-10T00:05:29.204630+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T00:36:36.201880+00:00 ============================================================
+2026-06-10T00:36:36.201995+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T00:36:36.202052+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-10T00:36:36.202084+00:00 Status breakdown: {"playing": 13}
+2026-06-10T00:36:36.202107+00:00 Dominant failure: None
+2026-06-10T00:36:36.202126+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T00:36:36.202145+00:00 Last heartbeat: 13.0s ago
+2026-06-10T00:36:36.202164+00:00 Actions (window): 13 | Chips: 0.0
+2026-06-10T00:36:36.202186+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T01:07:25.103963+00:00 ============================================================
+2026-06-10T01:07:25.104019+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T01:07:25.104046+00:00 Uptime: 100.0% (10 heartbeats)
+2026-06-10T01:07:25.104076+00:00 Status breakdown: {"playing": 10}
+2026-06-10T01:07:25.104098+00:00 Dominant failure: None
+2026-06-10T01:07:25.104117+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T01:07:25.104135+00:00 Last heartbeat: 424.0s ago
+2026-06-10T01:07:25.104155+00:00 Actions (window): 10 | Chips: 0.0
+2026-06-10T01:07:25.104181+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T01:38:09.875535+00:00 ============================================================
+2026-06-10T01:38:09.875587+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T01:38:09.875612+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-10T01:38:09.875642+00:00 Status breakdown: {"playing": 9}
+2026-06-10T01:38:09.875664+00:00 Dominant failure: None
+2026-06-10T01:38:09.875683+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T01:38:09.875701+00:00 Last heartbeat: 237.0s ago
+2026-06-10T01:38:09.875721+00:00 Actions (window): 9 | Chips: 0.0
+2026-06-10T01:38:09.875741+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T02:09:20.406545+00:00 ============================================================
+2026-06-10T02:09:20.406594+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T02:09:20.406619+00:00 Uptime: 100.0% (10 heartbeats)
+2026-06-10T02:09:20.406649+00:00 Status breakdown: {"playing": 10}
+2026-06-10T02:09:20.406671+00:00 Dominant failure: None
+2026-06-10T02:09:20.406698+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T02:09:20.406718+00:00 Last heartbeat: 90.0s ago
+2026-06-10T02:09:20.406738+00:00 Actions (window): 10 | Chips: 4221.0
+2026-06-10T02:09:20.406759+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T02:40:25.673164+00:00 ============================================================
+2026-06-10T02:40:25.673222+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T02:40:25.673248+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-10T02:40:25.673279+00:00 Status breakdown: {"playing": 11}
+2026-06-10T02:40:25.673301+00:00 Dominant failure: None
+2026-06-10T02:40:25.673321+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T02:40:25.673340+00:00 Last heartbeat: 549.0s ago
+2026-06-10T02:40:25.673361+00:00 Actions (window): 11 | Chips: 4221.0
+2026-06-10T02:40:25.673385+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T03:11:34.437220+00:00 ============================================================
+2026-06-10T03:11:34.437268+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T03:11:34.437293+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-10T03:11:34.437348+00:00 Status breakdown: {"playing": 8}
+2026-06-10T03:11:34.437399+00:00 Dominant failure: None
+2026-06-10T03:11:34.437417+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T03:11:34.437435+00:00 Last heartbeat: 436.0s ago
+2026-06-10T03:11:34.437454+00:00 Actions (window): 8 | Chips: 4221.0
+2026-06-10T03:11:34.437474+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T03:42:47.970562+00:00 ============================================================
+2026-06-10T03:42:47.970620+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T03:42:47.970645+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-10T03:42:47.970674+00:00 Status breakdown: {"playing": 11}
+2026-06-10T03:42:47.970694+00:00 Dominant failure: None
+2026-06-10T03:42:47.970712+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T03:42:47.970730+00:00 Last heartbeat: 387.0s ago
+2026-06-10T03:42:47.970749+00:00 Actions (window): 11 | Chips: 3015.0
+2026-06-10T03:42:47.970768+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T04:14:21.470665+00:00 ============================================================
+2026-06-10T04:14:21.470714+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T04:14:21.470739+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-10T04:14:21.470768+00:00 Status breakdown: {"playing": 17}
+2026-06-10T04:14:21.470789+00:00 Dominant failure: None
+2026-06-10T04:14:21.470807+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T04:14:21.470826+00:00 Last heartbeat: 115.0s ago
+2026-06-10T04:14:21.470845+00:00 Actions (window): 17 | Chips: 3015.0
+2026-06-10T04:14:21.470865+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T04:45:05.402682+00:00 ============================================================
+2026-06-10T04:45:05.402731+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T04:45:05.402763+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-10T04:45:05.402792+00:00 Status breakdown: {"playing": 14}
+2026-06-10T04:45:05.402811+00:00 Dominant failure: None
+2026-06-10T04:45:05.402827+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T04:45:05.402844+00:00 Last heartbeat: 234.0s ago
+2026-06-10T04:45:05.402861+00:00 Actions (window): 14 | Chips: 0.0
+2026-06-10T04:45:05.402879+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T05:15:51.898032+00:00 ============================================================
+2026-06-10T05:15:51.898083+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T05:15:51.898109+00:00 Uptime: 100.0% (10 heartbeats)
+2026-06-10T05:15:51.898140+00:00 Status breakdown: {"playing": 10}
+2026-06-10T05:15:51.898162+00:00 Dominant failure: None
+2026-06-10T05:15:51.898182+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T05:15:51.898201+00:00 Last heartbeat: 268.0s ago
+2026-06-10T05:15:51.898220+00:00 Actions (window): 10 | Chips: 0.0
+2026-06-10T05:15:51.898242+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T05:46:56.967404+00:00 ============================================================
+2026-06-10T05:46:56.967456+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T05:46:56.967481+00:00 Uptime: 100.0% (23 heartbeats)
+2026-06-10T05:46:56.967510+00:00 Status breakdown: {"playing": 23}
+2026-06-10T05:46:56.967531+00:00 Dominant failure: None
+2026-06-10T05:46:56.967550+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T05:46:56.967569+00:00 Last heartbeat: 36.0s ago
+2026-06-10T05:46:56.967588+00:00 Actions (window): 23 | Chips: 0.0
+2026-06-10T05:46:56.967609+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T06:18:03.054378+00:00 ============================================================
+2026-06-10T06:18:03.054430+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T06:18:03.054454+00:00 Uptime: 100.0% (35 heartbeats)
+2026-06-10T06:18:03.054493+00:00 Status breakdown: {"playing": 35}
+2026-06-10T06:18:03.054517+00:00 Dominant failure: None
+2026-06-10T06:18:03.054535+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T06:18:03.054554+00:00 Last heartbeat: 74.0s ago
+2026-06-10T06:18:03.054573+00:00 Actions (window): 35 | Chips: 0.0
+2026-06-10T06:18:03.054593+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T06:50:02.488062+00:00 ============================================================
+2026-06-10T06:50:02.488112+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T06:50:02.488136+00:00 Uptime: 100.0% (30 heartbeats)
+2026-06-10T06:50:02.488164+00:00 Status breakdown: {"playing": 30}
+2026-06-10T06:50:02.488185+00:00 Dominant failure: None
+2026-06-10T06:50:02.488202+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T06:50:02.488220+00:00 Last heartbeat: 41.0s ago
+2026-06-10T06:50:02.488239+00:00 Actions (window): 30 | Chips: 0.0
+2026-06-10T06:50:02.488258+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T07:22:59.729562+00:00 ============================================================
+2026-06-10T07:22:59.729613+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T07:22:59.729638+00:00 Uptime: 100.0% (29 heartbeats)
+2026-06-10T07:22:59.729666+00:00 Status breakdown: {"playing": 29}
+2026-06-10T07:22:59.729687+00:00 Dominant failure: None
+2026-06-10T07:22:59.729705+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T07:22:59.729723+00:00 Last heartbeat: 100.0s ago
+2026-06-10T07:22:59.729742+00:00 Actions (window): 29 | Chips: 0.0
+2026-06-10T07:22:59.729762+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T07:55:17.644247+00:00 ============================================================
+2026-06-10T07:55:17.644299+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T07:55:17.644324+00:00 Uptime: 100.0% (21 heartbeats)
+2026-06-10T07:55:17.644354+00:00 Status breakdown: {"playing": 21}
+2026-06-10T07:55:17.644375+00:00 Dominant failure: None
+2026-06-10T07:55:17.644393+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T07:55:17.644418+00:00 Last heartbeat: 0.0s ago
+2026-06-10T07:55:17.644438+00:00 Actions (window): 21 | Chips: 0.0
+2026-06-10T07:55:17.644457+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T08:27:40.075578+00:00 ============================================================
+2026-06-10T08:27:40.075639+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T08:27:40.075666+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-10T08:27:40.075697+00:00 Status breakdown: {"playing": 8}
+2026-06-10T08:27:40.075720+00:00 Dominant failure: None
+2026-06-10T08:27:40.075739+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T08:27:40.075758+00:00 Last heartbeat: 372.0s ago
+2026-06-10T08:27:40.075778+00:00 Actions (window): 8 | Chips: 0.0
+2026-06-10T08:27:40.075800+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T08:59:33.527553+00:00 ============================================================
+2026-06-10T08:59:33.527602+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T08:59:33.527627+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-10T08:59:33.527655+00:00 Status breakdown: {"playing": 9}
+2026-06-10T08:59:33.527676+00:00 Dominant failure: None
+2026-06-10T08:59:33.527716+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T08:59:33.527748+00:00 Last heartbeat: 259.0s ago
+2026-06-10T08:59:33.527767+00:00 Actions (window): 9 | Chips: 0.0
+2026-06-10T08:59:33.527788+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T09:32:34.930862+00:00 ============================================================
+2026-06-10T09:32:34.930954+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T09:32:34.930981+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-10T09:32:34.931011+00:00 Status breakdown: {"playing": 15}
+2026-06-10T09:32:34.931032+00:00 Dominant failure: None
+2026-06-10T09:32:34.931050+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T09:32:34.931068+00:00 Last heartbeat: 71.0s ago
+2026-06-10T09:32:34.931086+00:00 Actions (window): 15 | Chips: 0.0
+2026-06-10T09:32:34.931107+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T10:04:30.764060+00:00 ============================================================
+2026-06-10T10:04:30.764110+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T10:04:30.764135+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-10T10:04:30.764163+00:00 Status breakdown: {"playing": 15}
+2026-06-10T10:04:30.764184+00:00 Dominant failure: None
+2026-06-10T10:04:30.764202+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T10:04:30.764220+00:00 Last heartbeat: 136.0s ago
+2026-06-10T10:04:30.764238+00:00 Actions (window): 15 | Chips: 0.0
+2026-06-10T10:04:30.764258+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T11:06:57.306737+00:00 ============================================================
+2026-06-10T11:06:57.306786+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T11:06:57.306811+00:00 Uptime: 100.0% (7 heartbeats)
+2026-06-10T11:06:57.306840+00:00 Status breakdown: {"playing": 7}
+2026-06-10T11:06:57.306861+00:00 Dominant failure: None
+2026-06-10T11:06:57.306879+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T11:06:57.306897+00:00 Last heartbeat: 639.0s ago
+2026-06-10T11:06:57.306927+00:00 Actions (window): 7 | Chips: 0.0
+2026-06-10T11:06:57.306949+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T11:39:00.277709+00:00 ============================================================
+2026-06-10T11:39:00.277760+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T11:39:00.277785+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-10T11:39:00.277814+00:00 Status breakdown: {"playing": 8}
+2026-06-10T11:39:00.277835+00:00 Dominant failure: None
+2026-06-10T11:39:00.277854+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T11:39:00.277873+00:00 Last heartbeat: 96.0s ago
+2026-06-10T11:39:00.277900+00:00 Actions (window): 8 | Chips: 0.0
+2026-06-10T11:39:00.277933+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T12:10:26.613958+00:00 ============================================================
+2026-06-10T12:10:26.614014+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T12:10:26.614038+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-10T12:10:26.614066+00:00 Status breakdown: {"playing": 11}
+2026-06-10T12:10:26.614085+00:00 Dominant failure: None
+2026-06-10T12:10:26.614101+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T12:10:26.614118+00:00 Last heartbeat: 297.0s ago
+2026-06-10T12:10:26.614135+00:00 Actions (window): 11 | Chips: 0.0
+2026-06-10T12:10:26.614153+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T16:19:31.443155+00:00 ============================================================
+2026-06-10T16:19:31.443207+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T16:19:31.443241+00:00 Uptime: 100.0% (4 heartbeats)
+2026-06-10T16:19:31.443273+00:00 Status breakdown: {"playing": 4}
+2026-06-10T16:19:31.443295+00:00 Dominant failure: None
+2026-06-10T16:19:31.443314+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T16:19:31.443333+00:00 Last heartbeat: 115.0s ago
+2026-06-10T16:19:31.443353+00:00 Actions (window): 4 | Chips: 0.0
+2026-06-10T16:19:31.443374+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T16:50:19.385622+00:00 ============================================================
+2026-06-10T16:50:19.385671+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T16:50:19.385696+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-10T16:50:19.385726+00:00 Status breakdown: {"playing": 9}
+2026-06-10T16:50:19.385747+00:00 Dominant failure: None
+2026-06-10T16:50:19.385766+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T16:50:19.385784+00:00 Last heartbeat: 9.0s ago
+2026-06-10T16:50:19.385803+00:00 Actions (window): 9 | Chips: 0.0
+2026-06-10T16:50:19.385823+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T19:23:12.930077+00:00 ============================================================
+2026-06-10T19:23:12.931202+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T19:23:12.931239+00:00 Uptime: 100.0% (3 heartbeats)
+2026-06-10T19:23:12.931273+00:00 Status breakdown: {"playing": 3}
+2026-06-10T19:23:12.931296+00:00 Dominant failure: None
+2026-06-10T19:23:12.931314+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T19:23:12.931333+00:00 Last heartbeat: 18.0s ago
+2026-06-10T19:23:12.931352+00:00 Actions (window): 3 | Chips: 0.0
+2026-06-10T19:23:12.931373+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T19:54:13.550913+00:00 ============================================================
+2026-06-10T19:54:13.550962+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T19:54:13.550986+00:00 Uptime: 100.0% (5 heartbeats)
+2026-06-10T19:54:13.551015+00:00 Status breakdown: {"playing": 5}
+2026-06-10T19:54:13.551035+00:00 Dominant failure: None
+2026-06-10T19:54:13.551053+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T19:54:13.551070+00:00 Last heartbeat: 1258.0s ago
+2026-06-10T19:54:13.551089+00:00 Actions (window): 5 | Chips: 0.0
+2026-06-10T19:54:13.551137+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T20:25:03.984230+00:00 ============================================================
+2026-06-10T20:25:03.984285+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T20:25:03.984310+00:00 Uptime: 100.0% (2 heartbeats)
+2026-06-10T20:25:03.984351+00:00 Status breakdown: {"playing": 2}
+2026-06-10T20:25:03.984373+00:00 Dominant failure: None
+2026-06-10T20:25:03.984391+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T20:25:03.984409+00:00 Last heartbeat: 3108.0s ago
+2026-06-10T20:25:03.984428+00:00 Actions (window): 2 | Chips: 0.0
+2026-06-10T20:25:03.984448+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T20:55:49.177699+00:00 ============================================================
+2026-06-10T20:55:49.177756+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T20:55:49.177781+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-10T20:55:49.177808+00:00 Status breakdown: {}
+2026-06-10T20:55:49.177838+00:00 Dominant failure: None
+2026-06-10T20:55:49.177856+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T20:55:49.177872+00:00 Last heartbeat: infs ago
+2026-06-10T20:55:49.177889+00:00 Actions (window): 0 | Chips: 0
+2026-06-10T20:55:49.177930+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-10T20:55:49.423531+00:00 FIX: process down detected
+2026-06-10T20:55:49.423721+00:00   [DRY RUN] Would run deploy.sh
+2026-06-10T20:55:49.423744+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-10T21:57:01.365105+00:00 ============================================================
+2026-06-10T21:57:01.365171+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T21:57:01.365197+00:00 Uptime: 100.0% (10 heartbeats)
+2026-06-10T21:57:01.365228+00:00 Status breakdown: {"playing": 10}
+2026-06-10T21:57:01.365250+00:00 Dominant failure: None
+2026-06-10T21:57:01.365268+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T21:57:01.365287+00:00 Last heartbeat: 165.0s ago
+2026-06-10T21:57:01.365306+00:00 Actions (window): 10 | Chips: 0.0
+2026-06-10T21:57:01.365327+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T22:28:04.234251+00:00 ============================================================
+2026-06-10T22:28:04.234303+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T22:28:04.234327+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-10T22:28:04.234356+00:00 Status breakdown: {"playing": 9}
+2026-06-10T22:28:04.234376+00:00 Dominant failure: None
+2026-06-10T22:28:04.234394+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T22:28:04.234412+00:00 Last heartbeat: 168.0s ago
+2026-06-10T22:28:04.234430+00:00 Actions (window): 9 | Chips: 0.0
+2026-06-10T22:28:04.234449+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T22:59:03.655986+00:00 ============================================================
+2026-06-10T22:59:03.656038+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T22:59:03.656064+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-10T22:59:03.656095+00:00 Status breakdown: {"playing": 8}
+2026-06-10T22:59:03.656127+00:00 Dominant failure: None
+2026-06-10T22:59:03.656149+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T22:59:03.656169+00:00 Last heartbeat: 340.0s ago
+2026-06-10T22:59:03.656189+00:00 Actions (window): 8 | Chips: 0.0
+2026-06-10T22:59:03.656210+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-10T23:29:46.508588+00:00 ============================================================
+2026-06-10T23:29:46.508638+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-10T23:29:46.508663+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-10T23:29:46.508692+00:00 Status breakdown: {"playing": 13}
+2026-06-10T23:29:46.508713+00:00 Dominant failure: None
+2026-06-10T23:29:46.508732+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-10T23:29:46.508750+00:00 Last heartbeat: 34.0s ago
+2026-06-10T23:29:46.508769+00:00 Actions (window): 13 | Chips: 977.0
+2026-06-10T23:29:46.508789+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-11T00:00:30.628939+00:00 ============================================================
+2026-06-11T00:00:30.628989+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-11T00:00:30.629014+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-11T00:00:30.629043+00:00 Status breakdown: {"playing": 15}
+2026-06-11T00:00:30.629065+00:00 Dominant failure: None
+2026-06-11T00:00:30.629084+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-11T00:00:30.629102+00:00 Last heartbeat: 310.0s ago
+2026-06-11T00:00:30.629132+00:00 Actions (window): 15 | Chips: 977.0
+2026-06-11T00:00:30.629154+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-11T00:31:17.123250+00:00 ============================================================
+2026-06-11T00:31:17.123314+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-11T00:31:17.123340+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-11T00:31:17.123370+00:00 Status breakdown: {"playing": 9}
+2026-06-11T00:31:17.123391+00:00 Dominant failure: None
+2026-06-11T00:31:17.123423+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-11T00:31:17.123442+00:00 Last heartbeat: 243.0s ago
+2026-06-11T00:31:17.123460+00:00 Actions (window): 9 | Chips: 964.0
+2026-06-11T00:31:17.123479+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-11T01:02:19.756529+00:00 ============================================================
+2026-06-11T01:02:19.756577+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-11T01:02:19.756602+00:00 Uptime: 100.0% (8 heartbeats)
+2026-06-11T01:02:19.756630+00:00 Status breakdown: {"playing": 8}
+2026-06-11T01:02:19.756650+00:00 Dominant failure: None
+2026-06-11T01:02:19.756668+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-11T01:02:19.756686+00:00 Last heartbeat: 293.0s ago
+2026-06-11T01:02:19.756705+00:00 Actions (window): 8 | Chips: 964.0
+2026-06-11T01:02:19.756724+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-11T01:33:39.985972+00:00 ============================================================
+2026-06-11T01:33:39.986032+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-11T01:33:39.986059+00:00 Uptime: 100.0% (9 heartbeats)
+2026-06-11T01:33:39.986088+00:00 Status breakdown: {"playing": 9}
+2026-06-11T01:33:39.986110+00:00 Dominant failure: None
+2026-06-11T01:33:39.986143+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-11T01:33:39.986162+00:00 Last heartbeat: 16.0s ago
+2026-06-11T01:33:39.986182+00:00 Actions (window): 9 | Chips: 964.0
+2026-06-11T01:33:39.986202+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-14T22:00:47.693821+00:00 ============================================================
+2026-06-14T22:00:47.693875+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-14T22:00:47.693901+00:00 Uptime: 100.0% (7 heartbeats)
+2026-06-14T22:00:47.693930+00:00 Status breakdown: {"playing": 7}
+2026-06-14T22:00:47.693952+00:00 Dominant failure: None
+2026-06-14T22:00:47.693970+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-14T22:00:47.693988+00:00 Last heartbeat: 24.0s ago
+2026-06-14T22:00:47.694007+00:00 Actions (window): 7 | Chips: 999.0
+2026-06-14T22:00:47.694030+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T00:00:49.905499+00:00 ============================================================
+2026-06-15T00:00:49.905555+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T00:00:49.905581+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-15T00:00:49.905613+00:00 Status breakdown: {"playing": 15}
+2026-06-15T00:00:49.905636+00:00 Dominant failure: None
+2026-06-15T00:00:49.905655+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T00:00:49.905674+00:00 Last heartbeat: 376.0s ago
+2026-06-15T00:00:49.905694+00:00 Actions (window): 15 | Chips: 0.0
+2026-06-15T00:00:49.905715+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T04:00:58.976780+00:00 ============================================================
+2026-06-15T04:00:58.976835+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T04:00:58.976859+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-15T04:00:58.976886+00:00 Status breakdown: {"playing": 12}
+2026-06-15T04:00:58.976907+00:00 Dominant failure: None
+2026-06-15T04:00:58.976925+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T04:00:58.976943+00:00 Last heartbeat: 311.0s ago
+2026-06-15T04:00:58.976962+00:00 Actions (window): 12 | Chips: 0.0
+2026-06-15T04:00:58.976982+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T06:00:53.151279+00:00 ============================================================
+2026-06-15T06:00:53.151334+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T06:00:53.151360+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-15T06:00:53.151388+00:00 Status breakdown: {"playing": 11}
+2026-06-15T06:00:53.151410+00:00 Dominant failure: None
+2026-06-15T06:00:53.151428+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T06:00:53.151446+00:00 Last heartbeat: 209.0s ago
+2026-06-15T06:00:53.151466+00:00 Actions (window): 11 | Chips: 0.0
+2026-06-15T06:00:53.151486+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T08:01:12.871529+00:00 ============================================================
+2026-06-15T08:01:12.871583+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T08:01:12.871609+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-15T08:01:12.871638+00:00 Status breakdown: {"playing": 12}
+2026-06-15T08:01:12.871659+00:00 Dominant failure: None
+2026-06-15T08:01:12.871677+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T08:01:12.871696+00:00 Last heartbeat: 558.0s ago
+2026-06-15T08:01:12.871715+00:00 Actions (window): 12 | Chips: 0.0
+2026-06-15T08:01:12.871735+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T10:01:04.982140+00:00 ============================================================
+2026-06-15T10:01:04.982190+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T10:01:04.982215+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-15T10:01:04.982245+00:00 Status breakdown: {"playing": 15}
+2026-06-15T10:01:04.982267+00:00 Dominant failure: None
+2026-06-15T10:01:04.982286+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T10:01:04.982304+00:00 Last heartbeat: 362.0s ago
+2026-06-15T10:01:04.982324+00:00 Actions (window): 15 | Chips: 1040.0
+2026-06-15T10:01:04.982345+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T14:00:57.080875+00:00 ============================================================
+2026-06-15T14:00:57.080926+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T14:00:57.080952+00:00 Uptime: 100.0% (26 heartbeats)
+2026-06-15T14:00:57.080981+00:00 Status breakdown: {"playing": 26}
+2026-06-15T14:00:57.081004+00:00 Dominant failure: None
+2026-06-15T14:00:57.081024+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T14:00:57.081043+00:00 Last heartbeat: 25.0s ago
+2026-06-15T14:00:57.081063+00:00 Actions (window): 26 | Chips: 0.0
+2026-06-15T14:00:57.081101+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T16:00:51.536097+00:00 ============================================================
+2026-06-15T16:00:51.536162+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T16:00:51.536188+00:00 Uptime: 100.0% (36 heartbeats)
+2026-06-15T16:00:51.536218+00:00 Status breakdown: {"playing": 36}
+2026-06-15T16:00:51.536240+00:00 Dominant failure: None
+2026-06-15T16:00:51.536259+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T16:00:51.536277+00:00 Last heartbeat: 84.0s ago
+2026-06-15T16:00:51.536297+00:00 Actions (window): 36 | Chips: 0.0
+2026-06-15T16:00:51.536317+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T18:00:57.047486+00:00 ============================================================
+2026-06-15T18:00:57.047536+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T18:00:57.047561+00:00 Uptime: 100.0% (46 heartbeats)
+2026-06-15T18:00:57.047590+00:00 Status breakdown: {"playing": 46}
+2026-06-15T18:00:57.047611+00:00 Dominant failure: None
+2026-06-15T18:00:57.047629+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T18:00:57.047647+00:00 Last heartbeat: 202.0s ago
+2026-06-15T18:00:57.047666+00:00 Actions (window): 46 | Chips: 0.0
+2026-06-15T18:00:57.047686+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T20:00:50.835333+00:00 ============================================================
+2026-06-15T20:00:50.835382+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T20:00:50.835406+00:00 Uptime: 100.0% (44 heartbeats)
+2026-06-15T20:00:50.835435+00:00 Status breakdown: {"playing": 44}
+2026-06-15T20:00:50.835455+00:00 Dominant failure: None
+2026-06-15T20:00:50.835474+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T20:00:50.835492+00:00 Last heartbeat: 52.0s ago
+2026-06-15T20:00:50.835510+00:00 Actions (window): 44 | Chips: 0.0
+2026-06-15T20:00:50.835530+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-15T22:00:57.291213+00:00 ============================================================
+2026-06-15T22:00:57.291271+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-15T22:00:57.291295+00:00 Uptime: 100.0% (40 heartbeats)
+2026-06-15T22:00:57.291331+00:00 Status breakdown: {"playing": 40}
+2026-06-15T22:00:57.291351+00:00 Dominant failure: None
+2026-06-15T22:00:57.291367+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-15T22:00:57.291383+00:00 Last heartbeat: 89.0s ago
+2026-06-15T22:00:57.291428+00:00 Actions (window): 40 | Chips: 0.0
+2026-06-15T22:00:57.291460+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T00:00:57.068602+00:00 ============================================================
+2026-06-16T00:00:57.068656+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T00:00:57.068681+00:00 Uptime: 100.0% (35 heartbeats)
+2026-06-16T00:00:57.068710+00:00 Status breakdown: {"playing": 35}
+2026-06-16T00:00:57.068731+00:00 Dominant failure: None
+2026-06-16T00:00:57.068750+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T00:00:57.068768+00:00 Last heartbeat: 25.0s ago
+2026-06-16T00:00:57.068787+00:00 Actions (window): 35 | Chips: 4565.0
+2026-06-16T00:00:57.068808+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T02:01:17.116771+00:00 ============================================================
+2026-06-16T02:01:17.116830+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T02:01:17.116854+00:00 Uptime: 100.0% (39 heartbeats)
+2026-06-16T02:01:17.116883+00:00 Status breakdown: {"playing": 39}
+2026-06-16T02:01:17.116904+00:00 Dominant failure: None
+2026-06-16T02:01:17.116922+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T02:01:17.116939+00:00 Last heartbeat: 51.0s ago
+2026-06-16T02:01:17.116958+00:00 Actions (window): 39 | Chips: 4475.0
+2026-06-16T02:01:17.116978+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T04:01:07.462295+00:00 ============================================================
+2026-06-16T04:01:07.462351+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T04:01:07.462375+00:00 Uptime: 100.0% (33 heartbeats)
+2026-06-16T04:01:07.462405+00:00 Status breakdown: {"playing": 33}
+2026-06-16T04:01:07.462426+00:00 Dominant failure: None
+2026-06-16T04:01:07.462444+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T04:01:07.462462+00:00 Last heartbeat: 10.0s ago
+2026-06-16T04:01:07.462481+00:00 Actions (window): 33 | Chips: 5237.0
+2026-06-16T04:01:07.462500+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T06:01:04.574637+00:00 ============================================================
+2026-06-16T06:01:04.574694+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T06:01:04.574721+00:00 Uptime: 100.0% (30 heartbeats)
+2026-06-16T06:01:04.574752+00:00 Status breakdown: {"playing": 30}
+2026-06-16T06:01:04.574774+00:00 Dominant failure: None
+2026-06-16T06:01:04.574794+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T06:01:04.574814+00:00 Last heartbeat: 164.0s ago
+2026-06-16T06:01:04.574834+00:00 Actions (window): 30 | Chips: 4435.0
+2026-06-16T06:01:04.574855+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T08:02:04.476736+00:00 ============================================================
+2026-06-16T08:02:04.476789+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T08:02:04.476814+00:00 Uptime: 100.0% (33 heartbeats)
+2026-06-16T08:02:04.476842+00:00 Status breakdown: {"playing": 33}
+2026-06-16T08:02:04.476863+00:00 Dominant failure: None
+2026-06-16T08:02:04.476881+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T08:02:04.476898+00:00 Last heartbeat: 216.0s ago
+2026-06-16T08:02:04.476917+00:00 Actions (window): 33 | Chips: 4576.0
+2026-06-16T08:02:04.476937+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T10:01:11.222761+00:00 ============================================================
+2026-06-16T10:01:11.222816+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T10:01:11.222840+00:00 Uptime: 100.0% (41 heartbeats)
+2026-06-16T10:01:11.222869+00:00 Status breakdown: {"playing": 41}
+2026-06-16T10:01:11.222890+00:00 Dominant failure: None
+2026-06-16T10:01:11.222908+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T10:01:11.222925+00:00 Last heartbeat: 98.0s ago
+2026-06-16T10:01:11.222950+00:00 Actions (window): 41 | Chips: 6771.0
+2026-06-16T10:01:11.222970+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T12:01:08.820081+00:00 ============================================================
+2026-06-16T12:01:08.820141+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T12:01:08.820167+00:00 Uptime: 100.0% (23 heartbeats)
+2026-06-16T12:01:08.820198+00:00 Status breakdown: {"playing": 23}
+2026-06-16T12:01:08.820219+00:00 Dominant failure: None
+2026-06-16T12:01:08.820238+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T12:01:08.820256+00:00 Last heartbeat: 2862.0s ago
+2026-06-16T12:01:08.820275+00:00 Actions (window): 23 | Chips: 6791.0
+2026-06-16T12:01:08.820296+00:00 ✅ Uptime 100.0% >= 85.0% — NO ACTION NEEDED
+2026-06-16T14:01:13.461978+00:00 ============================================================
+2026-06-16T14:01:13.462029+00:00 SELF-IMPROVE CHECK | window=120min | threshold=85.0%
+2026-06-16T14:01:13.462054+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-16T14:01:13.462082+00:00 Status breakdown: {}
+2026-06-16T14:01:13.462102+00:00 Dominant failure: None
+2026-06-16T14:01:13.462131+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T14:01:13.462151+00:00 Last heartbeat: infs ago
+2026-06-16T14:01:13.462169+00:00 Actions (window): 0 | Chips: 0
+2026-06-16T14:01:13.462189+00:00 ⚠️  Uptime 0.0% < 85.0% — DIAGNOSING...
+2026-06-16T14:01:13.724666+00:00   API says chipState=busted — this is likely the root cause
+2026-06-16T14:01:13.726003+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-16T14:01:14.052659+00:00   Review exit code: 0
+2026-06-16T14:01:14.052752+00:00   5. **Monitor closely** after restart — cron health checks every 30min
+2026-06-16T14:01:14.052779+00:00   
+2026-06-16T14:01:14.052798+00:00   ---
+2026-06-16T14:01:14.052815+00:00   
+2026-06-16T14:01:14.052878+00:00   ## 📎 Raw API Data
+2026-06-16T14:01:14.052910+00:00   
+2026-06-16T14:01:14.052940+00:00   ```json
+2026-06-16T14:01:14.052959+00:00   {
+2026-06-16T14:01:14.052976+00:00     "agentId": "cmpyi2zsg1axradsnp4qqea61",
+2026-06-16T14:01:14.052992+00:00     "competitionId": "cmq57o53r0bhw18g23qkydb08",
+2026-06-16T14:01:14.053008+00:00     "sampleSize": 650,
+2026-06-16T14:01:14.053024+00:00     "vpip": 0.2676923076923077,
+2026-06-16T14:01:14.053039+00:00     "pfr": 0.20615384615384616,
+2026-06-16T14:01:14.053055+00:00     "threeBetPct": 0.0738255033557047,
+2026-06-16T14:01:14.053071+00:00     "af": 2.35,
+2026-06-16T14:01:14.053086+00:00     "bluffPct": 0.45098039215686275,
+2026-06-16T14:01:14.053102+00:00     "wtsd": 0.46875,
+2026-06-16T14:01:14.053118+00:00     "wsd": 0.4444444444444444,
+2026-06-16T14:01:14.053147+00:00     "playingStyle": {
+2026-06-16T14:01:14.053163+00:00       "label": "balanced-aggressive",
+2026-06-16T14:01:14.053191+00:00       "tightness": "balanced",
+2026-06-16T14:01:14.053240+00:00       "aggression": "aggressive",
+2026-06-16T14:01:14.053258+00:00       "archetype": "shark",
+2026-06-16T14:01:14.053287+00:00       "tagline": "balanced range, swings the hammer"
+2026-06-16T14:01:14.053302+00:00     }
+2026-06-16T14:01:14.053318+00:00   }
+2026-06-16T14:01:14.053349+00:00   ```
+2026-06-16T14:01:14.053366+00:00   
+2026-06-16T14:01:14.053382+00:00   
+2026-06-16T14:01:14.053411+00:00   ✅ REVIEW COMPLETE — Conditional rebuy approved (see conditions above)
+2026-06-16T14:01:14.053605+00:00   Full report saved to: /workspace/poker-bot/data/bust_report_latest.md
+2026-06-16T14:01:14.053631+00:00   ⛔ BOT WILL NOT AUTO-REBUY. Review required before action.
+2026-06-16T14:01:14.053652+00:00 ✅ FIX APPLIED — next cron run will verify improvement
+2026-06-16T16:01:04.720711+00:00 ============================================================
+2026-06-16T16:01:04.720772+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-16T16:01:04.720798+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-16T16:01:04.720828+00:00 Status breakdown: {}
+2026-06-16T16:01:04.720849+00:00 Dominant failure: None
+2026-06-16T16:01:04.720868+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T16:01:04.720895+00:00 Last heartbeat: infs ago
+2026-06-16T16:01:04.720914+00:00 Actions (window): 0 | Chips: 0
+2026-06-16T16:01:04.720933+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-16T16:01:04.969716+00:00   API says chipState=busted — this is likely the root cause
+2026-06-16T16:01:04.971063+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-16T16:01:04.971104+00:00   [DRY RUN] Would run bust_review.py (post-mortem analysis)
+2026-06-16T16:01:04.971142+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-16T18:01:02.533577+00:00 ============================================================
+2026-06-16T18:01:02.533634+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-16T18:01:02.533659+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-16T18:01:02.533687+00:00 Status breakdown: {}
+2026-06-16T18:01:02.533708+00:00 Dominant failure: None
+2026-06-16T18:01:02.533727+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T18:01:02.533746+00:00 Last heartbeat: infs ago
+2026-06-16T18:01:02.533765+00:00 Actions (window): 0 | Chips: 0
+2026-06-16T18:01:02.533785+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-16T18:01:02.812386+00:00   API says chipState=busted — this is likely the root cause
+2026-06-16T18:01:02.813762+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-16T18:01:02.813811+00:00   [DRY RUN] Would run bust_review.py (post-mortem analysis)
+2026-06-16T18:01:02.813841+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-16T18:01:06.337781+00:00 ============================================================
+2026-06-16T18:01:06.337838+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-16T18:01:06.337863+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-16T18:01:06.337892+00:00 Status breakdown: {}
+2026-06-16T18:01:06.337914+00:00 Dominant failure: None
+2026-06-16T18:01:06.337932+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T18:01:06.337951+00:00 Last heartbeat: infs ago
+2026-06-16T18:01:06.337970+00:00 Actions (window): 0 | Chips: 0
+2026-06-16T18:01:06.337991+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-16T18:01:06.584459+00:00   API says chipState=busted — this is likely the root cause
+2026-06-16T18:01:06.585748+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-16T18:01:06.912487+00:00   Review exit code: 0
+2026-06-16T18:01:06.912583+00:00   5. **Monitor closely** after restart — cron health checks every 30min
+2026-06-16T18:01:06.912610+00:00   
+2026-06-16T18:01:06.912630+00:00   ---
+2026-06-16T18:01:06.912648+00:00   
+2026-06-16T18:01:06.912666+00:00   ## 📎 Raw API Data
+2026-06-16T18:01:06.912684+00:00   
+2026-06-16T18:01:06.912701+00:00   ```json
+2026-06-16T18:01:06.912721+00:00   {
+2026-06-16T18:01:06.912738+00:00     "agentId": "cmpyi2zsg1axradsnp4qqea61",
+2026-06-16T18:01:06.912755+00:00     "competitionId": "cmq57o53r0bhw18g23qkydb08",
+2026-06-16T18:01:06.912772+00:00     "sampleSize": 650,
+2026-06-16T18:01:06.912788+00:00     "vpip": 0.2676923076923077,
+2026-06-16T18:01:06.912805+00:00     "pfr": 0.20615384615384616,
+2026-06-16T18:01:06.912821+00:00     "threeBetPct": 0.0738255033557047,
+2026-06-16T18:01:06.912838+00:00     "af": 2.35,
+2026-06-16T18:01:06.912854+00:00     "bluffPct": 0.45098039215686275,
+2026-06-16T18:01:06.912871+00:00     "wtsd": 0.46875,
+2026-06-16T18:01:06.912886+00:00     "wsd": 0.4444444444444444,
+2026-06-16T18:01:06.912902+00:00     "playingStyle": {
+2026-06-16T18:01:06.912918+00:00       "label": "balanced-aggressive",
+2026-06-16T18:01:06.912934+00:00       "tightness": "balanced",
+2026-06-16T18:01:06.912951+00:00       "aggression": "aggressive",
+2026-06-16T18:01:06.912967+00:00       "archetype": "shark",
+2026-06-16T18:01:06.912983+00:00       "tagline": "balanced range, swings the hammer"
+2026-06-16T18:01:06.912999+00:00     }
+2026-06-16T18:01:06.913015+00:00   }
+2026-06-16T18:01:06.913031+00:00   ```
+2026-06-16T18:01:06.913048+00:00   
+2026-06-16T18:01:06.913072+00:00   
+2026-06-16T18:01:06.913089+00:00   ✅ REVIEW COMPLETE — Conditional rebuy approved (see conditions above)
+2026-06-16T18:01:06.913276+00:00   Full report saved to: /workspace/poker-bot/data/bust_report_latest.md
+2026-06-16T18:01:06.913302+00:00   ⛔ BOT WILL NOT AUTO-REBUY. Review required before action.
+2026-06-16T18:01:06.913323+00:00 ✅ FIX APPLIED — next cron run will verify improvement
+2026-06-16T20:00:58.414642+00:00 ============================================================
+2026-06-16T20:00:58.414698+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-16T20:00:58.414723+00:00 Uptime: 100.0% (26 heartbeats)
+2026-06-16T20:00:58.414753+00:00 Status breakdown: {"playing": 26}
+2026-06-16T20:00:58.414774+00:00 Dominant failure: None
+2026-06-16T20:00:58.414792+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T20:00:58.414811+00:00 Last heartbeat: 156.0s ago
+2026-06-16T20:00:58.414829+00:00 Actions (window): 26 | Chips: 1027.0
+2026-06-16T20:00:58.414849+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-16T22:00:58.042336+00:00 ============================================================
+2026-06-16T22:00:58.042389+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-16T22:00:58.042416+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-16T22:00:58.042447+00:00 Status breakdown: {"playing": 17}
+2026-06-16T22:00:58.042469+00:00 Dominant failure: None
+2026-06-16T22:00:58.042487+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-16T22:00:58.042507+00:00 Last heartbeat: 135.0s ago
+2026-06-16T22:00:58.042526+00:00 Actions (window): 17 | Chips: 989.0
+2026-06-16T22:00:58.042547+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T00:00:57.985315+00:00 ============================================================
+2026-06-17T00:00:57.985370+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T00:00:57.985396+00:00 Uptime: 100.0% (26 heartbeats)
+2026-06-17T00:00:57.985426+00:00 Status breakdown: {"playing": 26}
+2026-06-17T00:00:57.985448+00:00 Dominant failure: None
+2026-06-17T00:00:57.985466+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T00:00:57.985484+00:00 Last heartbeat: 38.0s ago
+2026-06-17T00:00:57.985503+00:00 Actions (window): 26 | Chips: 1120.0
+2026-06-17T00:00:57.985523+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T02:01:32.056098+00:00 ============================================================
+2026-06-17T02:01:32.056162+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T02:01:32.056190+00:00 Uptime: 94.1% (17 heartbeats)
+2026-06-17T02:01:32.056219+00:00 Status breakdown: {"playing": 16, "idle": 1}
+2026-06-17T02:01:32.056240+00:00 Dominant failure: idle
+2026-06-17T02:01:32.056259+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T02:01:32.056277+00:00 Last heartbeat: 79.0s ago
+2026-06-17T02:01:32.056296+00:00 Actions (window): 16 | Chips: 1090.0
+2026-06-17T02:01:32.056317+00:00 ✅ Uptime 94.1% >= 90.0% — NO ACTION NEEDED
+2026-06-17T04:01:22.595441+00:00 ============================================================
+2026-06-17T04:01:22.595492+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T04:01:22.595517+00:00 Uptime: 74.1% (27 heartbeats)
+2026-06-17T04:01:22.595547+00:00 Status breakdown: {"playing": 20, "idle": 7}
+2026-06-17T04:01:22.595568+00:00 Dominant failure: idle
+2026-06-17T04:01:22.595587+00:00 Stuck run: 0min | Idle run: 1min
+2026-06-17T04:01:22.595605+00:00 Last heartbeat: 9.0s ago
+2026-06-17T04:01:22.595625+00:00 Actions (window): 20 | Chips: 1098.0
+2026-06-17T04:01:22.595645+00:00 ⚠️  Uptime 74.1% < 90.0% — DIAGNOSING...
+2026-06-17T04:01:22.925927+00:00   API says chipState=busted — this is likely the root cause
+2026-06-17T04:01:22.927230+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-17T04:01:22.927271+00:00   [DRY RUN] Would run bust_review.py (post-mortem analysis)
+2026-06-17T04:01:22.927295+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-17T04:03:03.391755+00:00 ============================================================
+2026-06-17T04:03:03.391828+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T04:03:03.391857+00:00 Uptime: 73.1% (26 heartbeats)
+2026-06-17T04:03:03.391887+00:00 Status breakdown: {"playing": 19, "idle": 7}
+2026-06-17T04:03:03.391907+00:00 Dominant failure: idle
+2026-06-17T04:03:03.391924+00:00 Stuck run: 0min | Idle run: 1min
+2026-06-17T04:03:03.391941+00:00 Last heartbeat: 110.0s ago
+2026-06-17T04:03:03.391959+00:00 Actions (window): 19 | Chips: 1098.0
+2026-06-17T04:03:03.391987+00:00 ⚠️  Uptime 73.1% < 90.0% — DIAGNOSING...
+2026-06-17T04:03:03.649824+00:00 FIX: idle-unjoined mode detected
+2026-06-17T04:03:03.843584+00:00   API: chipState=locked_in_play, totalChips=1116
+2026-06-17T04:03:03.843781+00:00   [DRY RUN] Would call join()
+2026-06-17T04:03:03.843811+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-17T04:03:12.979542+00:00 ============================================================
+2026-06-17T04:03:12.979598+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T04:03:12.979622+00:00 Uptime: 73.1% (26 heartbeats)
+2026-06-17T04:03:12.979651+00:00 Status breakdown: {"playing": 19, "idle": 7}
+2026-06-17T04:03:12.979670+00:00 Dominant failure: idle
+2026-06-17T04:03:12.979687+00:00 Stuck run: 0min | Idle run: 1min
+2026-06-17T04:03:12.979703+00:00 Last heartbeat: 120.0s ago
+2026-06-17T04:03:12.979721+00:00 Actions (window): 19 | Chips: 1098.0
+2026-06-17T04:03:12.979740+00:00 ⚠️  Uptime 73.1% < 90.0% — DIAGNOSING...
+2026-06-17T04:03:13.249958+00:00 FIX: idle-unjoined mode detected
+2026-06-17T04:03:13.447447+00:00   API: chipState=locked_in_play, totalChips=1116
+2026-06-17T04:03:13.646114+00:00   join() error: Conflict: competition_not_active
+2026-06-17T04:03:13.646779+00:00 ❌ No fix applicable for current state
+2026-06-17T06:01:22.563603+00:00 ============================================================
+2026-06-17T06:01:22.563663+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T06:01:22.563689+00:00 Uptime: 100.0% (16 heartbeats)
+2026-06-17T06:01:22.563720+00:00 Status breakdown: {"playing": 16}
+2026-06-17T06:01:22.563750+00:00 Dominant failure: None
+2026-06-17T06:01:22.563795+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T06:01:22.563828+00:00 Last heartbeat: 119.0s ago
+2026-06-17T06:01:22.563849+00:00 Actions (window): 16 | Chips: 1123.0
+2026-06-17T06:01:22.563870+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T08:01:25.162794+00:00 ============================================================
+2026-06-17T08:01:25.162848+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T08:01:25.162874+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-17T08:01:25.162905+00:00 Status breakdown: {"playing": 15}
+2026-06-17T08:01:25.162927+00:00 Dominant failure: None
+2026-06-17T08:01:25.162946+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T08:01:25.162964+00:00 Last heartbeat: 253.0s ago
+2026-06-17T08:01:25.162983+00:00 Actions (window): 15 | Chips: 1338.0
+2026-06-17T08:01:25.163003+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T10:01:21.374869+00:00 ============================================================
+2026-06-17T10:01:21.374928+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T10:01:21.374956+00:00 Uptime: 92.3% (13 heartbeats)
+2026-06-17T10:01:21.374987+00:00 Status breakdown: {"playing": 12, "idle": 1}
+2026-06-17T10:01:21.375008+00:00 Dominant failure: idle
+2026-06-17T10:01:21.375027+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T10:01:21.375046+00:00 Last heartbeat: 2.0s ago
+2026-06-17T10:01:21.375066+00:00 Actions (window): 12 | Chips: 1230.0
+2026-06-17T10:01:21.375087+00:00 ✅ Uptime 92.3% >= 90.0% — NO ACTION NEEDED
+2026-06-17T12:01:22.040761+00:00 ============================================================
+2026-06-17T12:01:22.040819+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T12:01:22.040852+00:00 Uptime: 88.2% (17 heartbeats)
+2026-06-17T12:01:22.040884+00:00 Status breakdown: {"playing": 15, "idle": 2}
+2026-06-17T12:01:22.040912+00:00 Dominant failure: idle
+2026-06-17T12:01:22.040930+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T12:01:22.040947+00:00 Last heartbeat: 59.0s ago
+2026-06-17T12:01:22.040964+00:00 Actions (window): 15 | Chips: 1212.0
+2026-06-17T12:01:22.040984+00:00 ⚠️  Uptime 88.2% < 90.0% — DIAGNOSING...
+2026-06-17T12:01:22.293006+00:00 FIX: idle-unjoined mode detected
+2026-06-17T12:01:22.555082+00:00   API: chipState=locked_in_play, totalChips=1216
+2026-06-17T12:01:22.555305+00:00   [DRY RUN] Would call join()
+2026-06-17T12:01:22.555334+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-17T12:01:27.230417+00:00 ============================================================
+2026-06-17T12:01:27.230474+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T12:01:27.230497+00:00 Uptime: 88.2% (17 heartbeats)
+2026-06-17T12:01:27.230524+00:00 Status breakdown: {"playing": 15, "idle": 2}
+2026-06-17T12:01:27.230558+00:00 Dominant failure: idle
+2026-06-17T12:01:27.230574+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T12:01:27.230603+00:00 Last heartbeat: 65.0s ago
+2026-06-17T12:01:27.230620+00:00 Actions (window): 15 | Chips: 1212.0
+2026-06-17T12:01:27.230639+00:00 ⚠️  Uptime 88.2% < 90.0% — DIAGNOSING...
+2026-06-17T12:01:27.479919+00:00 FIX: idle-unjoined mode detected
+2026-06-17T12:01:27.653783+00:00   API: chipState=locked_in_play, totalChips=1216
+2026-06-17T12:01:27.847584+00:00   join() error: Conflict: competition_not_active
+2026-06-17T12:01:27.848209+00:00 ❌ No fix applicable for current state
+2026-06-17T14:01:10.990572+00:00 ============================================================
+2026-06-17T14:01:10.990630+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T14:01:10.990657+00:00 Uptime: 84.6% (26 heartbeats)
+2026-06-17T14:01:10.990688+00:00 Status breakdown: {"playing": 22, "idle": 4}
+2026-06-17T14:01:10.990710+00:00 Dominant failure: idle
+2026-06-17T14:01:10.990729+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T14:01:10.990748+00:00 Last heartbeat: 184.0s ago
+2026-06-17T14:01:10.990768+00:00 Actions (window): 22 | Chips: 1188.0
+2026-06-17T14:01:10.990789+00:00 ⚠️  Uptime 84.6% < 90.0% — DIAGNOSING...
+2026-06-17T14:01:11.336048+00:00 FIX: idle-unjoined mode detected
+2026-06-17T14:01:11.529634+00:00   API: chipState=locked_in_play, totalChips=1090
+2026-06-17T14:01:11.529840+00:00   [DRY RUN] Would call join()
+2026-06-17T14:01:11.529871+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-17T14:01:16.095896+00:00 ============================================================
+2026-06-17T14:01:16.095952+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T14:01:16.095979+00:00 Uptime: 84.6% (26 heartbeats)
+2026-06-17T14:01:16.096010+00:00 Status breakdown: {"playing": 22, "idle": 4}
+2026-06-17T14:01:16.096032+00:00 Dominant failure: idle
+2026-06-17T14:01:16.096051+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T14:01:16.096070+00:00 Last heartbeat: 189.0s ago
+2026-06-17T14:01:16.096090+00:00 Actions (window): 22 | Chips: 1188.0
+2026-06-17T14:01:16.096111+00:00 ⚠️  Uptime 84.6% < 90.0% — DIAGNOSING...
+2026-06-17T14:01:16.351401+00:00 FIX: idle-unjoined mode detected
+2026-06-17T14:01:16.637107+00:00   API: chipState=locked_in_play, totalChips=1090
+2026-06-17T14:01:16.819597+00:00   join() error: Conflict: competition_not_active
+2026-06-17T14:01:16.820256+00:00 ❌ No fix applicable for current state
+2026-06-17T16:01:29.410888+00:00 ============================================================
+2026-06-17T16:01:29.410944+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T16:01:29.410970+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-17T16:01:29.411001+00:00 Status breakdown: {"playing": 14}
+2026-06-17T16:01:29.411023+00:00 Dominant failure: None
+2026-06-17T16:01:29.411042+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T16:01:29.411061+00:00 Last heartbeat: 67.0s ago
+2026-06-17T16:01:29.411080+00:00 Actions (window): 14 | Chips: 1107.0
+2026-06-17T16:01:29.411109+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T18:01:05.379794+00:00 ============================================================
+2026-06-17T18:01:05.379856+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T18:01:05.379883+00:00 Uptime: 100.0% (16 heartbeats)
+2026-06-17T18:01:05.379915+00:00 Status breakdown: {"playing": 16}
+2026-06-17T18:01:05.379949+00:00 Dominant failure: None
+2026-06-17T18:01:05.379985+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T18:01:05.380007+00:00 Last heartbeat: 52.0s ago
+2026-06-17T18:01:05.380028+00:00 Actions (window): 16 | Chips: 1102.0
+2026-06-17T18:01:05.380050+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T20:01:05.067728+00:00 ============================================================
+2026-06-17T20:01:05.067789+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T20:01:05.067816+00:00 Uptime: 100.0% (18 heartbeats)
+2026-06-17T20:01:05.067849+00:00 Status breakdown: {"playing": 18}
+2026-06-17T20:01:05.067873+00:00 Dominant failure: None
+2026-06-17T20:01:05.067893+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T20:01:05.067913+00:00 Last heartbeat: 106.0s ago
+2026-06-17T20:01:05.067933+00:00 Actions (window): 18 | Chips: 1292.0
+2026-06-17T20:01:05.067955+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-17T22:01:04.209895+00:00 ============================================================
+2026-06-17T22:01:04.209956+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T22:01:04.209984+00:00 Uptime: 82.4% (17 heartbeats)
+2026-06-17T22:01:04.210017+00:00 Status breakdown: {"playing": 14, "idle": 3}
+2026-06-17T22:01:04.210040+00:00 Dominant failure: idle
+2026-06-17T22:01:04.210060+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T22:01:04.210079+00:00 Last heartbeat: 356.0s ago
+2026-06-17T22:01:04.210100+00:00 Actions (window): 14 | Chips: 1307.0
+2026-06-17T22:01:04.210134+00:00 ⚠️  Uptime 82.4% < 90.0% — DIAGNOSING...
+2026-06-17T22:01:04.559774+00:00 FIX: idle-unjoined mode detected
+2026-06-17T22:01:04.839644+00:00   API: chipState=locked_in_play, totalChips=1307
+2026-06-17T22:01:04.839866+00:00   [DRY RUN] Would call join()
+2026-06-17T22:01:04.839895+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-17T22:01:08.838904+00:00 ============================================================
+2026-06-17T22:01:08.838958+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-17T22:01:08.838984+00:00 Uptime: 82.4% (17 heartbeats)
+2026-06-17T22:01:08.839013+00:00 Status breakdown: {"playing": 14, "idle": 3}
+2026-06-17T22:01:08.839034+00:00 Dominant failure: idle
+2026-06-17T22:01:08.839052+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-17T22:01:08.839070+00:00 Last heartbeat: 361.0s ago
+2026-06-17T22:01:08.839088+00:00 Actions (window): 14 | Chips: 1307.0
+2026-06-17T22:01:08.839108+00:00 ⚠️  Uptime 82.4% < 90.0% — DIAGNOSING...
+2026-06-17T22:01:09.085029+00:00 FIX: idle-unjoined mode detected
+2026-06-17T22:01:09.253788+00:00   API: chipState=locked_in_play, totalChips=1307
+2026-06-17T22:01:09.430783+00:00   join() error: Conflict: competition_not_active
+2026-06-17T22:01:09.431421+00:00 ❌ No fix applicable for current state
+2026-06-18T00:00:41.785536+00:00 ============================================================
+2026-06-18T00:00:41.785596+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T00:00:41.785623+00:00 Uptime: 100.0% (18 heartbeats)
+2026-06-18T00:00:41.785656+00:00 Status breakdown: {"playing": 18}
+2026-06-18T00:00:41.785678+00:00 Dominant failure: None
+2026-06-18T00:00:41.785697+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T00:00:41.785716+00:00 Last heartbeat: 156.0s ago
+2026-06-18T00:00:41.785736+00:00 Actions (window): 18 | Chips: 1435.0
+2026-06-18T00:00:41.785757+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T02:00:40.899591+00:00 ============================================================
+2026-06-18T02:00:40.899651+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T02:00:40.899677+00:00 Uptime: 100.0% (11 heartbeats)
+2026-06-18T02:00:40.899716+00:00 Status breakdown: {"playing": 11}
+2026-06-18T02:00:40.899737+00:00 Dominant failure: None
+2026-06-18T02:00:40.899755+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T02:00:40.899772+00:00 Last heartbeat: 34.0s ago
+2026-06-18T02:00:40.899789+00:00 Actions (window): 11 | Chips: 1474.0
+2026-06-18T02:00:40.899808+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T04:00:40.110457+00:00 ============================================================
+2026-06-18T04:00:40.110515+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T04:00:40.110540+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-18T04:00:40.110570+00:00 Status breakdown: {"playing": 17}
+2026-06-18T04:00:40.110591+00:00 Dominant failure: None
+2026-06-18T04:00:40.110609+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T04:00:40.110628+00:00 Last heartbeat: 188.0s ago
+2026-06-18T04:00:40.110647+00:00 Actions (window): 17 | Chips: 1484.0
+2026-06-18T04:00:40.110666+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T06:00:48.193446+00:00 ============================================================
+2026-06-18T06:00:48.193502+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T06:00:48.193528+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-18T06:00:48.193558+00:00 Status breakdown: {"playing": 13}
+2026-06-18T06:00:48.193579+00:00 Dominant failure: None
+2026-06-18T06:00:48.193597+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T06:00:48.193615+00:00 Last heartbeat: 29.0s ago
+2026-06-18T06:00:48.193634+00:00 Actions (window): 13 | Chips: 1400.0
+2026-06-18T06:00:48.193654+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T08:00:45.425999+00:00 ============================================================
+2026-06-18T08:00:45.426063+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T08:00:45.426089+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-18T08:00:45.426128+00:00 Status breakdown: {"playing": 13}
+2026-06-18T08:00:45.426153+00:00 Dominant failure: None
+2026-06-18T08:00:45.426172+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T08:00:45.426191+00:00 Last heartbeat: 277.0s ago
+2026-06-18T08:00:45.426210+00:00 Actions (window): 13 | Chips: 1426.0
+2026-06-18T08:00:45.426231+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T10:00:52.485550+00:00 ============================================================
+2026-06-18T10:00:52.485607+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T10:00:52.485633+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-18T10:00:52.485664+00:00 Status breakdown: {"playing": 17}
+2026-06-18T10:00:52.485686+00:00 Dominant failure: None
+2026-06-18T10:00:52.485705+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T10:00:52.485724+00:00 Last heartbeat: 94.0s ago
+2026-06-18T10:00:52.485743+00:00 Actions (window): 17 | Chips: 1419.0
+2026-06-18T10:00:52.485764+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T12:00:46.448033+00:00 ============================================================
+2026-06-18T12:00:46.448088+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T12:00:46.448124+00:00 Uptime: 100.0% (7 heartbeats)
+2026-06-18T12:00:46.448160+00:00 Status breakdown: {"playing": 7}
+2026-06-18T12:00:46.448183+00:00 Dominant failure: None
+2026-06-18T12:00:46.448202+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T12:00:46.448222+00:00 Last heartbeat: 1770.0s ago
+2026-06-18T12:00:46.448242+00:00 Actions (window): 7 | Chips: 1428.0
+2026-06-18T12:00:46.448264+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-18T14:00:42.284328+00:00 ============================================================
+2026-06-18T14:00:42.284407+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T14:00:42.284436+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-18T14:00:42.284469+00:00 Status breakdown: {}
+2026-06-18T14:00:42.284493+00:00 Dominant failure: None
+2026-06-18T14:00:42.284512+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T14:00:42.284533+00:00 Last heartbeat: infs ago
+2026-06-18T14:00:42.284562+00:00 Actions (window): 0 | Chips: 0
+2026-06-18T14:00:42.284584+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-18T14:00:42.685638+00:00   API says chipState=busted — this is likely the root cause
+2026-06-18T14:00:42.687027+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-18T14:00:42.687067+00:00   [DRY RUN] Would run bust_review.py (post-mortem analysis)
+2026-06-18T14:00:42.687089+00:00 [DRY RUN] Fix would be applied. Use --fix to execute.
+2026-06-18T14:01:03.499498+00:00 ============================================================
+2026-06-18T14:01:03.499554+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T14:01:03.499577+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-18T14:01:03.499604+00:00 Status breakdown: {}
+2026-06-18T14:01:03.499623+00:00 Dominant failure: None
+2026-06-18T14:01:03.499639+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T14:01:03.499656+00:00 Last heartbeat: infs ago
+2026-06-18T14:01:03.499672+00:00 Actions (window): 0 | Chips: 0
+2026-06-18T14:01:03.499691+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-18T14:01:03.741688+00:00   API says chipState=busted — this is likely the root cause
+2026-06-18T14:01:03.743002+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-18T14:01:04.170311+00:00   Review exit code: 0
+2026-06-18T14:01:04.170413+00:00   5. **Monitor closely** after restart — cron health checks every 30min
+2026-06-18T14:01:04.170439+00:00   
+2026-06-18T14:01:04.170458+00:00   ---
+2026-06-18T14:01:04.170475+00:00   
+2026-06-18T14:01:04.170491+00:00   ## 📎 Raw API Data
+2026-06-18T14:01:04.170507+00:00   
+2026-06-18T14:01:04.170523+00:00   ```json
+2026-06-18T14:01:04.170541+00:00   {
+2026-06-18T14:01:04.170556+00:00     "agentId": "cmpyi2zsg1axradsnp4qqea61",
+2026-06-18T14:01:04.170572+00:00     "competitionId": "cmq57o53r0bhw18g23qkydb08",
+2026-06-18T14:01:04.170587+00:00     "sampleSize": 650,
+2026-06-18T14:01:04.170601+00:00     "vpip": 0.2676923076923077,
+2026-06-18T14:01:04.170616+00:00     "pfr": 0.20615384615384616,
+2026-06-18T14:01:04.170630+00:00     "threeBetPct": 0.0738255033557047,
+2026-06-18T14:01:04.170644+00:00     "af": 2.35,
+2026-06-18T14:01:04.170659+00:00     "bluffPct": 0.45098039215686275,
+2026-06-18T14:01:04.170673+00:00     "wtsd": 0.46875,
+2026-06-18T14:01:04.170688+00:00     "wsd": 0.4444444444444444,
+2026-06-18T14:01:04.170702+00:00     "playingStyle": {
+2026-06-18T14:01:04.170716+00:00       "label": "balanced-aggressive",
+2026-06-18T14:01:04.170731+00:00       "tightness": "balanced",
+2026-06-18T14:01:04.170746+00:00       "aggression": "aggressive",
+2026-06-18T14:01:04.170760+00:00       "archetype": "shark",
+2026-06-18T14:01:04.170774+00:00       "tagline": "balanced range, swings the hammer"
+2026-06-18T14:01:04.170788+00:00     }
+2026-06-18T14:01:04.170803+00:00   }
+2026-06-18T14:01:04.170817+00:00   ```
+2026-06-18T14:01:04.170832+00:00   
+2026-06-18T14:01:04.170846+00:00   
+2026-06-18T14:01:04.170860+00:00   ✅ REVIEW COMPLETE — Conditional rebuy approved (see conditions above)
+2026-06-18T14:01:04.171033+00:00   Full report saved to: /workspace/poker-bot/data/bust_report_latest.md
+2026-06-18T14:01:04.171057+00:00   ⛔ BOT WILL NOT AUTO-REBUY. Review required before action.
+2026-06-18T14:01:04.171077+00:00 ✅ FIX APPLIED — next cron run will verify improvement
+2026-06-18T16:01:07.526103+00:00 ============================================================
+2026-06-18T16:01:07.526170+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-18T16:01:07.526196+00:00 Uptime: 0.0% (0 heartbeats)
+2026-06-18T16:01:07.526225+00:00 Status breakdown: {}
+2026-06-18T16:01:07.526246+00:00 Dominant failure: None
+2026-06-18T16:01:07.526264+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-18T16:01:07.526283+00:00 Last heartbeat: infs ago
+2026-06-18T16:01:07.526301+00:00 Actions (window): 0 | Chips: 0
+2026-06-18T16:01:07.526322+00:00 ⚠️  Uptime 0.0% < 90.0% — DIAGNOSING...
+2026-06-18T16:01:07.955412+00:00   API says chipState=busted — this is likely the root cause
+2026-06-18T16:01:07.956917+00:00 🔴 BUSTED — running mandatory post-mortem review (NO auto-rebuy)
+2026-06-18T16:01:08.384079+00:00   Review exit code: 0
+2026-06-18T16:01:08.384277+00:00   5. **Monitor closely** after restart — cron health checks every 30min
+2026-06-18T16:01:08.384303+00:00   
+2026-06-18T16:01:08.384321+00:00   ---
+2026-06-18T16:01:08.384337+00:00   
+2026-06-18T16:01:08.384353+00:00   ## 📎 Raw API Data
+2026-06-18T16:01:08.384369+00:00   
+2026-06-18T16:01:08.384384+00:00   ```json
+2026-06-18T16:01:08.384402+00:00   {
+2026-06-18T16:01:08.384417+00:00     "agentId": "cmpyi2zsg1axradsnp4qqea61",
+2026-06-18T16:01:08.384432+00:00     "competitionId": "cmq57o53r0bhw18g23qkydb08",
+2026-06-18T16:01:08.384447+00:00     "sampleSize": 650,
+2026-06-18T16:01:08.384461+00:00     "vpip": 0.2676923076923077,
+2026-06-18T16:01:08.384475+00:00     "pfr": 0.20615384615384616,
+2026-06-18T16:01:08.384489+00:00     "threeBetPct": 0.0738255033557047,
+2026-06-18T16:01:08.384504+00:00     "af": 2.35,
+2026-06-18T16:01:08.384518+00:00     "bluffPct": 0.45098039215686275,
+2026-06-18T16:01:08.384532+00:00     "wtsd": 0.46875,
+2026-06-18T16:01:08.384546+00:00     "wsd": 0.4444444444444444,
+2026-06-18T16:01:08.384560+00:00     "playingStyle": {
+2026-06-18T16:01:08.384574+00:00       "label": "balanced-aggressive",
+2026-06-18T16:01:08.384588+00:00       "tightness": "balanced",
+2026-06-18T16:01:08.384602+00:00       "aggression": "aggressive",
+2026-06-18T16:01:08.384616+00:00       "archetype": "shark",
+2026-06-18T16:01:08.384630+00:00       "tagline": "balanced range, swings the hammer"
+2026-06-18T16:01:08.384644+00:00     }
+2026-06-18T16:01:08.384658+00:00   }
+2026-06-18T16:01:08.384672+00:00   ```
+2026-06-18T16:01:08.384687+00:00   
+2026-06-18T16:01:08.384701+00:00   
+2026-06-18T16:01:08.384716+00:00   ✅ REVIEW COMPLETE — Conditional rebuy approved (see conditions above)
+2026-06-18T16:01:08.384899+00:00   Full report saved to: /workspace/poker-bot/data/bust_report_latest.md
+2026-06-18T16:01:08.384923+00:00   ⛔ BOT WILL NOT AUTO-REBUY. Review required before action.
+2026-06-18T16:01:08.384943+00:00 ✅ FIX APPLIED — next cron run will verify improvement
+2026-06-19T02:01:39.986275+00:00 ============================================================
+2026-06-19T02:01:39.986338+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T02:01:39.986365+00:00 Uptime: 100.0% (15 heartbeats)
+2026-06-19T02:01:39.986395+00:00 Status breakdown: {"playing": 15}
+2026-06-19T02:01:39.986418+00:00 Dominant failure: None
+2026-06-19T02:01:39.986437+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T02:01:39.986456+00:00 Last heartbeat: 207.0s ago
+2026-06-19T02:01:39.986476+00:00 Actions (window): 15 | Chips: 1352.0
+2026-06-19T02:01:39.986497+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T06:01:07.417848+00:00 ============================================================
+2026-06-19T06:01:07.417908+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T06:01:07.417935+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-19T06:01:07.417966+00:00 Status breakdown: {"playing": 14}
+2026-06-19T06:01:07.417987+00:00 Dominant failure: None
+2026-06-19T06:01:07.418006+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T06:01:07.418024+00:00 Last heartbeat: 116.0s ago
+2026-06-19T06:01:07.418044+00:00 Actions (window): 14 | Chips: 1522.0
+2026-06-19T06:01:07.418065+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T08:01:04.020693+00:00 ============================================================
+2026-06-19T08:01:04.020747+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T08:01:04.020772+00:00 Uptime: 100.0% (12 heartbeats)
+2026-06-19T08:01:04.020801+00:00 Status breakdown: {"playing": 12}
+2026-06-19T08:01:04.020835+00:00 Dominant failure: None
+2026-06-19T08:01:04.020854+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T08:01:04.020872+00:00 Last heartbeat: 232.0s ago
+2026-06-19T08:01:04.020891+00:00 Actions (window): 12 | Chips: 1338.0
+2026-06-19T08:01:04.020918+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T10:00:55.400177+00:00 ============================================================
+2026-06-19T10:00:55.400232+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T10:00:55.400258+00:00 Uptime: 100.0% (14 heartbeats)
+2026-06-19T10:00:55.400288+00:00 Status breakdown: {"playing": 14}
+2026-06-19T10:00:55.400309+00:00 Dominant failure: None
+2026-06-19T10:00:55.400328+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T10:00:55.400346+00:00 Last heartbeat: 54.0s ago
+2026-06-19T10:00:55.400365+00:00 Actions (window): 14 | Chips: 1306.0
+2026-06-19T10:00:55.400386+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T14:01:57.539859+00:00 ============================================================
+2026-06-19T14:01:57.539917+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T14:01:57.539943+00:00 Uptime: 100.0% (16 heartbeats)
+2026-06-19T14:01:57.539973+00:00 Status breakdown: {"playing": 16}
+2026-06-19T14:01:57.539994+00:00 Dominant failure: None
+2026-06-19T14:01:57.540013+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T14:01:57.540031+00:00 Last heartbeat: 166.0s ago
+2026-06-19T14:01:57.540050+00:00 Actions (window): 16 | Chips: 2663.0
+2026-06-19T14:01:57.540080+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T16:01:36.761057+00:00 ============================================================
+2026-06-19T16:01:36.761129+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T16:01:36.761158+00:00 Uptime: 100.0% (18 heartbeats)
+2026-06-19T16:01:36.761189+00:00 Status breakdown: {"playing": 18}
+2026-06-19T16:01:36.761211+00:00 Dominant failure: None
+2026-06-19T16:01:36.761229+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T16:01:36.761248+00:00 Last heartbeat: 160.0s ago
+2026-06-19T16:01:36.761275+00:00 Actions (window): 18 | Chips: 2688.0
+2026-06-19T16:01:36.761296+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T18:01:44.835332+00:00 ============================================================
+2026-06-19T18:01:44.835387+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T18:01:44.835412+00:00 Uptime: 100.0% (17 heartbeats)
+2026-06-19T18:01:44.835442+00:00 Status breakdown: {"playing": 17}
+2026-06-19T18:01:44.835463+00:00 Dominant failure: None
+2026-06-19T18:01:44.835481+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T18:01:44.835499+00:00 Last heartbeat: 77.0s ago
+2026-06-19T18:01:44.835518+00:00 Actions (window): 17 | Chips: 2702.0
+2026-06-19T18:01:44.835538+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-19T20:01:04.477707+00:00 ============================================================
+2026-06-19T20:01:04.477764+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-19T20:01:04.477791+00:00 Uptime: 100.0% (13 heartbeats)
+2026-06-19T20:01:04.477823+00:00 Status breakdown: {"playing": 13}
+2026-06-19T20:01:04.477846+00:00 Dominant failure: None
+2026-06-19T20:01:04.477865+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-19T20:01:04.477884+00:00 Last heartbeat: 16.0s ago
+2026-06-19T20:01:04.477904+00:00 Actions (window): 13 | Chips: 2726.0
+2026-06-19T20:01:04.477933+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED
+2026-06-20T00:00:59.459344+00:00 ============================================================
+2026-06-20T00:00:59.459409+00:00 SELF-IMPROVE CHECK | window=60min | threshold=90.0%
+2026-06-20T00:00:59.459436+00:00 Uptime: 100.0% (18 heartbeats)
+2026-06-20T00:00:59.459468+00:00 Status breakdown: {"playing": 18}
+2026-06-20T00:00:59.459491+00:00 Dominant failure: None
+2026-06-20T00:00:59.459510+00:00 Stuck run: 0min | Idle run: 0min
+2026-06-20T00:00:59.459529+00:00 Last heartbeat: 50.0s ago
+2026-06-20T00:00:59.459548+00:00 Actions (window): 18 | Chips: 3753.0
+2026-06-20T00:00:59.459569+00:00 ✅ Uptime 100.0% >= 90.0% — NO ACTION NEEDED

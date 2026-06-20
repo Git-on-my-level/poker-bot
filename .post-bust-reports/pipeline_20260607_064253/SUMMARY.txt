@@ -1,0 +1,40 @@
+======================================================================
+POST-BUST PIPELINE — FINAL SUMMARY
+Generated: 2026-06-07 06:42 UTC
+======================================================================
+
+── PHASE 1: ANALYSIS ──
+  Style label:     loose-passive
+  VPIP:            53.2%  (🔴 TOO LOOSE)
+  AF:              0.87  (🟡 MARGINAL)
+  Leaks found:     2 (1 HIGH, 0 MEDIUM)
+
+── PHASE 2: IMPROVEMENT ──
+  Status:          ✅ Applied
+
+── PHASE 3: BACKTEST ──
+  Verdict:         ? UNKNOWN
+  Confidence:      0%
+  Net change:      +0.0 BB total (+0.0 bb/100)
+  Decisions tested: ?
+  Decisions changed:? (0.0%)
+
+======================================================================
+FINAL REBUY DECISION
+======================================================================
+
+  Decision: ⚠️ MANUAL REVIEW REQUIRED
+
+  Reasoning:
+    • Inconclusive — manual review recommended
+
+  Next steps:
+    Review all reports in .post-bust-reports/
+    Make your own judgment call based on:
+      - Leak severity and addressability
+      - Backtest improvement direction
+      - Remaining rebuys (check API for count)
+
+  Rebuys remaining: Check via: POST /texas/rebuy (will error if none left)
+  Profile backup:   .pvp-profile-backups/ (revert if needed)
+======================================================================

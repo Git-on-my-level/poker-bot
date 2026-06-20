@@ -1,0 +1,1020 @@
+18:44:49 [poker-bot] INFO: ============================================================
+18:44:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+18:44:49 [poker-bot] INFO: Mode: playground
+18:44:49 [poker-bot] INFO: ============================================================
+18:44:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+18:44:49 [poker-bot] WARNING: Introspection returned status 404
+18:44:49 [poker-bot] INFO: State loaded: 0 hands completed
+18:44:50 [poker-bot] INFO: Found playground competition: cmqf827h30u7dfca3x2aqvzjv ([Poker] Playground S3)
+18:44:50 [poker-bot] INFO: Competition ID: cmqf827h30u7dfca3x2aqvzjv
+18:44:50 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+18:44:50 [src.strategy_profile] WARNING: Strategy profile: equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+18:44:50 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+18:44:50 [poker-bot] INFO: STARTUP SYNC from API: bankroll=1000, total=1000, hands=419, chipState=available
+18:44:50 [poker-bot] INFO: State file synced — entering main loop
+18:44:50 [poker-bot] INFO: Bankroll protection active: start=1000, stop-loss=50%, cooldown=300s
+18:45:20 [poker-bot] WARNING: ALREADY SEATED (Conflict: max_concurrent_tables) — checking for active table before entering stuck-chip mode
+18:48:21 [poker-bot] INFO: Action submitted: table=cmqgzvy4ry8qwm0to24mgjicl action=fold amount=None conf=0.65
+18:51:09 [poker-bot] WARNING: CHIP AUDIT: 1000 stuck on table, 0 bankroll (total=1000). Known quirk — no client-side fix. Continuing to poll.
+18:53:11 [poker-bot] INFO: Action submitted: table=cmqh02dwizbfrm0toc34ixwy8 action=fold amount=None conf=0.66
+18:57:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:58:15 [poker-bot] WARNING: CHIP AUDIT: 1000 stuck on table, 0 bankroll (total=1000). Known quirk — no client-side fix. Continuing to poll.
+19:04:18 [poker-bot] INFO: Action submitted: table=cmqh0f9fs1jaqm0toyktmz2cv action=fold amount=None conf=0.64
+19:05:20 [poker-bot] WARNING: CHIP AUDIT: 1000 stuck on table, 0 bankroll (total=1000). Known quirk — no client-side fix. Continuing to poll.
+19:06:21 [poker-bot] INFO: Action submitted: table=cmqh0j3p920fsm0to4tknnhc5 action=fold amount=None conf=0.71
+19:09:09 [poker-bot] INFO: Action submitted: table=cmqh0lo0z2gahm0to4ncgl7f2 action=raise amount=5 conf=0.82
+19:10:41 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:10:41 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.218
+19:10:41 [poker-bot] INFO: Action submitted: table=cmqh0lo0z2gahm0to4ncgl7f2 action=check amount=None conf=0.75
+19:10:45 [src.postflop] INFO: V10-DBG: street=river num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:10:45 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.255
+19:10:45 [poker-bot] INFO: Action submitted: table=cmqh0lo0z2gahm0to4ncgl7f2 action=check amount=None conf=0.75
+19:11:17 [poker-bot] WARNING: CHIP AUDIT: 995 stuck on table, 0 bankroll (total=995). Known quirk — no client-side fix. Continuing to poll.
+19:18:36 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+19:18:51 [poker-bot] WARNING: CHIP AUDIT: 996 stuck on table, 0 bankroll (total=996). Known quirk — no client-side fix. Continuing to poll.
+19:19:52 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.770
+19:19:52 [poker-bot] INFO: Action submitted: table=cmqh0yjkk4hgbm0top7s8hjho action=raise amount=24 conf=0.85
+19:20:09 [poker-bot] INFO: Action submitted: table=cmqh113o34turm0toircczyoa action=call amount=None conf=0.40
+19:22:41 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:22:41 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.428
+19:22:41 [poker-bot] INFO: Action submitted: table=cmqh113o34turm0toircczyoa action=check amount=None conf=0.75
+19:24:59 [poker-bot] WARNING: CHIP AUDIT: 1011 stuck on table, 0 bankroll (total=1011). Known quirk — no client-side fix. Continuing to poll.
+19:27:15 [poker-bot] INFO: Action submitted: table=cmqh1a47b63i7m0tom6t68o9h action=fold amount=None conf=0.66
+19:30:49 [poker-bot] INFO: Action submitted: table=cmqh1dz966nqvm0tosbb9ypup action=fold amount=None conf=0.62
+19:31:36 [poker-bot] WARNING: CHIP AUDIT: 1011 stuck on table, 0 bankroll (total=1011). Known quirk — no client-side fix. Continuing to poll.
+19:38:24 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:38:24 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.242
+19:38:24 [poker-bot] INFO: Action submitted: table=cmqh1loxl7qy7m0to40kqugw0 action=check amount=None conf=0.90
+19:38:29 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:38:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.135
+19:38:29 [poker-bot] INFO: Action submitted: table=cmqh1loxl7qy7m0to40kqugw0 action=check amount=None conf=0.90
+19:38:33 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:38:33 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.060
+19:38:33 [poker-bot] INFO: Action submitted: table=cmqh1loxl7qy7m0to40kqugw0 action=check amount=None conf=0.90
+19:42:52 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:45:38 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+19:45:38 [poker-bot] INFO: Auto-retry: bet→raise on table cmqh1x93y9m36m0tob1czerqq
+19:45:39 [poker-bot] INFO: Action submitted: table=cmqh1x93y9m36m0tob1czerqq action=raise amount=5 conf=0.84
+19:45:43 [poker-bot] WARNING: CHIP AUDIT: 1007 stuck on table, 0 bankroll (total=1007). Known quirk — no client-side fix. Continuing to poll.
+19:48:12 [poker-bot] INFO: Action submitted: table=cmqh1yj8m9tc0m0tor0lumim6 action=fold amount=None conf=0.74
+19:49:14 [poker-bot] INFO: Action submitted: table=cmqh22efcaje2m0tovn9lvsj2 action=fold amount=None conf=0.67
+19:52:02 [poker-bot] WARNING: CHIP AUDIT: 1027 stuck on table, 0 bankroll (total=1027). Known quirk — no client-side fix. Continuing to poll.
+19:54:18 [poker-bot] INFO: Action submitted: table=cmqh28to5blenm0toerulzj11 action=fold amount=None conf=0.64
+19:58:21 [poker-bot] INFO: Action submitted: table=cmqh2cpg0cbf3m0tojbsgwbis action=fold amount=None conf=0.63
+19:58:22 [poker-bot] INFO: Heartbeat: 20 actions submitted
+19:58:22 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+19:58:22 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+19:58:22 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+19:58:38 [poker-bot] WARNING: CHIP AUDIT: 1027 stuck on table, 0 bankroll (total=1027). Known quirk — no client-side fix. Continuing to poll.
+20:01:25 [poker-bot] INFO: Action submitted: table=cmqh2gizld020m0to6n95622p action=fold amount=None conf=0.72
+20:05:29 [poker-bot] INFO: Action submitted: table=cmqh2mz58e4g7m0toikt5tw9t action=fold amount=None conf=0.65
+20:05:33 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+20:12:34 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:12:49 [poker-bot] WARNING: CHIP AUDIT: 1025 stuck on table, 0 bankroll (total=1025). Known quirk — no client-side fix. Continuing to poll.
+20:20:08 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:25:11 [poker-bot] INFO: Action submitted: table=cmqh3bej7iqa5m0to3929hp3m action=fold amount=None conf=0.66
+20:27:28 [poker-bot] WARNING: CHIP AUDIT: 1027 stuck on table, 0 bankroll (total=1027). Known quirk — no client-side fix. Continuing to poll.
+20:34:47 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:35:02 [poker-bot] WARNING: CHIP AUDIT: 1027 stuck on table, 0 bankroll (total=1027). Known quirk — no client-side fix. Continuing to poll.
+20:37:19 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+20:37:19 [poker-bot] INFO: Auto-retry: bet→raise on table cmqh3quqvlhw6m0to33dd176j
+20:37:19 [poker-bot] INFO: Action submitted: table=cmqh3quqvlhw6m0to33dd176j action=raise amount=5 conf=0.73
+20:39:22 [poker-bot] INFO: Action submitted: table=cmqh3tfgilyz1m0toc7m6g6h0 action=fold amount=None conf=0.72
+20:41:39 [poker-bot] WARNING: CHIP AUDIT: 1032 stuck on table, 0 bankroll (total=1032). Known quirk — no client-side fix. Continuing to poll.
+20:45:57 [poker-bot] INFO: Action submitted: table=cmqh414hynhugm0toaajgxqva action=fold amount=None conf=0.64
+20:48:45 [poker-bot] WARNING: CHIP AUDIT: 1030 stuck on table, 0 bankroll (total=1030). Known quirk — no client-side fix. Continuing to poll.
+20:53:18 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+20:53:18 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.180
+20:53:18 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=check amount=None conf=0.90
+20:53:26 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+20:53:26 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.430
+20:53:26 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=call amount=None conf=0.40
+20:53:29 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+20:53:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.295
+20:53:29 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=check amount=None conf=0.90
+20:53:37 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+20:53:37 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.25 rel_str=AIR ehs=0.302
+20:53:38 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=call amount=None conf=0.25
+20:53:40 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+20:53:40 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.352
+20:53:40 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=check amount=None conf=0.75
+20:53:44 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+20:53:44 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.45 rel_str=WEAK ehs=0.352
+20:53:45 [poker-bot] INFO: Action submitted: table=cmqh4a6gipntem0tosyq12jtn action=call amount=None conf=0.45
+20:54:17 [poker-bot] INFO: Action submitted: table=cmqh4e0m5qedqm0too4ictc8a action=fold amount=None conf=0.61
+20:54:33 [poker-bot] WARNING: CHIP AUDIT: 986 stuck on table, 0 bankroll (total=986). Known quirk — no client-side fix. Continuing to poll.
+21:01:52 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+21:02:08 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1027, API=0 (Δ=1027). Overwriting with API ground truth.
+21:02:08 [poker-bot] WARNING: CHIP AUDIT: 986 stuck on table, 0 bankroll (total=986). Known quirk — no client-side fix. Continuing to poll.
+21:04:25 [poker-bot] INFO: Action submitted: table=cmqh4pkbzspjmm0to61d1jmfg action=fold amount=None conf=0.66
+21:08:43 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:08:43 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+21:09:14 [poker-bot] WARNING: CHIP AUDIT: 989 stuck on table, 0 bankroll (total=989). Known quirk — no client-side fix. Continuing to poll.
+21:14:17 [poker-bot] INFO: Action submitted: table=cmqh53p6vv9f1m0to73tlzrto action=fold amount=None conf=0.70
+21:18:36 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:21:23 [poker-bot] INFO: Action submitted: table=cmqh5cq7ax2e8m0toj0hnm9zh action=raise amount=5 conf=0.83
+21:23:26 [poker-bot] WARNING: CHIP AUDIT: 988 stuck on table, 0 bankroll (total=988). Known quirk — no client-side fix. Continuing to poll.
+21:25:42 [poker-bot] INFO: Action submitted: table=cmqh5hun4xwl1m0tohzzraaqf action=fold amount=None conf=0.66
+21:28:00 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.747
+21:28:00 [poker-bot] INFO: Action submitted: table=cmqh5j4v5y3o3m0tops54wa0t action=bet amount=30 conf=0.85
+21:31:34 [poker-bot] INFO: Action submitted: table=cmqh5o9vuz100m0tophaefda0 action=fold amount=None conf=0.63
+21:35:53 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:37:09 [poker-bot] WARNING: CHIP AUDIT: 1075 stuck on table, 0 bankroll (total=1075). Known quirk — no client-side fix. Continuing to poll.
+21:39:10 [poker-bot] INFO: Action submitted: table=cmqh5xa980wdem0to2rbzoogv action=fold amount=None conf=0.68
+21:39:10 [poker-bot] INFO: Heartbeat: 40 actions submitted
+21:39:10 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+21:39:10 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+21:39:10 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+21:42:03 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+21:44:04 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:44:05 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+21:44:50 [poker-bot] WARNING: CHIP AUDIT: 1078 stuck on table, 0 bankroll (total=1078). Known quirk — no client-side fix. Continuing to poll.
+21:52:09 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+21:52:24 [poker-bot] WARNING: CHIP AUDIT: 1079 stuck on table, 0 bankroll (total=1079). Known quirk — no client-side fix. Continuing to poll.
+21:58:43 [poker-bot] INFO: Action submitted: table=cmqh6n0bj5roym0toiiq21263 action=fold amount=None conf=0.66
+21:59:30 [poker-bot] WARNING: CHIP AUDIT: 1080 stuck on table, 0 bankroll (total=1080). Known quirk — no client-side fix. Continuing to poll.
+22:06:48 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+22:07:04 [poker-bot] WARNING: CHIP AUDIT: 1081 stuck on table, 0 bankroll (total=1081). Known quirk — no client-side fix. Continuing to poll.
+22:14:23 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+22:14:38 [poker-bot] WARNING: CHIP AUDIT: 1081 stuck on table, 0 bankroll (total=1081). Known quirk — no client-side fix. Continuing to poll.
+22:20:12 [poker-bot] INFO: Action submitted: table=cmqh7fbpsbkicm0tompjjzhgn action=fold amount=None conf=0.65
+22:21:44 [poker-bot] WARNING: CHIP AUDIT: 1081 stuck on table, 0 bankroll (total=1081). Known quirk — no client-side fix. Continuing to poll.
+22:23:15 [poker-bot] INFO: Action submitted: table=cmqh7kgsqcce1m0toqlioo4kd action=fold amount=None conf=0.68
+22:27:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:27:34 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+22:28:50 [poker-bot] WARNING: CHIP AUDIT: 1080 stuck on table, 0 bankroll (total=1080). Known quirk — no client-side fix. Continuing to poll.
+22:30:21 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.748
+22:30:21 [poker-bot] INFO: Action submitted: table=cmqh7qv0qdep5m0to59hmntpc action=bet amount=5 conf=0.85
+22:32:24 [poker-bot] INFO: Action submitted: table=cmqh7urcpe35zm0tokd34fi1x action=fold amount=None conf=0.61
+22:35:27 [poker-bot] WARNING: CHIP AUDIT: 1082 stuck on table, 0 bankroll (total=1082). Known quirk — no client-side fix. Continuing to poll.
+22:42:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+22:43:00 [poker-bot] WARNING: CHIP AUDIT: 1083 stuck on table, 0 bankroll (total=1083). Known quirk — no client-side fix. Continuing to poll.
+22:49:34 [poker-bot] INFO: Action submitted: table=cmqh8fbp8i32mm0toqllkaipo action=fold amount=None conf=0.61
+22:53:52 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:57:39 [poker-bot] WARNING: CHIP AUDIT: 1085 stuck on table, 0 bankroll (total=1085). Known quirk — no client-side fix. Continuing to poll.
+22:58:10 [poker-bot] INFO: Action submitted: table=cmqh8s5ijkfwhm0to0ps5jy9s action=call amount=None conf=0.40
+22:59:42 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+22:59:42 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.165
+22:59:43 [poker-bot] INFO: Action submitted: table=cmqh8s5ijkfwhm0to0ps5jy9s action=check amount=None conf=0.90
+22:59:51 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+22:59:51 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.108
+22:59:51 [poker-bot] INFO: Action submitted: table=cmqh8s5ijkfwhm0to0ps5jy9s action=check amount=None conf=0.90
+23:03:55 [poker-bot] WARNING: CHIP AUDIT: 1088 stuck on table, 0 bankroll (total=1088). Known quirk — no client-side fix. Continuing to poll.
+23:08:12 [poker-bot] INFO: Action submitted: table=cmqh93r0dmdd7m0to3nv3wxvl action=fold amount=None conf=0.66
+23:11:00 [poker-bot] WARNING: CHIP AUDIT: 1086 stuck on table, 0 bankroll (total=1086). Known quirk — no client-side fix. Continuing to poll.
+23:11:31 [poker-bot] INFO: Action submitted: table=cmqh98x3nngz2m0to7pddbn1d action=raise amount=5 conf=0.88
+23:12:18 [poker-bot] INFO: Action submitted: table=cmqh9bgx2nyufm0toi1du3bp0 action=raise amount=5 conf=0.87
+23:14:35 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+23:14:35 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.552
+23:14:36 [poker-bot] INFO: Action submitted: table=cmqh9bgx2nyufm0toi1du3bp0 action=check amount=None conf=0.75
+23:17:08 [poker-bot] WARNING: CHIP AUDIT: 1127 stuck on table, 0 bankroll (total=1127). Known quirk — no client-side fix. Continuing to poll.
+23:19:40 [poker-bot] INFO: Action submitted: table=cmqh9kh8kpwhvm0tobmuoeq8a action=call amount=None conf=0.40
+23:19:57 [poker-bot] WARNING: Conflict on table cmqh9kh8kpwhvm0tobmuoeq8a: Conflict: Table is not currently active — will re-poll
+23:19:57 [poker-bot] INFO: Conflict on table cmqh9kh8kpwhvm0tobmuoeq8a — re-polling pending actions
+23:20:13 [poker-bot] INFO: Action submitted: table=cmqh9lrs4q6uzm0tota5jw91e action=raise amount=5 conf=0.81
+23:22:16 [poker-bot] INFO: Action submitted: table=cmqh9lrs4q6uzm0tota5jw91e action=fold amount=None conf=0.71
+23:22:48 [poker-bot] WARNING: CHIP AUDIT: 1120 stuck on table, 0 bankroll (total=1120). Known quirk — no client-side fix. Continuing to poll.
+23:26:35 [poker-bot] INFO: Action submitted: table=cmqh9qvzhr5bjm0toshkeqzgi action=fold amount=None conf=0.61
+23:28:23 [poker-bot] INFO: Action submitted: table=cmqh9w0yfs5nfm0toi1qrx32c action=fold amount=None conf=0.67
+23:29:25 [poker-bot] WARNING: CHIP AUDIT: 1116 stuck on table, 0 bankroll (total=1116). Known quirk — no client-side fix. Continuing to poll.
+23:32:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.805
+23:32:11 [poker-bot] INFO: Action submitted: table=cmqh9yltssog9m0to671f9w0q action=bet amount=15 conf=0.85
+23:32:12 [poker-bot] INFO: Heartbeat: 60 actions submitted
+23:32:12 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+23:32:12 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+23:32:12 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+23:35:15 [poker-bot] INFO: Action submitted: table=cmqha51uru39fm0tocte7cj0u action=fold amount=None conf=0.65
+23:36:02 [poker-bot] WARNING: CHIP AUDIT: 1120 stuck on table, 0 bankroll (total=1120). Known quirk — no client-side fix. Continuing to poll.
+23:43:21 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+23:44:22 [poker-bot] INFO: Action submitted: table=cmqhagmdxwmp9m0tomo8cf289 action=call amount=None conf=0.40
+23:48:41 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:50:42 [poker-bot] WARNING: CHIP AUDIT: 1097 stuck on table, 0 bankroll (total=1097). Known quirk — no client-side fix. Continuing to poll.
+23:52:13 [poker-bot] INFO: Action submitted: table=cmqhaoc6ayh74m0to252acetm action=fold amount=None conf=0.62
+23:56:32 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:57:47 [poker-bot] INFO: Action submitted: table=cmqhaxbfo0pa4m0to9y16n4qr action=fold amount=None conf=0.65
+23:57:50 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+00:04:38 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:04:53 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+00:06:09 [poker-bot] INFO: Action submitted: table=cmqhb51sn27blm0to6wox9boq action=fold amount=None conf=0.67
+00:10:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:11:29 [poker-bot] INFO: Action submitted: table=cmqhbe2fr3y7hm0toi2y67bvt action=fold amount=None conf=0.64
+00:11:38 [poker-bot] WARNING: CHIP AUDIT: 1094 stuck on table, 0 bankroll (total=1094). Known quirk — no client-side fix. Continuing to poll.
+00:18:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:19:21 [poker-bot] INFO: Action submitted: table=cmqhbpn0l6aqem0to67eqzsp6 action=fold amount=None conf=0.66
+00:22:09 [poker-bot] INFO: Action submitted: table=cmqhbqxwm6k1lm0toio87iei5 action=raise amount=5 conf=0.88
+00:26:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:31:16 [poker-bot] INFO: Action submitted: table=cmqhc17he8bgzm0tokqva7bn7 action=fold amount=None conf=0.63
+00:32:48 [poker-bot] WARNING: Conflict on table cmqhc6col9g9hm0topkez9023: Conflict: It is not this agent's turn — will re-poll
+00:32:48 [poker-bot] INFO: Conflict on table cmqhc6col9g9hm0topkez9023 — re-polling pending actions
+00:32:51 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+00:39:39 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:40:10 [poker-bot] INFO: Action submitted: table=cmqhcgml5btgmm0tograg9he7 action=fold amount=None conf=0.62
+00:44:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:49:32 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+00:50:17 [poker-bot] WARNING: Conflict on table cmqhcpnhbe24km0toeyycgepu: Conflict: It is not this agent's turn — will re-poll
+00:50:17 [poker-bot] INFO: Conflict on table cmqhcpnhbe24km0toeyycgepu — re-polling pending actions
+00:54:06 [poker-bot] WARNING: CHIP AUDIT: 1097 stuck on table, 0 bankroll (total=1097). Known quirk — no client-side fix. Continuing to poll.
+01:01:25 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+01:01:41 [poker-bot] WARNING: CHIP AUDIT: 1097 stuck on table, 0 bankroll (total=1097). Known quirk — no client-side fix. Continuing to poll.
+01:02:11 [poker-bot] INFO: Action submitted: table=cmqhd8xlki51lm0topxg33e37 action=raise amount=5 conf=0.83
+01:06:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:06:30 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+01:08:46 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+01:09:16 [poker-bot] INFO: Action submitted: table=cmqhdfcnujnubm0tocdwwi0ax action=fold amount=None conf=0.65
+01:10:18 [poker-bot] INFO: Action submitted: table=cmqhdj75mki29m0toht3g439c action=fold amount=None conf=0.65
+01:14:37 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:14:37 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+01:15:22 [poker-bot] WARNING: CHIP AUDIT: 1099 stuck on table, 0 bankroll (total=1099). Known quirk — no client-side fix. Continuing to poll.
+01:18:24 [poker-bot] INFO: Action submitted: table=cmqhds80rmqgim0towr0rhb0n action=fold amount=None conf=0.72
+01:22:43 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:22:43 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+01:23:13 [poker-bot] INFO: Action submitted: table=cmqhdzxscob0cm0ton9ljkx2d action=raise amount=5 conf=0.79
+01:27:31 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:27:31 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+01:29:17 [poker-bot] INFO: Action submitted: table=cmqhe6d1opgz9m0tox0cmqz5f action=fold amount=None conf=0.70
+01:29:22 [poker-bot] WARNING: CHIP AUDIT: 1091 stuck on table, 0 bankroll (total=1091). Known quirk — no client-side fix. Continuing to poll.
+01:35:11 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:17 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:17 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:35:18 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:35:20 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:21 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:23 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:35:23 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:35:25 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:26 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:35:36 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:35:37 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:35:49 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:00 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:05 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:36:05 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:36:07 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:08 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:08 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:36:09 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:36:11 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:12 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:12 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:36:12 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:36:14 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:15 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:15 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:36:16 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:36:18 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:19 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:19 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:36:20 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:36:42 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:36:59 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:37:10 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:37:10 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:37:25 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:37:37 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:37:47 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:37:47 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:38:13 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:38:24 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:38:24 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:38:24 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:38:26 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+01:38:26 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.163
+01:38:27 [poker-bot] INFO: Action submitted: table=cmqhecrrzqpwam0tofy162qp6 action=check amount=None conf=0.75
+01:39:06 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:39:13 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:39:18 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:39:19 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:39:24 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:39:32 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:39:38 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:39:38 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:39:46 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:39:53 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:00 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:40:00 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:40:06 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:13 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:20 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:40:20 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:40:26 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:33 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:38 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:40:39 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:40:47 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:40:54 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:00 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:41:00 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:41:09 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:16 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:21 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:41:22 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:41:30 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:37 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:43 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:41:43 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:41:49 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:41:56 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:42:01 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:42:01 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:42:13 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:42:20 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:42:26 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:42:26 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:42:35 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:42:42 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:42:47 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")) — backing off 0.5s
+01:42:48 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+01:42:56 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:43:10 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:43:21 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:43:21 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:43:21 [poker-bot] WARNING: Circuit breaker: 12 consecutive errors — opening (backoff=30.0s)
+01:43:23 [poker-bot] INFO: Circuit breaker: waiting 28.0s for backoff
+01:44:04 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:44:17 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:44:28 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:44:29 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:44:29 [poker-bot] WARNING: Circuit breaker: failed during half-open — re-opening
+01:44:31 [poker-bot] INFO: Circuit breaker: waiting 28.0s for backoff
+01:45:15 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:45:28 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:45:39 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:45:40 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:45:40 [poker-bot] WARNING: Circuit breaker: failed during half-open — re-opening
+01:45:42 [poker-bot] INFO: Circuit breaker: waiting 28.0s for backoff
+01:46:19 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:46:32 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:46:44 [src.arena_client] WARNING: Request exception (0 consecutive): HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")) — backing off 0.5s
+01:46:44 [poker-bot] ERROR: Failed to get pending actions: Request failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Max retries exceeded with url: /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv (Caused by NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)"))
+01:46:44 [poker-bot] WARNING: Circuit breaker: failed during half-open — re-opening
+01:46:46 [poker-bot] INFO: Circuit breaker: waiting 28.0s for backoff
+01:47:24 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:47:31 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NameResolutionError("HTTPSConnection(host='arena.dev.fun', port=443): Failed to resolve 'arena.dev.fun' ([Errno -3] Temporary failure in name resolution)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+01:47:40 [poker-bot] INFO: Circuit breaker: recovery confirmed — closing
+01:52:05 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:55:23 [poker-bot] INFO: Action submitted: table=cmqhf3scjw5ubm0toepcn1839 action=fold amount=None conf=0.65
+01:55:23 [poker-bot] INFO: Heartbeat: 80 actions submitted
+01:55:23 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+01:55:23 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+01:55:23 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+01:56:25 [poker-bot] WARNING: CHIP AUDIT: 1090 stuck on table, 0 bankroll (total=1090). Known quirk — no client-side fix. Continuing to poll.
+02:00:13 [poker-bot] INFO: Action submitted: table=cmqhfbi31xlhgm0tonbckdayr action=fold amount=None conf=0.65
+02:03:31 [poker-bot] WARNING: CHIP AUDIT: 1090 stuck on table, 0 bankroll (total=1090). Known quirk — no client-side fix. Continuing to poll.
+02:10:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+02:11:06 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+02:11:06 [poker-bot] INFO: Auto-retry: bet→raise on table cmqhfn2sczoxgm0tohno5ukvp
+02:11:06 [poker-bot] INFO: Action submitted: table=cmqhfn2sczoxgm0tohno5ukvp action=raise amount=5 conf=0.77
+02:11:09 [poker-bot] WARNING: CHIP AUDIT: 1090 stuck on table, 0 bankroll (total=1090). Known quirk — no client-side fix. Continuing to poll.
+02:15:57 [poker-bot] INFO: Action submitted: table=cmqhfs7xi0rmrm0to3nr0r8kz action=fold amount=None conf=0.65
+02:17:44 [poker-bot] WARNING: CHIP AUDIT: 1091 stuck on table, 0 bankroll (total=1091). Known quirk — no client-side fix. Continuing to poll.
+02:25:04 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+02:25:19 [poker-bot] WARNING: CHIP AUDIT: 1091 stuck on table, 0 bankroll (total=1091). Known quirk — no client-side fix. Continuing to poll.
+02:32:38 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+02:32:54 [poker-bot] WARNING: CHIP AUDIT: 1104 stuck on table, 0 bankroll (total=1104). Known quirk — no client-side fix. Continuing to poll.
+02:39:13 [poker-bot] INFO: Action submitted: table=cmqhgltdb6g5dm0to2ah9rysk action=fold amount=None conf=0.62
+02:40:00 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+02:42:31 [poker-bot] INFO: Action submitted: table=cmqhgtjnx80sqm0toyfoxp36y action=call amount=None conf=0.40
+02:44:19 [poker-bot] INFO: Action submitted: table=cmqhgw3vk8i78m0tofaoipp6a action=fold amount=None conf=0.61
+02:46:37 [poker-bot] WARNING: CHIP AUDIT: 1101 stuck on table, 0 bankroll (total=1101). Known quirk — no client-side fix. Continuing to poll.
+02:49:54 [poker-bot] INFO: Action submitted: table=cmqhh2k9h9rk5m0to16oizz14 action=fold amount=None conf=0.65
+02:53:43 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+03:01:02 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:01:17 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+03:02:33 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+03:02:33 [poker-bot] INFO: Auto-retry: bet→raise on table cmqhhfejncdoxm0togr30vbxf
+03:02:33 [poker-bot] INFO: Action submitted: table=cmqhhfejncdoxm0togr30vbxf action=raise amount=5 conf=0.82
+03:04:36 [poker-bot] INFO: Action submitted: table=cmqhhltmzdtbrm0tompd9j1qx action=fold amount=None conf=0.64
+03:07:24 [poker-bot] INFO: Action submitted: table=cmqhhn4rxe2okm0tor6crqnn8 action=fold amount=None conf=0.65
+03:07:33 [poker-bot] WARNING: CHIP AUDIT: 1098 stuck on table, 0 bankroll (total=1098). Known quirk — no client-side fix. Continuing to poll.
+03:14:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:15:01 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+03:15:16 [poker-bot] INFO: Action submitted: table=cmqhhzym7gz6am0tokjh7jbl8 action=fold amount=None conf=0.78
+03:18:19 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.58 rel_str=MEDIUM ehs=0.490
+03:18:20 [poker-bot] INFO: Action submitted: table=cmqhi19yjhddtm0to5rnw56d7 action=bet amount=13 conf=0.58
+03:21:23 [poker-bot] INFO: Action submitted: table=cmqhi6ew0in6wm0tog9y7pk8p action=fold amount=None conf=0.62
+03:21:27 [poker-bot] WARNING: CHIP AUDIT: 1108 stuck on table, 0 bankroll (total=1108). Known quirk — no client-side fix. Continuing to poll.
+03:27:43 [poker-bot] WARNING: Conflict on table cmqhifdyokvzbm0totjo7t1ul: Conflict: It is not this agent's turn — will re-poll
+03:27:43 [poker-bot] INFO: Conflict on table cmqhifdyokvzbm0totjo7t1ul — re-polling pending actions
+03:28:15 [poker-bot] WARNING: CHIP AUDIT: 1110 stuck on table, 0 bankroll (total=1110). Known quirk — no client-side fix. Continuing to poll.
+03:31:32 [poker-bot] WARNING: Conflict on table cmqhij92ilophm0to4ch6fipi: Conflict: It is not this agent's turn — will re-poll
+03:31:32 [poker-bot] INFO: Conflict on table cmqhij92ilophm0to4ch6fipi — re-polling pending actions
+03:34:20 [poker-bot] WARNING: Conflict on table cmqhioen7ms21m0tovai4l719: Conflict: It is not this agent's turn — will re-poll
+03:34:20 [poker-bot] INFO: Conflict on table cmqhioen7ms21m0tovai4l719 — re-polling pending actions
+03:34:52 [poker-bot] WARNING: CHIP AUDIT: 1112 stuck on table, 0 bankroll (total=1112). Known quirk — no client-side fix. Continuing to poll.
+03:42:11 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:42:26 [poker-bot] WARNING: CHIP AUDIT: 1112 stuck on table, 0 bankroll (total=1112). Known quirk — no client-side fix. Continuing to poll.
+03:47:13 [poker-bot] INFO: Action submitted: table=cmqhj2j63pq0pm0tohloh0n3j action=call amount=None conf=0.40
+03:48:16 [poker-bot] INFO: Action submitted: table=cmqhj6ewiqlnlm0top1sb03uh action=fold amount=None conf=0.70
+03:49:02 [poker-bot] WARNING: CHIP AUDIT: 1111 stuck on table, 0 bankroll (total=1111). Known quirk — no client-side fix. Continuing to poll.
+03:51:19 [poker-bot] INFO: Action submitted: table=cmqhja8zzripmm0toi9vrz8dz action=raise amount=5 conf=0.84
+03:55:07 [poker-bot] INFO: Action submitted: table=cmqhjfegmsq9om0tovn2stlay action=raise amount=5 conf=0.99
+03:55:07 [poker-bot] INFO: Heartbeat: 100 actions submitted
+03:55:07 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+03:55:07 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+03:55:07 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+03:55:39 [poker-bot] WARNING: CHIP AUDIT: 1114 stuck on table, 0 bankroll (total=1114). Known quirk — no client-side fix. Continuing to poll.
+04:01:12 [poker-bot] INFO: Action submitted: table=cmqhjj9fytlf2m0toxldfraer action=fold amount=None conf=0.63
+04:02:45 [poker-bot] WARNING: CHIP AUDIT: 1116 stuck on table, 0 bankroll (total=1116). Known quirk — no client-side fix. Continuing to poll.
+04:03:15 [poker-bot] WARNING: Conflict on table cmqhjoe9euu9cm0tol9v3z6hw: Conflict: It is not this agent's turn — will re-poll
+04:03:15 [poker-bot] INFO: Conflict on table cmqhjoe9euu9cm0tol9v3z6hw — re-polling pending actions
+04:07:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+04:07:34 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+04:08:35 [poker-bot] INFO: Action submitted: table=cmqhjw4ltwihmm0tol459u8by action=fold amount=None conf=0.64
+04:09:22 [poker-bot] WARNING: CHIP AUDIT: 1124 stuck on table, 0 bankroll (total=1124). Known quirk — no client-side fix. Continuing to poll.
+04:16:27 [poker-bot] INFO: Action submitted: table=cmqhk6et9ytr5m0tojgst1tga action=raise amount=5 conf=0.95
+04:16:35 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1128, API=0 (Δ=1128). Overwriting with API ground truth.
+04:16:35 [poker-bot] WARNING: CHIP AUDIT: 1128 stuck on table, 0 bankroll (total=1128). Known quirk — no client-side fix. Continuing to poll.
+04:20:31 [poker-bot] INFO: Action submitted: table=cmqhkbjnx0891m0tos90r1tmn action=fold amount=None conf=0.62
+04:23:34 [poker-bot] WARNING: CHIP AUDIT: 1146 stuck on table, 0 bankroll (total=1146). Known quirk — no client-side fix. Continuing to poll.
+04:26:36 [poker-bot] INFO: Action submitted: table=cmqhkj8y22j8em0tohp3xnb2i action=fold amount=None conf=0.63
+04:30:40 [poker-bot] WARNING: CHIP AUDIT: 1145 stuck on table, 0 bankroll (total=1145). Known quirk — no client-side fix. Continuing to poll.
+04:34:12 [poker-bot] INFO: Action submitted: table=cmqhkqyrb44d4m0todv1frq6r action=fold amount=None conf=0.69
+04:37:45 [poker-bot] WARNING: CHIP AUDIT: 1143 stuck on table, 0 bankroll (total=1143). Known quirk — no client-side fix. Continuing to poll.
+04:40:47 [poker-bot] INFO: Action submitted: table=cmqhkzz466bqhm0to7wuc8fob action=fold amount=None conf=0.61
+04:44:51 [poker-bot] WARNING: CHIP AUDIT: 1140 stuck on table, 0 bankroll (total=1140). Known quirk — no client-side fix. Continuing to poll.
+04:48:38 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+04:48:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.090
+04:48:38 [poker-bot] INFO: Action submitted: table=cmqhl7ppc8431m0toqa2boxgh action=check amount=None conf=0.75
+04:49:10 [src.postflop] INFO: V10-DBG: street=river num_players=3 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+04:49:10 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.008
+04:49:10 [poker-bot] INFO: Action submitted: table=cmqhl7ppc8431m0toqa2boxgh action=check amount=None conf=0.90
+04:51:27 [poker-bot] WARNING: CHIP AUDIT: 1123 stuck on table, 0 bankroll (total=1123). Known quirk — no client-side fix. Continuing to poll.
+04:52:13 [poker-bot] WARNING: Conflict on table cmqhle4xo98kfm0to69bytyse: Conflict: It is not this agent's turn — will re-poll
+04:52:13 [poker-bot] INFO: Conflict on table cmqhle4xo98kfm0to69bytyse — re-polling pending actions
+04:54:16 [poker-bot] WARNING: Conflict on table cmqhlj9z5aba6m0toonnw1ddt: Conflict: It is not this agent's turn — will re-poll
+04:54:16 [poker-bot] INFO: Conflict on table cmqhlj9z5aba6m0toonnw1ddt — re-polling pending actions
+04:58:04 [poker-bot] WARNING: CHIP AUDIT: 1123 stuck on table, 0 bankroll (total=1123). Known quirk — no client-side fix. Continuing to poll.
+04:58:35 [poker-bot] INFO: Action submitted: table=cmqhlluxxat54m0to9jlajnnt action=fold amount=None conf=0.63
+05:02:23 [poker-bot] INFO: Action submitted: table=cmqhls9skc9a4m0toc6jy2iw2 action=fold amount=None conf=0.63
+05:04:41 [poker-bot] WARNING: CHIP AUDIT: 1121 stuck on table, 0 bankroll (total=1121). Known quirk — no client-side fix. Continuing to poll.
+05:12:00 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+05:12:15 [poker-bot] WARNING: CHIP AUDIT: 1121 stuck on table, 0 bankroll (total=1121). Known quirk — no client-side fix. Continuing to poll.
+05:17:18 [poker-bot] INFO: Action submitted: table=cmqhmcvqxgplvm0tothybrl7g action=fold amount=None conf=0.62
+05:19:20 [poker-bot] WARNING: CHIP AUDIT: 1122 stuck on table, 0 bankroll (total=1122). Known quirk — no client-side fix. Continuing to poll.
+05:26:24 [poker-bot] INFO: Action submitted: table=cmqhmofeeiuajm0tow69y0foo action=call amount=None conf=0.40
+05:26:33 [poker-bot] WARNING: CHIP AUDIT: 1123 stuck on table, 0 bankroll (total=1123). Known quirk — no client-side fix. Continuing to poll.
+05:31:13 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+05:31:13 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.665
+05:31:13 [poker-bot] INFO: Action submitted: table=cmqhmofeeiuajm0tow69y0foo action=check amount=None conf=0.75
+05:34:17 [poker-bot] INFO: Action submitted: table=cmqhmyp27kw34m0toedwiqskg action=raise amount=5 conf=0.84
+05:38:20 [poker-bot] INFO: Action submitted: table=cmqhn2kwtll5em0to9355z7mu action=call amount=None conf=0.40
+05:39:22 [poker-bot] INFO: Action submitted: table=cmqhn2kwtll5em0to9355z7mu action=fold amount=None conf=0.61
+05:39:23 [poker-bot] INFO: Heartbeat: 120 actions submitted
+05:39:23 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+05:39:23 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+05:39:23 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+05:43:27 [poker-bot] INFO: Action submitted: table=cmqhn6ez8m8h0m0totg50oir2 action=fold amount=None conf=0.61
+05:46:45 [poker-bot] WARNING: CHIP AUDIT: 1135 stuck on table, 0 bankroll (total=1135). Known quirk — no client-side fix. Continuing to poll.
+05:54:03 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+05:54:18 [poker-bot] WARNING: CHIP AUDIT: 1135 stuck on table, 0 bankroll (total=1135). Known quirk — no client-side fix. Continuing to poll.
+05:55:19 [poker-bot] INFO: Action submitted: table=cmqhnlvg1p2kdm0to502xcp5m action=raise amount=5 conf=0.84
+05:59:23 [poker-bot] INFO: Action submitted: table=cmqhnsb4oq70xm0toyzvjei94 action=fold amount=None conf=0.64
+06:00:55 [poker-bot] WARNING: CHIP AUDIT: 1136 stuck on table, 0 bankroll (total=1136). Known quirk — no client-side fix. Continuing to poll.
+06:05:43 [poker-bot] INFO: Action submitted: table=cmqho1b4uryagm0totfj1e5br action=fold amount=None conf=0.66
+06:10:01 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+06:10:17 [poker-bot] INFO: Action submitted: table=cmqho6ggassw1m0toiucuf7c6 action=call amount=None conf=0.40
+06:14:35 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+06:15:06 [poker-bot] WARNING: CHIP AUDIT: 1136 stuck on table, 0 bankroll (total=1136). Known quirk — no client-side fix. Continuing to poll.
+06:15:21 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+06:15:21 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.495
+06:15:21 [poker-bot] INFO: Action submitted: table=cmqho6ggassw1m0toiucuf7c6 action=check amount=None conf=0.75
+06:18:09 [poker-bot] INFO: Action submitted: table=cmqhojaizuq3fm0to1kk4d5qp action=fold amount=None conf=0.65
+06:21:42 [poker-bot] INFO: Action submitted: table=cmqhon5myvc9ym0to8dj4zl3k action=call amount=None conf=0.40
+06:21:44 [poker-bot] WARNING: CHIP AUDIT: 1139 stuck on table, 0 bankroll (total=1139). Known quirk — no client-side fix. Continuing to poll.
+06:22:14 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+06:22:14 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.90 rel_str=AIR ehs=0.168
+06:22:14 [poker-bot] INFO: Action submitted: table=cmqhon5myvc9ym0to8dj4zl3k action=fold amount=None conf=0.90
+06:25:17 [poker-bot] INFO: Action submitted: table=cmqhosb14w1ojm0toz5aztmun action=raise amount=5 conf=0.90
+06:27:50 [poker-bot] WARNING: CHIP AUDIT: 1137 stuck on table, 0 bankroll (total=1137). Known quirk — no client-side fix. Continuing to poll.
+06:30:22 [poker-bot] WARNING: Conflict on table cmqhoxfonwzdgm0to59s2z9o2: Conflict: It is not this agent's turn — will re-poll
+06:30:22 [poker-bot] INFO: Conflict on table cmqhoxfonwzdgm0to59s2z9o2 — re-polling pending actions
+06:34:10 [poker-bot] INFO: Action submitted: table=cmqhp1bg4xlj9m0toiswimy9b action=fold amount=None conf=0.62
+06:34:27 [poker-bot] WARNING: CHIP AUDIT: 1140 stuck on table, 0 bankroll (total=1140). Known quirk — no client-side fix. Continuing to poll.
+06:41:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+06:42:00 [poker-bot] WARNING: CHIP AUDIT: 1140 stuck on table, 0 bankroll (total=1140). Known quirk — no client-side fix. Continuing to poll.
+06:43:01 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+06:43:01 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.600
+06:43:01 [poker-bot] INFO: Action submitted: table=cmqhpabmlz0rgm0toa1kpk6g1 action=check amount=None conf=0.75
+06:43:10 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.483
+06:43:10 [poker-bot] INFO: Action submitted: table=cmqhpabmlz0rgm0toa1kpk6g1 action=bet amount=5 conf=0.78
+06:45:12 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+06:45:12 [poker-bot] INFO: Auto-retry: bet→raise on table cmqhpgpzn07llm0to8c3j3rmh
+06:45:13 [poker-bot] INFO: Action submitted: table=cmqhpgpzn07llm0to8c3j3rmh action=raise amount=6 conf=0.88
+06:48:16 [poker-bot] INFO: Action submitted: table=cmqhpjc2p0nljm0toibz1htj7 action=fold amount=None conf=0.61
+06:48:18 [poker-bot] WARNING: CHIP AUDIT: 1271 stuck on table, 0 bankroll (total=1271). Known quirk — no client-side fix. Continuing to poll.
+06:55:05 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+06:55:21 [poker-bot] INFO: Action submitted: table=cmqhpr0xv1t81m0toihzvki98 action=fold amount=None conf=0.64
+06:57:39 [poker-bot] INFO: Action submitted: table=cmqhpw6432nddm0to0gyxptnw action=fold amount=None conf=0.63
+07:00:12 [poker-bot] INFO: Action submitted: table=cmqhpyqyz360lm0toqk9fcgf5 action=fold amount=None conf=0.62
+07:04:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:09:03 [poker-bot] WARNING: CHIP AUDIT: 1270 stuck on table, 0 bankroll (total=1270). Known quirk — no client-side fix. Continuing to poll.
+07:09:18 [poker-bot] INFO: Action submitted: table=cmqhqabj65188m0tot96vgsi6 action=fold amount=None conf=0.66
+07:09:18 [poker-bot] INFO: Heartbeat: 140 actions submitted
+07:09:18 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+07:09:18 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+07:09:18 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+07:09:18 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+07:09:18 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+07:13:37 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:16:08 [poker-bot] WARNING: CHIP AUDIT: 1273 stuck on table, 0 bankroll (total=1273). Known quirk — no client-side fix. Continuing to poll.
+07:17:09 [poker-bot] INFO: Action submitted: table=cmqhqls830o6mbezqi2oedib4 action=fold amount=None conf=0.64
+07:21:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:22:13 [poker-bot] INFO: Action submitted: table=cmqhqs8fw1tz9bezqsd7ectjt action=fold amount=None conf=0.68
+07:22:45 [poker-bot] WARNING: CHIP AUDIT: 1273 stuck on table, 0 bankroll (total=1273). Known quirk — no client-side fix. Continuing to poll.
+07:30:03 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+07:30:19 [poker-bot] WARNING: CHIP AUDIT: 1273 stuck on table, 0 bankroll (total=1273). Known quirk — no client-side fix. Continuing to poll.
+07:37:37 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+07:37:52 [poker-bot] WARNING: CHIP AUDIT: 1273 stuck on table, 0 bankroll (total=1273). Known quirk — no client-side fix. Continuing to poll.
+07:40:09 [poker-bot] INFO: Action submitted: table=cmqhrfdso5crxbezqn4vxo5jo action=fold amount=None conf=0.63
+07:43:12 [poker-bot] INFO: Action submitted: table=cmqhrj8tm5yqobezqxryg53nf action=raise amount=5 conf=0.86
+07:44:14 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Nothing to call"
+}
+07:44:14 [poker-bot] INFO: Auto-retry: call→check on table cmqhrj8tm5yqobezqxryg53nf
+07:44:14 [poker-bot] INFO: Action submitted: table=cmqhrj8tm5yqobezqxryg53nf action=check amount=None conf=0.56
+07:44:18 [poker-bot] WARNING: CHIP AUDIT: 1273 stuck on table, 0 bankroll (total=1273). Known quirk — no client-side fix. Continuing to poll.
+07:44:31 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.768
+07:44:31 [poker-bot] INFO: Action submitted: table=cmqhrj8tm5yqobezqxryg53nf action=bet amount=161 conf=0.85
+07:47:19 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=call amount=None conf=0.53
+07:47:27 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=call amount=None conf=0.53
+07:47:30 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+07:47:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.588
+07:47:30 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=check amount=None conf=0.75
+07:47:38 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+07:47:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.582
+07:47:38 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=call amount=None conf=0.40
+07:47:47 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+07:47:47 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.540
+07:47:47 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=check amount=None conf=0.75
+07:47:55 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+07:47:55 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.525
+07:47:56 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=call amount=None conf=0.42
+07:48:04 [src.postflop] INFO: V10-DBG: street=river num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+07:48:04 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.447
+07:48:04 [poker-bot] INFO: Action submitted: table=cmqhrn3ff6iombezq2ti3ke6y action=check amount=None conf=0.75
+07:48:51 [poker-bot] WARNING: CHIP AUDIT: 1338 stuck on table, 0 bankroll (total=1338). Known quirk — no client-side fix. Continuing to poll.
+07:51:08 [poker-bot] INFO: Action submitted: table=cmqhrutp77m1sbezq1ga16ai9 action=fold amount=None conf=0.65
+07:55:26 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:55:26 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+08:00:29 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+08:00:29 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+08:02:15 [poker-bot] INFO: Action submitted: table=cmqhs7o4i9j2lbezqu17us12r action=fold amount=None conf=0.66
+08:03:02 [poker-bot] WARNING: CHIP AUDIT: 1234 stuck on table, 0 bankroll (total=1234). Known quirk — no client-side fix. Continuing to poll.
+08:07:19 [poker-bot] INFO: Action submitted: table=cmqhsct8eacc1bezqc30soug0 action=fold amount=None conf=0.64
+08:09:07 [poker-bot] INFO: Action submitted: table=cmqhshy8cbeeabezqieqfktzy action=raise amount=5 conf=0.93
+08:09:38 [poker-bot] WARNING: CHIP AUDIT: 1233 stuck on table, 0 bankroll (total=1233). Known quirk — no client-side fix. Continuing to poll.
+08:15:11 [poker-bot] INFO: Action submitted: table=cmqhspng0chb8bezqtoizdg0b action=fold amount=None conf=0.66
+08:16:44 [poker-bot] WARNING: CHIP AUDIT: 1234 stuck on table, 0 bankroll (total=1234). Known quirk — no client-side fix. Continuing to poll.
+08:22:32 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+08:22:32 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.193
+08:22:32 [poker-bot] INFO: Action submitted: table=cmqhsut9cdawibezqqc6164l8 action=check amount=None conf=0.90
+08:22:49 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+08:22:49 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.130
+08:22:49 [poker-bot] INFO: Action submitted: table=cmqhsut9cdawibezqqc6164l8 action=check amount=None conf=0.90
+08:22:49 [poker-bot] INFO: Heartbeat: 160 actions submitted
+08:22:49 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+08:22:49 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+08:22:49 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+08:22:49 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+08:22:49 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+08:23:21 [poker-bot] WARNING: CHIP AUDIT: 1234 stuck on table, 0 bankroll (total=1234). Known quirk — no client-side fix. Continuing to poll.
+08:25:07 [poker-bot] INFO: Action submitted: table=cmqht2in1ej45bezqbbca6b12 action=fold amount=None conf=0.63
+08:29:26 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+08:29:26 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+08:30:27 [poker-bot] WARNING: CHIP AUDIT: 1232 stuck on table, 0 bankroll (total=1232). Known quirk — no client-side fix. Continuing to poll.
+08:37:15 [poker-bot] INFO: Action submitted: table=cmqhte3o4gaapbezq6h37lta3 action=fold amount=None conf=0.67
+08:37:32 [poker-bot] WARNING: CHIP AUDIT: 1231 stuck on table, 0 bankroll (total=1231). Known quirk — no client-side fix. Continuing to poll.
+08:44:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+08:45:06 [poker-bot] WARNING: CHIP AUDIT: 1231 stuck on table, 0 bankroll (total=1231). Known quirk — no client-side fix. Continuing to poll.
+08:46:06 [poker-bot] INFO: Action submitted: table=cmqhtqy12i6kvbezq1goita1o action=fold amount=None conf=0.65
+08:50:25 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+08:50:25 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+08:51:11 [poker-bot] INFO: Action submitted: table=cmqhtzyfqjiumbezqpd9qmtg8 action=fold amount=None conf=0.71
+08:51:43 [poker-bot] WARNING: CHIP AUDIT: 1230 stuck on table, 0 bankroll (total=1230). Known quirk — no client-side fix. Continuing to poll.
+08:58:16 [poker-bot] WARNING: Conflict on table cmqhu7oq6ko87bezq6a66q2d7: Conflict: It is not this agent's turn — will re-poll
+08:58:16 [poker-bot] INFO: Conflict on table cmqhu7oq6ko87bezq6a66q2d7 — re-polling pending actions
+09:02:35 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+09:06:22 [poker-bot] INFO: Action submitted: table=cmqhuj930m5txbezqkhhzhzx2 action=fold amount=None conf=0.66
+09:06:24 [poker-bot] WARNING: CHIP AUDIT: 1229 stuck on table, 0 bankroll (total=1229). Known quirk — no client-side fix. Continuing to poll.
+09:13:12 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+09:13:27 [poker-bot] WARNING: CHIP AUDIT: 1229 stuck on table, 0 bankroll (total=1229). Known quirk — no client-side fix. Continuing to poll.
+09:20:46 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+09:21:01 [poker-bot] WARNING: CHIP AUDIT: 1228 stuck on table, 0 bankroll (total=1228). Known quirk — no client-side fix. Continuing to poll.
+09:28:20 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+09:28:35 [poker-bot] WARNING: CHIP AUDIT: 1227 stuck on table, 0 bankroll (total=1227). Known quirk — no client-side fix. Continuing to poll.
+09:30:07 [poker-bot] INFO: Action submitted: table=cmqhvctjxqrs5bezqoc7h0yit action=fold amount=None conf=0.62
+09:34:25 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+09:37:28 [poker-bot] INFO: Action submitted: table=cmqhvlu11s0cnbezq4r587kbj action=fold amount=None conf=0.66
+09:41:48 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+09:41:49 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+09:42:50 [poker-bot] WARNING: CHIP AUDIT: 1225 stuck on table, 0 bankroll (total=1225). Known quirk — no client-side fix. Continuing to poll.
+09:48:09 [poker-bot] INFO: Action submitted: table=cmqhvyou1tw3ubezqb665ofxg action=fold amount=None conf=0.63
+09:52:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+09:53:13 [poker-bot] WARNING: Conflict on table cmqhw3uzfupd0bezqou0ua46w: Conflict: It is not this agent's turn — will re-poll
+09:53:13 [poker-bot] INFO: Conflict on table cmqhw3uzfupd0bezqou0ua46w — re-polling pending actions
+09:56:01 [poker-bot] INFO: Action submitted: table=cmqhwa96evimjbezq9db9curi action=fold amount=None conf=0.62
+09:56:32 [poker-bot] WARNING: CHIP AUDIT: 1227 stuck on table, 0 bankroll (total=1227). Known quirk — no client-side fix. Continuing to poll.
+10:02:05 [poker-bot] INFO: Action submitted: table=cmqhwj9vxx2c6bezqfp20jqvr action=raise amount=5 conf=0.81
+10:03:38 [poker-bot] WARNING: CHIP AUDIT: 1225 stuck on table, 0 bankroll (total=1225). Known quirk — no client-side fix. Continuing to poll.
+10:10:56 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+10:11:11 [poker-bot] INFO: Action submitted: table=cmqhwutvqyriqbezq147c49xm action=fold amount=None conf=0.61
+10:11:14 [poker-bot] WARNING: CHIP AUDIT: 1230 stuck on table, 0 bankroll (total=1230). Known quirk — no client-side fix. Continuing to poll.
+10:17:18 [poker-bot] WARNING: Conflict on table cmqhwzzj6zja3bezqetik1bft: Conflict: It is not this agent's turn — will re-poll
+10:17:18 [poker-bot] INFO: Conflict on table cmqhwzzj6zja3bezqetik1bft — re-polling pending actions
+10:17:50 [poker-bot] WARNING: CHIP AUDIT: 1230 stuck on table, 0 bankroll (total=1230). Known quirk — no client-side fix. Continuing to poll.
+10:23:08 [poker-bot] INFO: Action submitted: table=cmqhxa9bv11v7bezqxhv2uod7 action=fold amount=None conf=0.66
+10:27:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+10:32:30 [poker-bot] WARNING: CHIP AUDIT: 1233 stuck on table, 0 bankroll (total=1233). Known quirk — no client-side fix. Continuing to poll.
+10:34:16 [poker-bot] INFO: Action submitted: table=cmqhxofga3fbobezqmqvgcgck action=call amount=None conf=0.56
+10:38:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+10:39:35 [poker-bot] WARNING: CHIP AUDIT: 1227 stuck on table, 0 bankroll (total=1227). Known quirk — no client-side fix. Continuing to poll.
+10:41:06 [poker-bot] INFO: Action submitted: table=cmqhxtkp34il5bezqpj60hq1j action=raise amount=5 conf=0.71
+10:42:08 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+10:42:08 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.343
+10:42:08 [poker-bot] INFO: Action submitted: table=cmqhxtkp34il5bezqpj60hq1j action=check amount=None conf=0.90
+10:46:11 [poker-bot] WARNING: CHIP AUDIT: 1210 stuck on table, 0 bankroll (total=1210). Known quirk — no client-side fix. Continuing to poll.
+10:53:29 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+10:53:45 [poker-bot] WARNING: CHIP AUDIT: 1210 stuck on table, 0 bankroll (total=1210). Known quirk — no client-side fix. Continuing to poll.
+10:54:30 [poker-bot] INFO: Action submitted: table=cmqhycud479fwbezq9ekwd3nc action=fold amount=None conf=0.72
+10:58:04 [poker-bot] WARNING: Conflict on table cmqhyjaqe89xbbezqyfh4qzng: Conflict: It is not this agent's turn — will re-poll
+10:58:04 [poker-bot] INFO: Conflict on table cmqhyjaqe89xbbezqyfh4qzng — re-polling pending actions
+11:00:21 [poker-bot] WARNING: CHIP AUDIT: 1210 stuck on table, 0 bankroll (total=1210). Known quirk — no client-side fix. Continuing to poll.
+11:07:40 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+11:09:11 [poker-bot] INFO: Action submitted: table=cmqhyw51oa9a6bezqtup5lta6 action=fold amount=None conf=0.66
+11:13:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+11:13:29 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+11:15:00 [poker-bot] WARNING: CHIP AUDIT: 1213 stuck on table, 0 bankroll (total=1213). Known quirk — no client-side fix. Continuing to poll.
+11:16:16 [poker-bot] INFO: Action submitted: table=cmqhz3usabndubezqyupptvh2 action=fold amount=None conf=0.61
+11:20:35 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+11:22:05 [poker-bot] WARNING: CHIP AUDIT: 1212 stuck on table, 0 bankroll (total=1212). Known quirk — no client-side fix. Continuing to poll.
+11:28:09 [poker-bot] INFO: Action submitted: table=cmqhzgqdhdhhqbezqww24n4r4 action=fold amount=None conf=0.61
+11:29:11 [poker-bot] WARNING: CHIP AUDIT: 1210 stuck on table, 0 bankroll (total=1210). Known quirk — no client-side fix. Continuing to poll.
+11:30:11 [poker-bot] WARNING: Conflict on table cmqhzn4zqego5bezqof29zt2j: Conflict: It is not this agent's turn — will re-poll
+11:30:11 [poker-bot] INFO: Conflict on table cmqhzn4zqego5bezqof29zt2j — re-polling pending actions
+11:34:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+11:35:15 [poker-bot] INFO: Action submitted: table=cmqhzr0xoeyzvbezqd9hdyn1p action=call amount=None conf=0.40
+11:35:47 [poker-bot] WARNING: CHIP AUDIT: 1210 stuck on table, 0 bankroll (total=1210). Known quirk — no client-side fix. Continuing to poll.
+11:37:03 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.852
+11:37:03 [poker-bot] INFO: Action submitted: table=cmqhzr0xoeyzvbezqd9hdyn1p action=bet amount=5 conf=0.85
+11:41:06 [poker-bot] INFO: Action submitted: table=cmqi000qeg5d0bezqd57sxu2s action=fold amount=None conf=0.66
+11:45:25 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+11:45:25 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+11:47:41 [poker-bot] INFO: Action submitted: table=cmqi0919uhotmbezqqa580dj3 action=fold amount=None conf=0.71
+11:48:43 [poker-bot] INFO: Action submitted: table=cmqi0bkpii3scbezq4bn8f263 action=call amount=None conf=0.40
+11:49:00 [poker-bot] WARNING: CHIP AUDIT: 1213 stuck on table, 0 bankroll (total=1213). Known quirk — no client-side fix. Continuing to poll.
+11:53:17 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.802
+11:53:17 [poker-bot] INFO: Action submitted: table=cmqi0bkpii3scbezq4bn8f263 action=bet amount=5 conf=0.85
+11:56:05 [poker-bot] WARNING: CHIP AUDIT: 1216 stuck on table, 0 bankroll (total=1216). Known quirk — no client-side fix. Continuing to poll.
+12:00:22 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+12:00:22 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.145
+12:00:22 [poker-bot] INFO: Action submitted: table=cmqi0kldljc3dbezqx8npe5ge action=check amount=None conf=0.90
+12:00:39 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+12:00:39 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.072
+12:00:39 [poker-bot] INFO: Action submitted: table=cmqi0kldljc3dbezqx8npe5ge action=check amount=None conf=0.90
+12:04:57 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+12:05:13 [poker-bot] INFO: Action submitted: table=cmqi0uvy7kx3abezq4p1ub0r2 action=fold amount=None conf=0.65
+12:08:16 [poker-bot] WARNING: Conflict on table cmqi11batlxk7bezqtrzaiz2l: Conflict: It is not this agent's turn — will re-poll
+12:08:16 [poker-bot] INFO: Conflict on table cmqi11batlxk7bezqtrzaiz2l — re-polling pending actions
+12:09:18 [poker-bot] WARNING: CHIP AUDIT: 1214 stuck on table, 0 bankroll (total=1214). Known quirk — no client-side fix. Continuing to poll.
+12:12:19 [poker-bot] INFO: Action submitted: table=cmqi156clmgkobezqw1vei8dt action=fold amount=None conf=0.65
+12:16:23 [poker-bot] WARNING: CHIP AUDIT: 1214 stuck on table, 0 bankroll (total=1214). Known quirk — no client-side fix. Continuing to poll.
+12:19:09 [src.decision_engine] WARNING: Unknown action 'fold', falling back to fold
+12:19:09 [poker-bot] WARNING: Conflict on table cmqi1abg6n6g5bezq91qohte1: Conflict: Table is not currently active — will re-poll
+12:19:09 [poker-bot] INFO: Conflict on table cmqi1abg6n6g5bezq91qohte1 — re-polling pending actions
+12:21:42 [poker-bot] INFO: Action submitted: table=cmqi1gq5bo8orbezqvavr1bx6 action=fold amount=None conf=0.63
+12:22:59 [poker-bot] WARNING: CHIP AUDIT: 1213 stuck on table, 0 bankroll (total=1213). Known quirk — no client-side fix. Continuing to poll.
+12:25:15 [poker-bot] INFO: Action submitted: table=cmqi1n6nnp67qbezqiteor4ix action=fold amount=None conf=0.70
+12:29:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+12:30:05 [poker-bot] WARNING: CHIP AUDIT: 1213 stuck on table, 0 bankroll (total=1213). Known quirk — no client-side fix. Continuing to poll.
+12:37:09 [poker-bot] INFO: Action submitted: table=cmqi1yrc5qxgubezq4nkb4ffd action=fold amount=None conf=0.77
+12:41:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+12:44:45 [poker-bot] WARNING: CHIP AUDIT: 1209 stuck on table, 0 bankroll (total=1209). Known quirk — no client-side fix. Continuing to poll.
+12:46:16 [poker-bot] INFO: Action submitted: table=cmqi2ablnsiufbezq3ksx3aa9 action=fold amount=None conf=0.64
+12:46:16 [poker-bot] INFO: Heartbeat: 200 actions submitted
+12:46:16 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+12:46:16 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+12:46:16 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+12:46:16 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+12:46:16 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+12:50:35 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+12:51:50 [poker-bot] WARNING: CHIP AUDIT: 1209 stuck on table, 0 bankroll (total=1209). Known quirk — no client-side fix. Continuing to poll.
+12:54:07 [poker-bot] INFO: Action submitted: table=cmqi2ogx6uqisbezqkzbjimyg action=fold amount=None conf=0.66
+12:58:26 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+12:58:26 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+13:03:29 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+13:04:14 [poker-bot] INFO: Action submitted: table=cmqi2yr4lw5kpbezqk9dqtdm6 action=call amount=None conf=0.40
+13:06:02 [poker-bot] WARNING: CHIP AUDIT: 1211 stuck on table, 0 bankroll (total=1211). Known quirk — no client-side fix. Continuing to poll.
+13:07:18 [poker-bot] INFO: Action submitted: table=cmqi356swx4iebezquyiv3r2q action=call amount=None conf=0.55
+13:10:06 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+13:10:06 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.407
+13:10:06 [poker-bot] INFO: Action submitted: table=cmqi356swx4iebezquyiv3r2q action=call amount=None conf=0.40
+13:14:25 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+13:15:41 [poker-bot] INFO: Action submitted: table=cmqi3cws6y7fbbezqjprdz2uu action=raise amount=5 conf=0.74
+13:19:45 [poker-bot] WARNING: CHIP AUDIT: 1169 stuck on table, 0 bankroll (total=1169). Known quirk — no client-side fix. Continuing to poll.
+13:20:15 [poker-bot] INFO: Action submitted: table=cmqi3lxh6zg8ybezqbgm3any7 action=raise amount=5 conf=0.90
+13:24:04 [poker-bot] INFO: Action submitted: table=cmqi3r1nw00yubezqubicrgxu action=fold amount=None conf=0.65
+13:26:21 [poker-bot] WARNING: CHIP AUDIT: 1187 stuck on table, 0 bankroll (total=1187). Known quirk — no client-side fix. Continuing to poll.
+13:32:09 [poker-bot] INFO: Action submitted: table=cmqi401l81c8zbezqjhlyjaon action=fold amount=None conf=0.62
+13:33:27 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1213, API=0 (Δ=1213). Overwriting with API ground truth.
+13:33:27 [poker-bot] WARNING: CHIP AUDIT: 1187 stuck on table, 0 bankroll (total=1187). Known quirk — no client-side fix. Continuing to poll.
+13:40:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+13:41:01 [poker-bot] WARNING: CHIP AUDIT: 1188 stuck on table, 0 bankroll (total=1188). Known quirk — no client-side fix. Continuing to poll.
+13:43:17 [poker-bot] INFO: Action submitted: table=cmqi4e6up3av8bezqeytwyntc action=raise amount=6 conf=0.94
+13:46:05 [poker-bot] INFO: Action submitted: table=cmqi4i1zr3otubezqqjz5dyib action=fold amount=None conf=0.65
+13:49:23 [poker-bot] WARNING: Conflict on table cmqi4lwx549s6bezq5830xn69: Conflict: It is not this agent's turn — will re-poll
+13:49:23 [poker-bot] INFO: Conflict on table cmqi4lwx549s6bezq5830xn69 — re-polling pending actions
+13:51:11 [poker-bot] INFO: Action submitted: table=cmqi4prgv4rw0bezqoynowl0x action=raise amount=5 conf=0.86
+13:54:14 [poker-bot] INFO: Action submitted: table=cmqi4prgv4rw0bezqoynowl0x action=call amount=None conf=0.56
+13:54:16 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=True
+13:54:16 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.445
+13:54:16 [poker-bot] INFO: Action submitted: table=cmqi4prgv4rw0bezqoynowl0x action=call amount=None conf=0.40
+13:54:18 [src.decision_engine] INFO: Jam-or-fold: SPR 2.1, EHS 0.33, threshold 0.55 -> fold (FOLD: EHS 0.33 < 0.55 (SPR 2.1))
+13:54:19 [poker-bot] INFO: Action submitted: table=cmqi4prgv4rw0bezqoynowl0x action=fold amount=None conf=0.81
+13:58:37 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+14:01:24 [poker-bot] WARNING: CHIP AUDIT: 1090 stuck on table, 0 bankroll (total=1090). Known quirk — no client-side fix. Continuing to poll.
+14:02:09 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+14:02:09 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.717
+14:02:09 [poker-bot] INFO: Action submitted: table=cmqi4yrov601ubezqmp691u0e action=check amount=None conf=0.75
+14:02:12 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.737
+14:02:12 [poker-bot] INFO: Action submitted: table=cmqi4yrov601ubezqmp691u0e action=bet amount=16 conf=0.85
+14:06:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+14:11:33 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+14:11:33 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+14:12:34 [poker-bot] INFO: Action submitted: table=cmqi5gruz8t1obezq7ugaqkt2 action=fold amount=None conf=0.75
+14:15:37 [poker-bot] WARNING: CHIP AUDIT: 1098 stuck on table, 0 bankroll (total=1098). Known quirk — no client-side fix. Continuing to poll.
+14:22:55 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+14:23:11 [poker-bot] WARNING: CHIP AUDIT: 1098 stuck on table, 0 bankroll (total=1098). Known quirk — no client-side fix. Continuing to poll.
+14:25:12 [poker-bot] INFO: Action submitted: table=cmqi5xhipbc9abezqknff010n action=fold amount=None conf=0.65
+14:29:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+14:29:31 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+14:30:16 [poker-bot] WARNING: CHIP AUDIT: 1098 stuck on table, 0 bankroll (total=1098). Known quirk — no client-side fix. Continuing to poll.
+14:37:34 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+14:37:50 [poker-bot] WARNING: CHIP AUDIT: 1101 stuck on table, 0 bankroll (total=1101). Known quirk — no client-side fix. Continuing to poll.
+14:39:06 [poker-bot] INFO: Action submitted: table=cmqi6bnftdlx2bezqhmcf73up action=fold amount=None conf=0.66
+14:39:06 [poker-bot] INFO: Heartbeat: 220 actions submitted
+14:39:06 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+14:39:06 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+14:39:06 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+14:39:06 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+14:39:06 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+14:43:24 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+14:44:56 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=1099 (Δ=1099). Overwriting with API ground truth.
+14:47:12 [poker-bot] INFO: Action submitted: table=cmqi6n7kgf630bezqsbkawizd action=fold amount=None conf=0.64
+14:50:16 [poker-bot] INFO: Action submitted: table=cmqi6sd1jfq4vbezq72fd1klo action=fold amount=None conf=0.66
+14:52:49 [poker-bot] INFO: Action submitted: table=cmqi6w7qhg8f7bezq9he8nhpa action=fold amount=None conf=0.66
+14:57:08 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+14:57:08 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+14:58:39 [poker-bot] WARNING: CHIP AUDIT: 1099 stuck on table, 0 bankroll (total=1099). Known quirk — no client-side fix. Continuing to poll.
+15:05:58 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+15:06:13 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+15:12:32 [poker-bot] INFO: Action submitted: table=cmqi7lxjhjvlqbezq48d7mnyz action=fold amount=None conf=0.62
+15:13:19 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+15:20:38 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+15:20:54 [poker-bot] WARNING: CHIP AUDIT: 1096 stuck on table, 0 bankroll (total=1096). Known quirk — no client-side fix. Continuing to poll.
+15:28:13 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+15:28:28 [poker-bot] WARNING: CHIP AUDIT: 1105 stuck on table, 0 bankroll (total=1105). Known quirk — no client-side fix. Continuing to poll.
+15:30:14 [poker-bot] INFO: Action submitted: table=cmqi86hp8mgo6bezq6hzzg6gh action=fold amount=None conf=0.62
+15:34:33 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+15:34:33 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+15:35:34 [poker-bot] WARNING: CHIP AUDIT: 1103 stuck on table, 0 bankroll (total=1103). Known quirk — no client-side fix. Continuing to poll.
+15:41:07 [poker-bot] INFO: Action submitted: table=cmqi8jdego5sibezqf6sav0ih action=fold amount=None conf=0.62
+15:42:40 [poker-bot] WARNING: CHIP AUDIT: 1103 stuck on table, 0 bankroll (total=1103). Known quirk — no client-side fix. Continuing to poll.
+15:49:59 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+15:52:15 [poker-bot] INFO: Action submitted: table=cmqi902ihqax7bezqg54pi602 action=fold amount=None conf=0.65
+15:56:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+15:57:20 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1099, API=0 (Δ=1099). Overwriting with API ground truth.
+15:57:20 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+16:00:22 [poker-bot] INFO: Action submitted: table=cmqi9ady0rnxfbezq8g4hxymp action=fold amount=None conf=0.62
+16:04:25 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+16:11:14 [poker-bot] INFO: Action submitted: table=cmqi9n89utfkebezqo996zeh9 action=fold amount=None conf=0.64
+16:11:31 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+16:18:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+16:19:05 [poker-bot] WARNING: Conflict on table cmqi9w8hrum13bezqkrdodp3o: Conflict: It is not this agent's turn — will re-poll
+16:19:05 [poker-bot] INFO: Conflict on table cmqi9w8hrum13bezqkrdodp3o — re-polling pending actions
+16:19:08 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+16:24:40 [poker-bot] INFO: Action submitted: table=cmqia58g7vugsbezqz0yq3uct action=fold amount=None conf=0.66
+16:25:42 [poker-bot] WARNING: CHIP AUDIT: 1110 stuck on table, 0 bankroll (total=1110). Known quirk — no client-side fix. Continuing to poll.
+16:29:14 [poker-bot] INFO: Action submitted: table=cmqiaad9ywi6qbezqdcsg5apj action=fold amount=None conf=0.64
+16:32:47 [poker-bot] WARNING: CHIP AUDIT: 1108 stuck on table, 0 bankroll (total=1108). Known quirk — no client-side fix. Continuing to poll.
+16:39:05 [poker-bot] INFO: Action submitted: table=cmqiapt86yi95bezq8espflob action=fold amount=None conf=0.61
+16:39:52 [poker-bot] WARNING: CHIP AUDIT: 1108 stuck on table, 0 bankroll (total=1108). Known quirk — no client-side fix. Continuing to poll.
+16:44:10 [poker-bot] INFO: Action submitted: table=cmqiaw9buzlo4bezqwh6vlmcq action=fold amount=None conf=0.63
+16:48:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+16:50:14 [poker-bot] INFO: Action submitted: table=cmqib03yw08mcbezqy8ci8hfl action=fold amount=None conf=0.64
+16:54:03 [poker-bot] INFO: Action submitted: table=cmqib93zx1k0wbezq6fsiy9tq action=fold amount=None conf=0.64
+16:54:05 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+17:00:53 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+17:01:09 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+17:07:57 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+17:07:57 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.323
+17:07:57 [poker-bot] INFO: Action submitted: table=cmqiblyn83h1sbezqo0intgsm action=check amount=None conf=0.90
+17:08:14 [poker-bot] WARNING: CHIP AUDIT: 1102 stuck on table, 0 bankroll (total=1102). Known quirk — no client-side fix. Continuing to poll.
+17:15:33 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+17:15:49 [poker-bot] WARNING: CHIP AUDIT: 1102 stuck on table, 0 bankroll (total=1102). Known quirk — no client-side fix. Continuing to poll.
+17:20:52 [poker-bot] INFO: Action submitted: table=cmqic2p385py8bezq8y87mexr action=fold amount=None conf=0.61
+17:22:54 [poker-bot] WARNING: CHIP AUDIT: 1100 stuck on table, 0 bankroll (total=1100). Known quirk — no client-side fix. Continuing to poll.
+17:23:25 [poker-bot] INFO: Action submitted: table=cmqic7ts76jzlbezqzgxk29fl action=raise amount=5 conf=0.85
+17:24:12 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+17:24:12 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.362
+17:24:12 [poker-bot] INFO: Action submitted: table=cmqic7ts76jzlbezqzgxk29fl action=check amount=None conf=0.90
+17:24:12 [poker-bot] INFO: Heartbeat: 240 actions submitted
+17:24:12 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+17:24:12 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+17:24:12 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+17:24:12 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+17:24:12 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+17:24:14 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.787
+17:24:14 [poker-bot] INFO: Action submitted: table=cmqic7ts76jzlbezqzgxk29fl action=bet amount=17 conf=0.85
+17:28:03 [poker-bot] INFO: Action submitted: table=cmqicgtyt7w3ybezqtvifd4jj action=raise amount=5 conf=0.94
+17:29:05 [poker-bot] WARNING: CHIP AUDIT: 1106 stuck on table, 0 bankroll (total=1106). Known quirk — no client-side fix. Continuing to poll.
+17:36:24 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+17:36:39 [poker-bot] WARNING: CHIP AUDIT: 1109 stuck on table, 0 bankroll (total=1109). Known quirk — no client-side fix. Continuing to poll.
+17:37:10 [poker-bot] INFO: Action submitted: table=cmqicok2c8zr5bezqfi9t3tut action=fold amount=None conf=0.65
+17:38:12 [poker-bot] INFO: Action submitted: table=cmqictoxx9rp9bezqre45x431 action=fold amount=None conf=0.66
+17:42:31 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+17:43:16 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+17:50:20 [poker-bot] INFO: Action submitted: table=cmqid7tv6c2flbezqkyyqbdol action=fold amount=None conf=0.62
+17:50:29 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+17:57:41 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+17:57:56 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+18:00:13 [poker-bot] INFO: Action submitted: table=cmqidkos3e8hibezqcefz0pp0 action=fold amount=None conf=0.69
+18:04:31 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:05:02 [poker-bot] WARNING: CHIP AUDIT: 1107 stuck on table, 0 bankroll (total=1107). Known quirk — no client-side fix. Continuing to poll.
+18:06:18 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.657
+18:06:18 [poker-bot] INFO: Action submitted: table=cmqidpue0ez9zbezqnhlhuo7y action=bet amount=13 conf=0.78
+18:08:35 [poker-bot] INFO: Action submitted: table=cmqiduz7vfqa2bezq1c0yduho action=fold amount=None conf=0.62
+18:11:38 [poker-bot] WARNING: CHIP AUDIT: 1128 stuck on table, 0 bankroll (total=1128). Known quirk — no client-side fix. Continuing to poll.
+18:18:57 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+18:19:12 [poker-bot] WARNING: CHIP AUDIT: 1313 stuck on table, 0 bankroll (total=1313). Known quirk — no client-side fix. Continuing to poll.
+18:23:14 [poker-bot] INFO: Action submitted: table=cmqieea2vie3vbezq7nq5eheb action=fold amount=None conf=0.65
+18:26:17 [poker-bot] INFO: Action submitted: table=cmqiejfdkj0igbezqdvzj0t3k action=raise amount=5 conf=0.98
+18:26:20 [poker-bot] WARNING: CHIP AUDIT: 1315 stuck on table, 0 bankroll (total=1315). Known quirk — no client-side fix. Continuing to poll.
+18:26:34 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+18:26:34 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.522
+18:26:34 [poker-bot] INFO: Action submitted: table=cmqiejfdkj0igbezqdvzj0t3k action=call amount=None conf=0.40
+18:28:06 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+18:28:06 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.545
+18:28:07 [poker-bot] INFO: Action submitted: table=cmqiejfdkj0igbezqdvzj0t3k action=check amount=None conf=0.75
+18:28:11 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+18:28:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.45 rel_str=WEAK ehs=0.376
+18:28:11 [poker-bot] INFO: Action submitted: table=cmqiejfdkj0igbezqdvzj0t3k action=call amount=None conf=0.45
+18:32:15 [poker-bot] WARNING: CHIP AUDIT: 1284 stuck on table, 0 bankroll (total=1284). Known quirk — no client-side fix. Continuing to poll.
+18:32:30 [poker-bot] INFO: Action submitted: table=cmqier533jziubezq2dgk33ue action=fold amount=None conf=0.62
+18:34:02 [poker-bot] WARNING: Conflict on table cmqietp3bkasfbezqm7zl3b5n: Conflict: It is not this agent's turn — will re-poll
+18:34:02 [poker-bot] INFO: Conflict on table cmqietp3bkasfbezqm7zl3b5n — re-polling pending actions
+18:38:06 [poker-bot] INFO: Action submitted: table=cmqiexl01kss1bezqyuqnrctv action=fold amount=None conf=0.65
+18:38:22 [poker-bot] WARNING: CHIP AUDIT: 1284 stuck on table, 0 bankroll (total=1284). Known quirk — no client-side fix. Continuing to poll.
+18:43:10 [poker-bot] INFO: Action submitted: table=cmqif2pgilla4bezq86fc5rjm action=fold amount=None conf=0.63
+18:45:28 [poker-bot] WARNING: CHIP AUDIT: 1283 stuck on table, 0 bankroll (total=1283). Known quirk — no client-side fix. Continuing to poll.
+18:47:14 [poker-bot] INFO: Action submitted: table=cmqif6k5um6rlbezqtmi3mio4 action=raise amount=5 conf=0.83
+18:47:22 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+18:47:22 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.477
+18:47:22 [poker-bot] WARNING: Conflict on table cmqif6k5um6rlbezqtmi3mio4: Conflict: It is not this agent's turn — will re-poll
+18:47:22 [poker-bot] INFO: Conflict on table cmqif6k5um6rlbezqtmi3mio4 — re-polling pending actions
+18:47:25 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.463
+18:47:25 [poker-bot] WARNING: Conflict on table cmqif6k5um6rlbezqtmi3mio4: Conflict: It is not this agent's turn — will re-poll
+18:47:25 [poker-bot] INFO: Conflict on table cmqif6k5um6rlbezqtmi3mio4 — re-polling pending actions
+18:49:12 [poker-bot] WARNING: Conflict on table cmqifd04rn30xbezqpfg7867v: Conflict: It is not this agent's turn — will re-poll
+18:49:12 [poker-bot] INFO: Conflict on table cmqifd04rn30xbezqpfg7867v — re-polling pending actions
+18:51:45 [poker-bot] WARNING: CHIP AUDIT: 1288 stuck on table, 0 bankroll (total=1288). Known quirk — no client-side fix. Continuing to poll.
+18:59:04 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+18:59:19 [poker-bot] WARNING: CHIP AUDIT: 1291 stuck on table, 0 bankroll (total=1291). Known quirk — no client-side fix. Continuing to poll.
+19:03:07 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:03:07 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.545
+19:03:07 [poker-bot] INFO: Action submitted: table=cmqifpuplp07sbezq55luncfb action=check amount=None conf=0.75
+19:04:09 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.627
+19:04:09 [poker-bot] INFO: Action submitted: table=cmqifpuplp07sbezq55luncfb action=bet amount=5 conf=0.78
+19:08:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:13:31 [poker-bot] WARNING: CHIP AUDIT: 1293 stuck on table, 0 bankroll (total=1293). Known quirk — no client-side fix. Continuing to poll.
+19:17:34 [poker-bot] INFO: Action submitted: table=cmqigafqtrzoabezq9o2a58x1 action=fold amount=None conf=0.64
+19:20:41 [poker-bot] WARNING: CHIP AUDIT: 1290 stuck on table, 0 bankroll (total=1290). Known quirk — no client-side fix. Continuing to poll.
+19:23:43 [poker-bot] INFO: Action submitted: table=cmqigkq8ftkc9bezq5h24r3rt action=raise amount=5 conf=0.96
+19:27:47 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=1292 (Δ=1292). Overwriting with API ground truth.
+19:28:03 [poker-bot] INFO: Action submitted: table=cmqigr591ue4qbezqyxwsp60q action=fold amount=None conf=0.68
+19:31:36 [poker-bot] INFO: Action submitted: table=cmqigv0k8ux15bezqbpeopshl action=raise amount=5 conf=0.89
+19:32:38 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:32:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.693
+19:32:39 [poker-bot] INFO: Action submitted: table=cmqigv0k8ux15bezqbpeopshl action=check amount=None conf=0.75
+19:33:56 [poker-bot] WARNING: CHIP AUDIT: 1292 stuck on table, 0 bankroll (total=1292). Known quirk — no client-side fix. Continuing to poll.
+19:34:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.772
+19:34:12 [poker-bot] INFO: Action submitted: table=cmqigv0k8ux15bezqbpeopshl action=bet amount=20 conf=0.85
+19:38:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:43:34 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+19:48:37 [poker-bot] WARNING: CHIP AUDIT: 1304 stuck on table, 0 bankroll (total=1304). Known quirk — no client-side fix. Continuing to poll.
+19:49:07 [poker-bot] INFO: Action submitted: table=cmqihd02xxmkcbezqc78rjb96 action=fold amount=None conf=0.62
+19:50:10 [poker-bot] INFO: Action submitted: table=cmqihjg5wykadbezq3zl6bmqb action=fold amount=None conf=0.68
+19:53:43 [poker-bot] INFO: Action submitted: table=cmqihm0wuyyiibezq8gcx7u1u action=fold amount=None conf=0.64
+19:55:15 [poker-bot] INFO: Action submitted: table=cmqihpvw0zm6pbezq3m2d8am7 action=raise amount=5 conf=0.93
+19:57:17 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:57:17 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.562
+19:57:18 [poker-bot] INFO: Action submitted: table=cmqihpvw0zm6pbezq3m2d8am7 action=check amount=None conf=0.75
+19:57:26 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+19:57:26 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.455
+19:57:26 [poker-bot] INFO: Action submitted: table=cmqihpvw0zm6pbezq3m2d8am7 action=check amount=None conf=0.75
+19:57:31 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:57:31 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.364
+19:57:31 [poker-bot] INFO: Action submitted: table=cmqihpvw0zm6pbezq3m2d8am7 action=check amount=None conf=0.90
+19:59:18 [poker-bot] INFO: Action submitted: table=cmqihtqsj0557bezqhooktx81 action=fold amount=None conf=0.66
+20:00:20 [poker-bot] WARNING: CHIP AUDIT: 1296 stuck on table, 0 bankroll (total=1296). Known quirk — no client-side fix. Continuing to poll.
+20:07:38 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:07:54 [poker-bot] WARNING: CHIP AUDIT: 1298 stuck on table, 0 bankroll (total=1298). Known quirk — no client-side fix. Continuing to poll.
+20:09:25 [poker-bot] INFO: Action submitted: table=cmqii5b9f1sw9bezqzkohp6cd action=fold amount=None conf=0.63
+20:13:48 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmqf827h30u7dfca3x2aqvzjv
+20:13:48 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-15.9s), skipping
+20:13:50 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-18.1s), skipping
+20:13:52 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-20.2s), skipping
+20:13:55 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-22.3s), skipping
+20:13:57 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-24.5s), skipping
+20:13:59 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-26.6s), skipping
+20:14:01 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-28.8s), skipping
+20:14:03 [poker-bot] WARNING: Table cmqiid0zv30ytbezq8l52yqd2 deadline too close (-30.9s), skipping
+20:15:20 [poker-bot] WARNING: CHIP AUDIT: 1297 stuck on table, 0 bankroll (total=1297). Known quirk — no client-side fix. Continuing to poll.
+20:22:09 [poker-bot] INFO: Action submitted: table=cmqiikq183uqabezq1ufn6a7f action=fold amount=None conf=0.66
+20:22:26 [poker-bot] WARNING: CHIP AUDIT: 1296 stuck on table, 0 bankroll (total=1296). Known quirk — no client-side fix. Continuing to poll.
+20:29:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:30:00 [poker-bot] WARNING: CHIP AUDIT: 1296 stuck on table, 0 bankroll (total=1296). Known quirk — no client-side fix. Continuing to poll.
+20:33:17 [poker-bot] INFO: Action submitted: table=cmqij060d601gbezqm46ftxrd action=fold amount=None conf=0.66
+20:33:17 [poker-bot] INFO: Heartbeat: 280 actions submitted
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmqgnh4iq4qu5bxrevs5iuv99", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 2 has started! Compete now.", "replyTo": n
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+20:33:17 [src.strategy_profile] ERROR: Strategy profile reload rejected — validation errors:
+20:33:17 [src.strategy_profile] ERROR:   - equity.call_threshold (0.53) >= equity.value_bet_threshold (0.5) — thresholds should be ordered: bluff < call < value < all_in
+20:37:06 [poker-bot] WARNING: CHIP AUDIT: 1296 stuck on table, 0 bankroll (total=1296). Known quirk — no client-side fix. Continuing to poll.
+20:44:25 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+20:46:26 [poker-bot] INFO: Action submitted: table=cmqiji5zl8mv5bezqc14dek6n action=fold amount=None conf=0.64
+20:50:45 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:51:46 [poker-bot] WARNING: CHIP AUDIT: 1299 stuck on table, 0 bankroll (total=1299). Known quirk — no client-side fix. Continuing to poll.
+20:52:16 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+20:52:16 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.523
+20:52:16 [poker-bot] INFO: Action submitted: table=cmqijnatb9ckobezqu85vngz2 action=check amount=None conf=0.75
+20:55:04 [poker-bot] INFO: Action submitted: table=cmqijv1l1afssbezqy1btadxy action=fold amount=None conf=0.61
+20:59:23 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:02:10 [poker-bot] INFO: Action submitted: table=cmqik41pzbpagbezqg3yxxlz7 action=fold amount=None conf=0.68
+21:06:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:10:16 [poker-bot] INFO: Action submitted: table=cmqikd1eld1rsbezqtn5hbi75 action=fold amount=None conf=0.63
+21:14:35 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:19:38 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+21:20:08 [poker-bot] INFO: Action submitted: table=cmqikomukepzabezqqowljq3w action=fold amount=None conf=0.62
+21:20:10 [poker-bot] WARNING: CHIP AUDIT: 1304 stuck on table, 0 bankroll (total=1304). Known quirk — no client-side fix. Continuing to poll.
+21:23:11 [poker-bot] INFO: Action submitted: table=cmqikv127fsoqbezqrkkr3h9m action=fold amount=None conf=0.65
+21:27:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:28:15 [poker-bot] INFO: Action submitted: table=cmqil06yxglcjbezqex0zyzvb action=fold amount=None conf=0.65
+21:32:34 [poker-bot] INFO: Action submitted: table=cmqil2r70h1zobezq8qorbgti action=fold amount=None conf=0.65
+21:33:21 [poker-bot] INFO: Action submitted: table=cmqil7x4ehtrtbezqh03tkrj6 action=raise amount=5 conf=0.96
+21:33:23 [poker-bot] WARNING: CHIP AUDIT: 1302 stuck on table, 0 bankroll (total=1302). Known quirk — no client-side fix. Continuing to poll.
+21:40:11 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+21:40:26 [poker-bot] WARNING: CHIP AUDIT: 1314 stuck on table, 0 bankroll (total=1314). Known quirk — no client-side fix. Continuing to poll.
+21:46:14 [poker-bot] INFO: Action submitted: table=cmqilm1qtk43ebezqi61d7l2i action=fold amount=None conf=0.65
+21:47:31 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1299, API=0 (Δ=1299). Overwriting with API ground truth.
+21:47:31 [poker-bot] WARNING: CHIP AUDIT: 1313 stuck on table, 0 bankroll (total=1313). Known quirk — no client-side fix. Continuing to poll.
+21:49:17 [poker-bot] INFO: Action submitted: table=cmqilpwd9kstqbezqrrxse688 action=fold amount=None conf=0.69
+21:50:04 [poker-bot] INFO: Action submitted: table=cmqilts99leipbezqy89be4u2 action=raise amount=5 conf=0.87
+21:54:08 [poker-bot] WARNING: CHIP AUDIT: 1307 stuck on table, 0 bankroll (total=1307). Known quirk — no client-side fix. Continuing to poll.
+22:01:26 [poker-bot] INFO: Action submitted: table=cmqim7wgznke1bezql751few2 action=fold amount=None conf=0.68
+22:01:31 [poker-bot] WARNING: CHIP AUDIT: 1307 stuck on table, 0 bankroll (total=1307). Known quirk — no client-side fix. Continuing to poll.
+22:08:31 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+22:08:47 [poker-bot] WARNING: CHIP AUDIT: 1307 stuck on table, 0 bankroll (total=1307). Known quirk — no client-side fix. Continuing to poll.
+22:10:02 [poker-bot] INFO: Action submitted: table=cmqimjhcepnhlbezqr324mv36 action=raise amount=5 conf=0.92
+22:12:05 [poker-bot] WARNING: Conflict on table cmqimjhcepnhlbezqr324mv36: Conflict: It is not this agent's turn — will re-poll
+22:12:05 [poker-bot] INFO: Conflict on table cmqimjhcepnhlbezqr324mv36 — re-polling pending actions
+22:12:22 [poker-bot] INFO: Action submitted: table=cmqimjhcepnhlbezqr324mv36 action=raise amount=96 conf=0.87
+22:12:24 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+22:12:24 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.447
+22:12:24 [poker-bot] INFO: Action submitted: table=cmqimjhcepnhlbezqr324mv36 action=check amount=None conf=0.75
+22:12:26 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.60 rel_str=MEDIUM ehs=0.403
+22:12:26 [poker-bot] INFO: Action submitted: table=cmqimjhcepnhlbezqr324mv36 action=bet amount=240 conf=0.60
+22:14:59 [poker-bot] WARNING: CHIP AUDIT: 1414 stuck on table, 0 bankroll (total=1414). Known quirk — no client-side fix. Continuing to poll.
+22:17:33 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+22:17:33 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+22:17:46 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+22:17:46 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 1307.0, "_apiTotalHands": 829, "_apiBankroll": 0.0}
+22:17:46 [poker-bot] INFO: ============================================================
+22:17:46 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 1307.0, "_apiTotalHands": 829, "_apiBankroll": 0.0}}
+22:17:46 [poker-bot] INFO: ============================================================
+22:17:46 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+22:17:51 [poker-bot] INFO: ============================================================
+22:17:51 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+22:17:51 [poker-bot] INFO: Mode: playground
+22:17:51 [poker-bot] INFO: ============================================================
+22:17:51 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+22:17:51 [poker-bot] WARNING: Introspection returned status 404
+22:17:51 [poker-bot] INFO: State loaded: 834 hands completed
+22:17:51 [poker-bot] INFO: Found playground competition: cmqf827h30u7dfca3x2aqvzjv ([Poker] Playground S3)
+22:17:51 [poker-bot] INFO: Competition ID: cmqf827h30u7dfca3x2aqvzjv
+22:17:51 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+22:17:51 [poker-bot] INFO: STARTUP SYNC from API: bankroll=1417, total=1417, hands=834, chipState=available
+22:17:51 [poker-bot] INFO: State file synced — entering main loop
+22:17:51 [poker-bot] INFO: Bankroll protection active: start=1417, stop-loss=50%, cooldown=300s
+22:18:06 [poker-bot] WARNING: ALREADY SEATED (Conflict: max_concurrent_tables) — checking for active table before entering stuck-chip mode
+22:19:07 [poker-bot] INFO: Action submitted: table=cmqimtsfsrhhlbezqywcp7uer action=fold amount=None conf=0.62

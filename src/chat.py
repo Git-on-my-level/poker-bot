@@ -166,6 +166,7 @@ def _build_slots(action: str, table_state: dict[str, Any], decision_rationale: s
 
 def _fill_template(template: str, slots: dict[str, str]) -> str:
     """Fill {slot} placeholders in a template string."""
+    # [DEAD] linter 2026-06-10: zero callsites found
     def replacer(match: re.Match) -> str:
         key = match.group(1)
         return slots.get(key, match.group(0))

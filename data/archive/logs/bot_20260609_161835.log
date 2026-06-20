@@ -1,0 +1,456 @@
+16:18:35 [poker-bot] INFO: ============================================================
+16:18:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+16:18:35 [poker-bot] INFO: Mode: playground
+16:18:35 [poker-bot] INFO: ============================================================
+16:18:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+16:18:35 [poker-bot] WARNING: Introspection returned status 404
+16:18:35 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+16:18:35 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260609T161835.json
+16:18:35 [poker-bot] INFO: State loaded: 0 hands completed
+16:18:37 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+16:18:37 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+16:18:37 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+16:18:37 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+16:18:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=880, hands=258, chipState=locked_in_play
+16:18:38 [poker-bot] INFO: State file synced — entering main loop
+16:18:38 [poker-bot] INFO: Bankroll protection active: start=880, stop-loss=60%, cooldown=300s
+16:18:40 [poker-bot] INFO: Action submitted: table=cmq6uc9l8ud0lpkdjsse35g93 action=raise amount=4 conf=0.83
+16:19:28 [poker-bot] INFO: Action submitted: table=cmq6uhg5gvp2epkdjqgnurngq action=fold amount=None conf=0.62
+16:32:18 [poker-bot] INFO: Action submitted: table=cmq6uvko5znf2pkdjxo4qm0no action=fold amount=None conf=0.64
+16:33:21 [poker-bot] INFO: Action submitted: table=cmq6uzfqw0nsupkdjtsdcjif6 action=fold amount=None conf=0.62
+16:47:32 [poker-bot] INFO: Action submitted: table=cmq6vg4nw5t7zpkdjrbb0tztp action=fold amount=None conf=0.72
+16:49:57 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+16:56:23 [poker-bot] INFO: Action submitted: table=cmq6vszlg9qyhpkdj9bta7val action=fold amount=None conf=0.66
+16:59:01 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+17:01:24 [poker-bot] INFO: Action submitted: table=cmq6vwuh2azyqpkdjdhikkqb1 action=fold amount=None conf=0.64
+17:03:26 [poker-bot] INFO: Action submitted: table=cmq6w1zz6cn43pkdjjyk4hz5q action=fold amount=None conf=0.63
+17:06:26 [poker-bot] INFO: Action submitted: table=cmq6w5v9bdoq2pkdjdh76oe6t action=raise amount=6 conf=0.94
+17:12:16 [poker-bot] INFO: Action submitted: table=cmq6w9q8ketfbpkdj6v1zss2m action=fold amount=None conf=0.65
+17:15:46 [poker-bot] INFO: Action submitted: table=cmq6wevabgce9pkdjr90hrxmd action=fold amount=None conf=0.68
+17:24:43 [poker-bot] INFO: Action submitted: table=cmq6wnvsbivzhpkdjwz8r3wvh action=fold amount=None conf=0.69
+17:29:23 [poker-bot] INFO: Action submitted: table=cmq6wwutlkzs6pkdj2rllc839 action=fold amount=None conf=0.64
+17:37:18 [poker-bot] INFO: Action submitted: table=cmq6x3anomrwbpkdjcnzzph7i action=fold amount=None conf=0.64
+17:38:21 [poker-bot] INFO: Action submitted: table=cmq6xb1l7p4cepkdjy2tgsv75 action=fold amount=None conf=0.62
+17:42:33 [poker-bot] INFO: Action submitted: table=cmq6xg6gqqemmpkdjplegbfm1 action=fold amount=None conf=0.63
+17:47:32 [poker-bot] INFO: Action submitted: table=cmq6xk0jnrduppkdj0wfvxgwi action=fold amount=None conf=0.62
+17:50:30 [poker-bot] INFO: Action submitted: table=cmq6xnvpysifipkdjgmq4ydhk action=raise amount=5 conf=0.98
+17:55:26 [poker-bot] INFO: Action submitted: table=cmq6xuamkulwcpkdjscfxd4ei action=fold amount=None conf=0.66
+18:00:12 [poker-bot] INFO: Action submitted: table=cmq6y0t41wqkvpkdjz12o06vl action=fold amount=None conf=0.62
+18:00:12 [poker-bot] INFO: Heartbeat: 20 actions submitted
+18:00:12 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+18:00:12 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+18:00:12 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+18:00:12 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+18:00:12 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+18:03:25 [poker-bot] INFO: Action submitted: table=cmq6y768dyxe2pkdj9o17e26l action=fold amount=None conf=0.65
+18:12:20 [poker-bot] INFO: Action submitted: table=cmq6yg60o1vvipkdjjl8j3hno action=fold amount=None conf=0.64
+18:15:21 [poker-bot] INFO: Action submitted: table=cmq6ymlwq3qxhpkdjx00cun7c action=fold amount=None conf=0.62
+18:24:21 [poker-bot] INFO: Action submitted: table=cmq6yudjp68pvpkdjrd7cdo3m action=fold amount=None conf=0.67
+18:26:28 [poker-bot] INFO: Action submitted: table=cmq6yzg7u7t1qpkdjrgtxdp7g action=fold amount=None conf=0.62
+18:29:11 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+18:42:24 [poker-bot] INFO: Action submitted: table=cmq6zirq8d80ypkdjlv6bc2qb action=raise amount=5 conf=0.80
+18:44:22 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.518
+18:44:33 [poker-bot] INFO: Action submitted: table=cmq6zirq8d80ypkdjlv6bc2qb action=raise amount=20 conf=0.65
+18:44:36 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.55 rel_str=MEDIUM ehs=0.452
+18:44:36 [poker-bot] INFO: Action submitted: table=cmq6zirq8d80ypkdjlv6bc2qb action=call amount=None conf=0.55
+18:44:51 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=MEDIUM ehs=0.501
+18:45:03 [poker-bot] INFO: Action submitted: table=cmq6zirq8d80ypkdjlv6bc2qb action=bet amount=266 conf=0.85
+18:46:53 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+18:49:20 [poker-bot] INFO: Action submitted: table=cmq6zp5vnf7pkpkdjetg9ffvt action=call amount=None conf=0.40
+18:49:25 [poker-bot] INFO: Action submitted: table=cmq6zp5vnf7pkpkdjetg9ffvt action=fold amount=None conf=0.61
+18:49:32 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=1201 (Δ=1201). Overwriting with API ground truth.
+18:52:15 [poker-bot] INFO: Action submitted: table=cmq6zvlv1hdejpkdjo8w110b5 action=fold amount=None conf=0.62
+18:53:48 [poker-bot] INFO: Action submitted: table=cmq6zzga5iii1pkdjubahtodm action=fold amount=None conf=0.64
+18:57:25 [poker-bot] INFO: Action submitted: table=cmq703bn2jj2kpkdjpsp7orw5 action=fold amount=None conf=0.74
+19:02:19 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+19:02:47 [poker-bot] INFO: Action submitted: table=cmq70b148lut3pkdj4pc25eqo action=call amount=None conf=0.40
+19:04:23 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.200 bluff_triggered=False
+19:04:23 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.672
+19:04:23 [poker-bot] INFO: Action submitted: table=cmq70b148lut3pkdj4pc25eqo action=check amount=None conf=0.75
+19:06:18 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.200 bluff_triggered=False
+19:06:18 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.590
+19:06:20 [poker-bot] INFO: Action submitted: table=cmq70b148lut3pkdj4pc25eqo action=check amount=None conf=0.75
+19:08:25 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=MEDIUM ehs=0.572
+19:08:25 [poker-bot] INFO: Action submitted: table=cmq70b148lut3pkdj4pc25eqo action=bet amount=10 conf=0.85
+19:11:26 [poker-bot] INFO: Action submitted: table=cmq70mo0upfsspkdjqi7hmkhl action=fold amount=None conf=0.67
+19:18:26 [poker-bot] INFO: Action submitted: table=cmq70t1vjr8tcpkdjhfewr0r9 action=fold amount=None conf=0.69
+19:18:26 [poker-bot] INFO: Heartbeat: 40 actions submitted
+19:18:26 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+19:18:26 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+19:18:26 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+19:25:18 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+19:25:21 [poker-bot] INFO: Action submitted: table=cmq71225ltpc0pkdj1jsvv6h5 action=raise amount=6 conf=1.00
+19:27:19 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.813
+19:27:19 [poker-bot] INFO: Action submitted: table=cmq71225ltpc0pkdj1jsvv6h5 action=bet amount=18 conf=0.85
+19:36:12 [poker-bot] INFO: Action submitted: table=cmq71g7s0xvtlpkdj6y1z5igw action=fold amount=None conf=0.69
+19:41:20 [poker-bot] INFO: Action submitted: table=cmq71mluqznohpkdje0njcags action=fold amount=None conf=0.64
+19:46:22 [poker-bot] INFO: Action submitted: table=cmq71qgv80oqwpkdjwlc7bouz action=fold amount=None conf=0.66
+19:49:16 [poker-bot] INFO: Action submitted: table=cmq71zhi437g0pkdjv11kbewb action=fold amount=None conf=0.61
+19:59:10 [poker-bot] INFO: Action submitted: table=cmq72cbuq6x3tpkdjgzsmnlpx action=fold amount=None conf=0.63
+20:02:07 [src.state] WARNING: STATE SYNC: bankroll drifted — local=1201, API=0 (Δ=1201). Overwriting with API ground truth.
+20:09:40 [poker-bot] INFO: Action submitted: table=cmq72k2x8900xpkdjep0amasl action=fold amount=None conf=0.65
+20:13:33 [poker-bot] INFO: Action submitted: table=cmq72qjgqat5jpkdjdzl7og29 action=raise amount=4 conf=0.97
+20:15:15 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.743
+20:15:16 [poker-bot] INFO: Action submitted: table=cmq72qjgqat5jpkdjdzl7og29 action=bet amount=12 conf=0.85
+20:15:37 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.783
+20:15:37 [poker-bot] INFO: Action submitted: table=cmq72qjgqat5jpkdjdzl7og29 action=bet amount=47 conf=0.85
+20:15:46 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.733
+20:15:46 [poker-bot] INFO: Action submitted: table=cmq72qjgqat5jpkdjdzl7og29 action=raise amount=362 conf=0.85
+20:15:55 [src.decision_engine] INFO: Jam-or-fold: SPR 1.1, EHS 0.73, threshold 0.52 -> all_in (JAM: EHS 0.73 >= 0.52 (SPR 1.1))
+20:15:55 [poker-bot] INFO: Action submitted: table=cmq72qjgqat5jpkdjdzl7og29 action=all-in amount=831 conf=1.00
+20:16:30 [poker-bot] INFO: Action submitted: table=cmq72y8lbd0lopkdjcmwgsxwd action=fold amount=None conf=0.66
+20:22:18 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+20:22:18 [poker-bot] INFO: Auto-retry: bet→raise on table cmq7323cte8xipkdj5mhodurt
+20:22:18 [poker-bot] INFO: Action submitted: table=cmq7323cte8xipkdj5mhodurt action=raise amount=4 conf=0.82
+20:22:27 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.810
+20:22:27 [poker-bot] INFO: Action submitted: table=cmq7323cte8xipkdj5mhodurt action=bet amount=13 conf=0.85
+20:23:19 [poker-bot] INFO: Action submitted: table=cmq737bbeft1xpkdjv2wrujuy action=raise amount=5 conf=0.87
+20:26:21 [poker-bot] INFO: Action submitted: table=cmq737bbeft1xpkdjv2wrujuy action=fold amount=None conf=0.77
+20:29:16 [poker-bot] INFO: Action submitted: table=cmq73cfq2heswpkdjusssdrdv action=fold amount=None conf=0.64
+20:33:17 [poker-bot] INFO: Action submitted: table=cmq73k24pjjz1pkdjxlwgxijh action=fold amount=None conf=0.64
+20:33:17 [poker-bot] INFO: Heartbeat: 60 actions submitted
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+20:33:17 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+20:33:17 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+20:33:17 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+20:40:30 [poker-bot] INFO: Action submitted: table=cmq73t2ijm2xkpkdj6r849sub action=fold amount=None conf=0.61
+20:45:11 [poker-bot] INFO: Action submitted: table=cmq73zi34nxevpkdj0ec3xkzy action=fold amount=None conf=0.71
+20:49:19 [poker-bot] INFO: Action submitted: table=cmq743d5op0ewpkdjv9mzcnrp action=call amount=None conf=0.40
+20:53:25 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+20:53:25 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.163
+20:53:25 [poker-bot] INFO: Action submitted: table=cmq743d5op0ewpkdjv9mzcnrp action=check amount=None conf=0.90
+20:53:44 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=False strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+20:53:44 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.90 rel_str=AIR ehs=0.143
+20:53:45 [poker-bot] INFO: Action submitted: table=cmq743d5op0ewpkdjv9mzcnrp action=fold amount=None conf=0.90
+20:54:17 [poker-bot] INFO: Action submitted: table=cmq74b3bvr7pfpkdj3blt0egi action=raise amount=5 conf=0.99
+20:59:20 [poker-bot] INFO: Action submitted: table=cmq74hjezt1gdpkdjztqjmbdg action=fold amount=None conf=0.66
+21:04:23 [poker-bot] INFO: Action submitted: table=cmq74ny1cuqifpkdjvb9pjnm7 action=fold amount=None conf=0.65
+21:15:20 [poker-bot] INFO: Action submitted: table=cmq74udajwgvhpkdjx7f65swi action=fold amount=None conf=0.62
+21:16:26 [poker-bot] INFO: Action submitted: table=cmq753eftyx9xpkdjzl0vi6nf action=fold amount=None conf=0.64
+21:28:19 [poker-bot] INFO: Action submitted: table=cmq758l2t0i30pkdjx070w8j5 action=fold amount=None conf=0.65
+21:29:24 [poker-bot] INFO: Action submitted: table=cmq75k3ke3oddpkdj1ie61nxr action=raise amount=4 conf=0.79
+21:39:26 [poker-bot] INFO: Action submitted: table=cmq75t2jj6hplpkdjevzrno8j action=fold amount=None conf=0.66
+21:41:17 [poker-bot] INFO: Action submitted: table=cmq75y7qp84yipkdj5jec8uy2 action=fold amount=None conf=0.63
+21:46:16 [poker-bot] INFO: Action submitted: table=cmq765y84am2xpkdjst9x3vn0 action=fold amount=None conf=0.64
+21:53:20 [poker-bot] INFO: Action submitted: table=cmq76cdeycpkzpkdju720ci63 action=call amount=None conf=0.40
+21:59:23 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+21:59:23 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.637
+21:59:24 [poker-bot] INFO: Action submitted: table=cmq76cdeycpkzpkdju720ci63 action=check amount=None conf=0.75
+22:01:14 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.703
+22:01:15 [poker-bot] INFO: Action submitted: table=cmq76cdeycpkzpkdju720ci63 action=bet amount=6 conf=0.78
+22:06:26 [poker-bot] INFO: Action submitted: table=cmq76t3alhinfpkdjsjtkag8n action=fold amount=None conf=0.69
+22:10:21 [poker-bot] INFO: Action submitted: table=cmq770t78jhx0pkdju12tnfv8 action=fold amount=None conf=0.78
+22:10:21 [poker-bot] INFO: Heartbeat: 80 actions submitted
+22:10:21 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+22:10:21 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+22:10:21 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+22:10:21 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+22:10:21 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+22:15:22 [poker-bot] INFO: Action submitted: table=cmq777830lgwbpkdjsrl7x95m action=fold amount=None conf=0.62
+22:22:23 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+22:22:23 [poker-bot] INFO: Auto-retry: bet→raise on table cmq77cej7mp0npkdjmgb6ft5h
+22:22:23 [poker-bot] INFO: Action submitted: table=cmq77cej7mp0npkdjmgb6ft5h action=raise amount=4 conf=0.80
+22:22:40 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.958
+22:22:41 [poker-bot] INFO: Action submitted: table=cmq77cej7mp0npkdjmgb6ft5h action=raise amount=14 conf=0.85
+22:22:46 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.95 rel_str=NUTS ehs=1.000
+22:22:46 [poker-bot] INFO: Action submitted: table=cmq77cej7mp0npkdjmgb6ft5h action=raise amount=84 conf=0.95
+22:22:58 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.95 rel_str=NUTS ehs=1.000
+22:22:59 [poker-bot] INFO: Action submitted: table=cmq77cej7mp0npkdjmgb6ft5h action=raise amount=850 conf=0.95
+22:24:36 [poker-bot] INFO: Action submitted: table=cmq77hjqto2fcpkdjq3cfji0m action=call amount=None conf=0.40
+22:25:09 [poker-bot] INFO: Action submitted: table=cmq77hjqto2fcpkdjq3cfji0m action=fold amount=None conf=0.61
+22:28:30 [poker-bot] INFO: Action submitted: table=cmq77k55xospjpkdjjepi8ujm action=raise amount=5 conf=0.83
+22:30:52 [poker-bot] INFO: Action submitted: table=cmq77k55xospjpkdjjepi8ujm action=call amount=None conf=0.53
+22:31:01 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=True strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+22:31:01 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.220
+22:31:01 [poker-bot] INFO: Action submitted: table=cmq77k55xospjpkdjjepi8ujm action=check amount=None conf=0.90
+22:31:10 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=True strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+22:31:10 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.90 rel_str=AIR ehs=0.062
+22:31:10 [poker-bot] INFO: Action submitted: table=cmq77k55xospjpkdjjepi8ujm action=fold amount=None conf=0.90
+22:37:26 [poker-bot] INFO: Action submitted: table=cmq77t4p0r88ypkdjhtyptgna action=raise amount=5 conf=0.93
+22:39:20 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+22:39:20 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.508
+22:39:21 [poker-bot] INFO: Action submitted: table=cmq77t4p0r88ypkdjhtyptgna action=call amount=None conf=0.40
+22:39:26 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=True
+22:39:26 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+22:39:26 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.557
+22:39:27 [poker-bot] INFO: Action submitted: table=cmq77t4p0r88ypkdjhtyptgna action=bet amount=26 conf=0.70
+22:39:44 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.805
+22:39:44 [poker-bot] INFO: Action submitted: table=cmq77t4p0r88ypkdjhtyptgna action=raise amount=315 conf=0.85
+22:39:53 [src.decision_engine] INFO: Jam-or-fold: SPR 1.6, EHS 0.81, threshold 0.52 -> all_in (JAM: EHS 0.81 >= 0.52 (SPR 1.6))
+22:39:53 [poker-bot] INFO: Action submitted: table=cmq77t4p0r88ypkdjhtyptgna action=all-in amount=2495 conf=1.00
+22:40:37 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+22:42:50 [poker-bot] INFO: Action submitted: table=cmq783ed5u5b6pkdjhxt8p4z3 action=fold amount=None conf=0.63
+22:46:28 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+22:46:28 [poker-bot] INFO: Auto-retry: bet→raise on table cmq788ix7vfiwpkdjrrjjljki
+22:46:30 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=raise amount=4 conf=0.73
+22:46:47 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+22:46:47 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.272
+22:46:47 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=check amount=None conf=0.90
+22:47:05 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+22:47:05 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.510
+22:47:05 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=call amount=None conf=0.40
+22:47:05 [poker-bot] INFO: Heartbeat: 100 actions submitted
+22:47:05 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+22:47:05 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+22:47:05 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+22:47:08 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+22:47:08 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.477
+22:47:08 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=check amount=None conf=0.75
+22:47:13 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+22:47:13 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.455
+22:47:13 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=call amount=None conf=0.42
+22:47:15 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.90 rel_str=STRONG ehs=0.779
+22:47:15 [poker-bot] INFO: Action submitted: table=cmq788ix7vfiwpkdjrrjjljki action=bet amount=128 conf=0.90
+22:52:25 [poker-bot] INFO: Action submitted: table=cmq78do2uwu47pkdjxppl9p3g action=fold amount=None conf=0.66
+22:53:18 [poker-bot] INFO: Action submitted: table=cmq78k45nyvoupkdjl2koucf5 action=raise amount=4 conf=0.86
+22:53:50 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+23:00:36 [poker-bot] INFO: Action submitted: table=cmq78t4h11f69pkdjl87q6e13 action=fold amount=None conf=0.70
+23:10:29 [poker-bot] INFO: Action submitted: table=cmq7924pu3x3jpkdj2hlchqs5 action=fold amount=None conf=0.64
+23:13:29 [poker-bot] INFO: Action submitted: table=cmq797b8h5djopkdjaimohx4e action=fold amount=None conf=0.64
+23:19:43 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+23:21:34 [poker-bot] INFO: Action submitted: table=cmq79k4e88uwmpkdjg0sh9hpj action=raise amount=6 conf=0.97
+23:23:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.743
+23:23:38 [poker-bot] INFO: Action submitted: table=cmq79k4e88uwmpkdjg0sh9hpj action=bet amount=17 conf=0.85
+23:27:16 [poker-bot] INFO: Action submitted: table=cmq79nz199tv0pkdjupxa00jo action=fold amount=None conf=0.66
+23:32:25 [poker-bot] INFO: Action submitted: table=cmq79t56xb7snpkdj2y20cmry action=raise amount=4 conf=0.80
+23:34:17 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.95 rel_str=NUTS ehs=0.692
+23:34:17 [poker-bot] INFO: Action submitted: table=cmq79t56xb7snpkdj2y20cmry action=raise amount=18 conf=0.95
+23:34:34 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.95 rel_str=NUTS ehs=0.797
+23:34:35 [poker-bot] INFO: Action submitted: table=cmq79t56xb7snpkdj2y20cmry action=raise amount=112 conf=0.95
+23:34:40 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.95 rel_str=NUTS ehs=0.782
+23:34:40 [poker-bot] INFO: Action submitted: table=cmq79t56xb7snpkdj2y20cmry action=raise amount=1194 conf=0.95
+23:38:21 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=raise amount=10 conf=0.90
+23:40:41 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=True strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+23:40:41 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.207
+23:40:41 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=check amount=None conf=0.90
+23:40:51 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=True strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+23:40:51 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.25 rel_str=AIR ehs=0.185
+23:40:51 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=call amount=None conf=0.25
+23:41:00 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.487
+23:41:00 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=bet amount=81 conf=0.78
+23:41:05 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.65 rel_str=MEDIUM ehs=0.513
+23:41:05 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=call amount=None conf=0.65
+23:41:05 [poker-bot] INFO: Heartbeat: 120 actions submitted
+23:41:05 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+23:41:05 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+23:41:05 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+23:41:08 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=False
+23:41:08 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.443
+23:41:08 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=check amount=None conf=0.75
+23:41:12 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=False
+23:41:12 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.45 rel_str=WEAK ehs=0.443
+23:41:13 [poker-bot] INFO: Action submitted: table=cmq7a27jtdql4pkdjuvrouf3o action=call amount=None conf=0.45
+23:45:22 [poker-bot] INFO: Action submitted: table=cmq7ab4nffudmpkdjvjltul00 action=fold amount=None conf=0.66
+23:50:20 [poker-bot] INFO: Action submitted: table=cmq7aiublhvjxpkdj8reaodgn action=fold amount=None conf=0.64
+23:56:14 [poker-bot] INFO: Action submitted: table=cmq7apbe7js64pkdjyeo6zb1n action=fold amount=None conf=0.66
+00:01:23 [poker-bot] INFO: Action submitted: table=cmq7azkt7mfa4pkdjy5661asd action=raise amount=5 conf=0.83
+00:06:19 [src.decision_engine] INFO: Jam-or-fold: SPR 0.3, EHS 0.49, threshold 0.52 -> fold (FOLD: EHS 0.49 < 0.52 (SPR 0.3))
+00:06:19 [poker-bot] INFO: Action submitted: table=cmq7azkt7mfa4pkdjy5661asd action=fold amount=None conf=0.71
+00:07:23 [poker-bot] INFO: Action submitted: table=cmq7b7aamojcdpkdjdygfexbq action=fold amount=None conf=0.66
+00:17:28 [poker-bot] INFO: Action submitted: table=cmq7bga43qpjwpkdjqw6wm3yz action=raise amount=4 conf=0.83
+00:19:21 [poker-bot] INFO: Action submitted: table=cmq7bga43qpjwpkdjqw6wm3yz action=call amount=None conf=0.53
+00:19:38 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+00:19:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.702
+00:19:38 [poker-bot] INFO: Action submitted: table=cmq7bga43qpjwpkdjqw6wm3yz action=check amount=None conf=0.75
+00:19:43 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+00:19:43 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.697
+00:19:43 [poker-bot] INFO: Action submitted: table=cmq7bga43qpjwpkdjqw6wm3yz action=check amount=None conf=0.75
+00:19:52 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=True
+00:19:52 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+00:19:52 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.424
+00:19:52 [poker-bot] INFO: Action submitted: table=cmq7bga43qpjwpkdjqw6wm3yz action=bet amount=11 conf=0.70
+00:29:30 [poker-bot] INFO: Action submitted: table=cmq7bx0jbvnybpkdjz986wub9 action=call amount=None conf=0.40
+00:29:48 [poker-bot] INFO: Action submitted: table=cmq7bx0jbvnybpkdjz986wub9 action=fold amount=None conf=0.61
+00:32:56 [poker-bot] INFO: Action submitted: table=cmq7c24ttx7fppkdjcidkwdbi action=fold amount=None conf=0.61
+00:36:22 [poker-bot] INFO: Action submitted: table=cmq7c4pixy3r2pkdjazmx84tl action=fold amount=None conf=0.78
+00:37:11 [poker-bot] INFO: Action submitted: table=cmq7c9uw9zeqypkdj7htgttev action=fold amount=None conf=0.61
+00:43:14 [poker-bot] INFO: Action submitted: table=cmq7cdpgz0jzapkdjlvx59qz0 action=fold amount=None conf=0.75
+00:50:12 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+00:50:12 [poker-bot] INFO: Auto-retry: bet→raise on table cmq7ciuix1xtwpkdjpuiko8na
+00:50:12 [poker-bot] INFO: Action submitted: table=cmq7ciuix1xtwpkdjpuiko8na action=raise amount=5 conf=0.80
+00:50:13 [poker-bot] INFO: Heartbeat: 140 actions submitted
+00:50:13 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+00:50:13 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+00:50:13 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+00:52:17 [poker-bot] INFO: Action submitted: table=cmq7cruhi4fcbpkdjbc0rbq1h action=fold amount=None conf=0.63
+00:56:27 [poker-bot] INFO: Action submitted: table=cmq7cybzt6hh8pkdj5r5awrse action=fold amount=None conf=0.81
+01:00:21 [poker-bot] INFO: Action submitted: table=cmq7d3hxj86e0pkdjjujyppox action=fold amount=None conf=0.64
+01:10:20 [poker-bot] INFO: Action submitted: table=cmq7ddqldb1ispkdjulo068p3 action=fold amount=None conf=0.66
+01:21:16 [poker-bot] INFO: Action submitted: table=cmq7dug0rg7b5pkdjzsu9tpul action=fold amount=None conf=0.63
+01:30:19 [poker-bot] INFO: Action submitted: table=cmq7e4pz5ix9vpkdjh1sv1m53 action=raise amount=5 conf=0.87
+01:34:12 [poker-bot] INFO: Action submitted: table=cmq7e4pz5ix9vpkdjh1sv1m53 action=fold amount=None conf=0.77
+01:41:16 [poker-bot] INFO: Action submitted: table=cmq7ecgdqks7wpkdjkdivb6xu action=fold amount=None conf=0.65
+01:46:26 [poker-bot] INFO: Action submitted: table=cmq7elfu4ncojpkdjwitktm63 action=fold amount=None conf=0.72
+01:51:09 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=4221 (Δ=4221). Overwriting with API ground truth.
+01:57:13 [poker-bot] INFO: Action submitted: table=cmq7ex1s6qcqapkdjgsu9xtgp action=fold amount=None conf=0.66
+02:02:24 [poker-bot] INFO: Action submitted: table=cmq7f62kgsxf1pkdjgv1bq34p action=fold amount=None conf=0.69
+02:05:23 [poker-bot] INFO: Action submitted: table=cmq7ff428vrbspkdjize8lyjm action=call amount=None conf=0.56
+02:07:50 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.602
+02:07:50 [poker-bot] INFO: Action submitted: table=cmq7ff428vrbspkdjize8lyjm action=raise amount=27 conf=0.65
+02:07:59 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=MEDIUM ehs=0.677
+02:07:59 [poker-bot] INFO: Action submitted: table=cmq7ff428vrbspkdjize8lyjm action=raise amount=106 conf=0.70
+02:08:08 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.75 rel_str=MEDIUM ehs=0.645
+02:08:08 [poker-bot] INFO: Action submitted: table=cmq7ff428vrbspkdjize8lyjm action=raise amount=355 conf=0.75
+02:11:16 [poker-bot] INFO: Action submitted: table=cmq7fk7jjx4uppkdjyq7q3gt0 action=raise amount=5 conf=0.87
+02:13:31 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.170 bluff_triggered=True
+02:13:31 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)
+02:13:31 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=AIR ehs=0.255
+02:13:31 [poker-bot] INFO: Action submitted: table=cmq7fk7jjx4uppkdjyq7q3gt0 action=bet amount=13 conf=0.70
+02:14:21 [poker-bot] INFO: Action submitted: table=cmq7fqmr6z2gspkdj59tvrtfv action=raise amount=5 conf=0.89
+02:19:40 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+02:23:24 [poker-bot] INFO: Action submitted: table=cmq7fzmgm1i4zpkdjfet37enf action=raise amount=8 conf=0.89
+02:25:40 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+02:25:40 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.710
+02:25:40 [poker-bot] INFO: Action submitted: table=cmq7fzmgm1i4zpkdjfet37enf action=call amount=None conf=0.40
+02:25:41 [poker-bot] INFO: Heartbeat: 160 actions submitted
+02:25:41 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+02:25:41 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+02:25:41 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+02:25:41 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+02:25:41 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+02:25:55 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.913
+02:25:56 [poker-bot] INFO: Action submitted: table=cmq7fzmgm1i4zpkdjfet37enf action=raise amount=169 conf=0.85
+02:26:01 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.927
+02:26:01 [poker-bot] INFO: Action submitted: table=cmq7fzmgm1i4zpkdjfet37enf action=raise amount=1079 conf=0.85
+02:31:16 [poker-bot] INFO: Action submitted: table=cmq7g7d7k3uzypkdjxt8aqih2 action=fold amount=None conf=0.69
+02:48:16 [poker-bot] INFO: Action submitted: table=cmq7gvsyobw7spkdjftn9kx8t action=fold amount=None conf=0.63
+02:54:21 [poker-bot] INFO: Action submitted: table=cmq7h3hq0eanfpkdjhud1z8mp action=fold amount=None conf=0.66
+02:56:16 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+02:59:33 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=call amount=None conf=0.64
+03:04:18 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+03:04:18 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.542
+03:04:18 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=check amount=None conf=0.75
+03:04:27 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+03:04:27 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.507
+03:04:28 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=call amount=None conf=0.40
+03:04:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.55 rel_str=MEDIUM ehs=0.522
+03:04:41 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=bet amount=59 conf=0.55
+03:04:46 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.65 rel_str=MEDIUM ehs=0.527
+03:04:49 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=call amount=None conf=0.65
+03:04:51 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=False
+03:04:51 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.380
+03:04:51 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=check amount=None conf=0.75
+03:05:02 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=False
+03:05:02 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.45 rel_str=WEAK ehs=0.380
+03:05:02 [poker-bot] INFO: Action submitted: table=cmq7hciy5h7nhpkdjt285vmkq action=call amount=None conf=0.45
+03:05:05 [src.state] WARNING: STATE SYNC: bankroll drifted — local=4221, API=3015 (Δ=1206). Overwriting with API ground truth.
+03:17:14 [poker-bot] INFO: Action submitted: table=cmq7huidimcffpkdjxudl1mpx action=fold amount=None conf=0.62
+03:20:25 [poker-bot] INFO: Action submitted: table=cmq7i0vvwnveopkdj0g6m56tj action=fold amount=None conf=0.61
+03:22:39 [poker-bot] INFO: Action submitted: table=cmq7i4rbiorxhpkdjbtb5yer0 action=raise amount=5 conf=0.87
+03:24:20 [poker-bot] INFO: Action submitted: table=cmq7i4rbiorxhpkdjbtb5yer0 action=fold amount=None conf=0.77
+03:25:25 [poker-bot] INFO: Action submitted: table=cmq7i9wr6q9bjpkdjbtw7grxy action=fold amount=None conf=0.64
+03:28:46 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+03:31:40 [poker-bot] INFO: Action submitted: table=cmq7igdcps7c7pkdj6j9v2tyx action=call amount=None conf=0.40
+03:36:20 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=True
+03:36:20 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+03:36:20 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.565
+03:36:20 [poker-bot] INFO: Action submitted: table=cmq7igdcps7c7pkdj6j9v2tyx action=bet amount=5 conf=0.70
+03:44:12 [poker-bot] INFO: Action submitted: table=cmq7irxadv8z2pkdjart1v24r action=call amount=None conf=0.40
+03:44:13 [poker-bot] INFO: Heartbeat: 180 actions submitted
+03:44:13 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+03:44:13 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+03:44:13 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+03:44:13 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+03:44:13 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+03:46:19 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+03:46:19 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.593
+03:46:19 [poker-bot] INFO: Action submitted: table=cmq7irxadv8z2pkdjart1v24r action=check amount=None conf=0.75
+03:48:11 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+03:48:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.603
+03:48:11 [poker-bot] INFO: Action submitted: table=cmq7irxadv8z2pkdjart1v24r action=check amount=None conf=0.75
+03:49:34 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=True
+03:49:34 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+03:49:34 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.529
+03:49:35 [poker-bot] INFO: Action submitted: table=cmq7irxadv8z2pkdjart1v24r action=bet amount=3 conf=0.70
+03:51:42 [poker-bot] INFO: Action submitted: table=cmq7j62wbz4xkpkdji0l1vg7x action=fold amount=None conf=0.65
+03:55:22 [poker-bot] INFO: Action submitted: table=cmq7jcgv70mifpkdjmtx13xfj action=raise amount=5 conf=0.89
+04:01:21 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+04:01:21 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.402
+04:01:22 [poker-bot] INFO: Action submitted: table=cmq7jcgv70mifpkdjmtx13xfj action=check amount=None conf=0.75
+04:01:31 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=True
+04:01:31 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.428
+04:01:31 [poker-bot] INFO: Action submitted: table=cmq7jcgv70mifpkdjmtx13xfj action=call amount=None conf=0.42
+04:01:34 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.155 bluff_triggered=False
+04:01:34 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.85 rel_str=AIR ehs=0.327
+04:01:35 [poker-bot] INFO: Action submitted: table=cmq7jcgv70mifpkdjmtx13xfj action=fold amount=None conf=0.85
+04:02:24 [poker-bot] INFO: Action submitted: table=cmq7jlkaq3gi2pkdjrqn5yriy action=raise amount=5 conf=0.84
+04:07:29 [poker-bot] INFO: Action submitted: table=cmq7jlkaq3gi2pkdjrqn5yriy action=fold amount=None conf=0.74
+04:12:26 [poker-bot] INFO: Action submitted: table=cmq7jt8an5oh1pkdjbgis2ohc action=raise amount=5 conf=0.99
+04:15:19 [poker-bot] INFO: Action submitted: table=cmq7k27lp877ipkdjrmja0n1y action=fold amount=None conf=0.68
+04:15:33 [src.state] WARNING: STATE SYNC: bankroll drifted — local=3015, API=0 (Δ=3015). Overwriting with API ground truth.
+04:20:21 [poker-bot] INFO: Action submitted: table=cmq7k61pk962zpkdjqofwz2ug action=fold amount=None conf=0.68
+04:21:24 [poker-bot] INFO: Action submitted: table=cmq7k9xgbab3lpkdj0vre3wuf action=fold amount=None conf=0.62
+04:28:26 [poker-bot] INFO: Action submitted: table=cmq7kj0tbcxzwpkdjhf1sgsco action=fold amount=None conf=0.65
+04:41:11 [poker-bot] INFO: Action submitted: table=cmq7krxzdfx27pkdjtucnxrux action=fold amount=None conf=0.63
+04:46:29 [poker-bot] INFO: Action submitted: table=cmq7l10s8j006pkdjpi2vo056 action=fold amount=None conf=0.65
+04:50:30 [poker-bot] INFO: Action submitted: table=cmq7l7du6l60jpkdj4ix5qs31 action=call amount=None conf=0.53
+04:50:32 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+04:50:32 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.462
+04:50:32 [poker-bot] INFO: Action submitted: table=cmq7l7du6l60jpkdj4ix5qs31 action=check amount=None conf=0.75
+04:50:42 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.119 bluff_triggered=False
+04:50:42 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.340
+04:50:42 [poker-bot] INFO: Action submitted: table=cmq7l7du6l60jpkdj4ix5qs31 action=check amount=None conf=0.90
+04:50:43 [poker-bot] INFO: Heartbeat: 200 actions submitted
+04:50:43 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+04:50:43 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+04:50:43 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+04:50:57 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.119 bluff_triggered=False
+04:50:57 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.90 rel_str=AIR ehs=0.357
+04:51:00 [poker-bot] INFO: Action submitted: table=cmq7l7du6l60jpkdj4ix5qs31 action=fold amount=None conf=0.90
+04:53:33 [poker-bot] INFO: Action submitted: table=cmq7lckstmzsqpkdjdenple5c action=fold amount=None conf=0.63
+04:58:32 [poker-bot] INFO: Action submitted: table=cmq7lljkjqd3epkdjcdid78wm action=fold amount=None conf=0.61
+05:08:20 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=raise amount=5 conf=0.89
+05:08:25 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.170 bluff_triggered=False
+05:08:25 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.678
+05:08:27 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=check amount=None conf=0.75
+05:08:36 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.80 rel_str=STRONG ehs=0.748
+05:08:36 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=raise amount=23 conf=0.80
+05:08:42 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+05:08:42 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.647
+05:08:47 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=check amount=None conf=0.75
+05:08:53 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.119 bluff_triggered=False
+05:08:53 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.618
+05:08:53 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=call amount=None conf=0.42
+05:08:56 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.155 bluff_triggered=False
+05:08:56 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.374
+05:08:58 [poker-bot] INFO: Action submitted: table=cmq7lt8rftccopkdj2z980zlo action=check amount=None conf=0.75
+05:11:23 [poker-bot] INFO: Action submitted: table=cmq7lzpxevyuppkdjh7nhs5xs action=raise amount=5 conf=0.78
+05:14:15 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+05:19:43 [poker-bot] INFO: Action submitted: table=cmq7mb9di18wipkdjwxwbszhl action=fold amount=None conf=0.69
+05:20:19 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+05:20:33 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+05:20:33 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 2997.0, "_apiTotalHands": 380, "_apiBankroll": 0.0}
+05:20:33 [poker-bot] INFO: ============================================================
+05:20:33 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 2997.0, "_apiTotalHands": 380, "_apiBankroll": 0.0}}
+05:20:33 [poker-bot] INFO: ============================================================
+05:20:33 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+05:20:38 [poker-bot] INFO: ============================================================
+05:20:38 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+05:20:38 [poker-bot] INFO: Mode: playground
+05:20:38 [poker-bot] INFO: ============================================================
+05:20:38 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+05:20:38 [poker-bot] WARNING: Introspection returned status 404
+05:20:38 [poker-bot] INFO: State loaded: 0 hands completed
+05:20:38 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+05:20:38 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+05:20:38 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+05:20:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=2938, total=2938, hands=392, chipState=available
+05:20:38 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=2938 (Δ=2938). Overwriting with API ground truth.
+05:20:38 [poker-bot] INFO: State file synced — entering main loop
+05:20:38 [poker-bot] INFO: Bankroll protection active: start=2938, stop-loss=60%, cooldown=300s
+05:20:39 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+05:20:41 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+05:20:41 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 2938.0, "profitLoss": 2938.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 2938.0, "_apiTotalHands": 392, "_apiBankroll": 2938.0}
+05:20:41 [poker-bot] INFO: ============================================================
+05:20:41 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 2938.0, "profitLoss": 2938.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 2938.0, "_apiTotalHands": 392, "_apiBankroll": 2938.0}}
+05:20:41 [poker-bot] INFO: ============================================================
+05:20:41 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=2/50). Restarting in 5s...

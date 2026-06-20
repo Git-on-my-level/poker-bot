@@ -1,0 +1,46 @@
+{
+  "adjustedBbPer100": 0.0,
+  "apiErrorCount": 0,
+  "bankroll": 0.0,
+  "buyInsRemaining": 0,
+  "competitionId": "cmq57o53r0bhw18g23qkydb08",
+  "completedHands": 0,
+  "currentStack": 0.0,
+  "handsLost": 0,
+  "handsWon": 0,
+  "lastAction": "fold",
+  "lastHandId": null,
+  "lastHeartbeatAt": null,
+  "lastTableId": "cmq6sp4clejlupkdjzkw9jejq",
+  "matchId": null,
+  "phase": null,
+  "playground": {
+    "_apiTotalChips": 1000.0,
+    "_apiTotalHands": 248,
+    "activeTableIds": [
+      "cmq6s1z8y86f8pkdj13z7zhgx",
+      "cmq6s8ey99vwppkdjfhrptg71",
+      "cmq6sc9g1auvepkdjl2pvbp6m",
+      "cmq6sior7clgjpkdj4ao6qenb",
+      "cmq6sp4clejlupkdjzkw9jejq"
+    ],
+    "busts": 0,
+    "buyInAmount": 0.0,
+    "buyInsSpent": 0,
+    "currentBankroll": 1000.0,
+    "rebuys": 0,
+    "seasonOver": false,
+    "startingBankroll": 0.0,
+    "totalBuyInCost": 0.0,
+    "totalWinnings": 0.0
+  },
+  "rawBbPer100": 0.0,
+  "sessionStats": {
+    "biggestPot": 0.0,
+    "longestStreak": 0
+  },
+  "staleActionCount": 0,
+  "status": null,
+  "targetHands": 0,
+  "trackedRivals": []
+}

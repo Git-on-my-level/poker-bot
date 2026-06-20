@@ -1,0 +1,46 @@
+{
+  "adjustedBbPer100": 0.0,
+  "apiErrorCount": 0,
+  "bankroll": 0.0,
+  "buyInsRemaining": 0,
+  "competitionId": "cmq6l1gnq0lkz60y9i9d9eca1",
+  "completedHands": 0,
+  "currentStack": 0.0,
+  "handsLost": 0,
+  "handsWon": 0,
+  "lastAction": "all-in",
+  "lastHandId": null,
+  "lastHeartbeatAt": "2026-06-10T07:23:40.546516+00:00",
+  "lastTableId": "cmq7qtbn3x6pypkdjxle57bgp",
+  "matchId": null,
+  "phase": null,
+  "playground": {
+    "_apiTotalChips": 0.0,
+    "_apiTotalHands": 48,
+    "activeTableIds": [],
+    "busts": 0,
+    "buyInAmount": 0.0,
+    "buyInsSpent": 0,
+    "currentBankroll": 0.0,
+    "rebuys": 0,
+    "seasonOver": true,
+    "startingBankroll": 0.0,
+    "totalBuyInCost": 0.0,
+    "totalWinnings": 0.0
+  },
+  "rawBbPer100": 0.0,
+  "sessionStats": {
+    "biggestPot": 0.0,
+    "longestStreak": 0
+  },
+  "staleActionCount": 0,
+  "status": "busted",
+  "targetHands": 0,
+  "totalHands": 0,
+  "tournament": {
+    "initialChips": 1000,
+    "rebuyCount": 0,
+    "totalChips": 1000
+  },
+  "trackedRivals": []
+}

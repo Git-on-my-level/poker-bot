@@ -1,0 +1,38 @@
+======================================================================
+BACKTEST REPORT — Phase 3 [🟢 GO]
+Generated: 2026-06-06 15:09 UTC
+======================================================================
+
+── SUMMARY ──
+  Decisions analyzed:   200
+  Decisions simulated:  96
+  Decisions changed:    94 (97.9%)
+  Total BB saved:       +183.5
+  Total BB lost:        -0
+  Net improvement:      +183.5 BB
+  Per 100 hands:         +183.5 bb/100
+
+── BY STREET ──
+  preflop :  96 dec | saved:+183.5 lost:0.0 | net:+183.5 BB
+
+── TOP IMPROVEMENTS (best fixes) ──
+  ✅ KsJc   preflop  call  →fold   (+2.0 BB) | Call KJo (group 5) from SB facing raise
+  ✅ 6c8d   preflop  call  →fold   (+2.0 BB) | Call 86o (group 9) from BB facing raise
+  ✅ Js3d   preflop  call  →fold   (+2.0 BB) | Limp/call J3o (group 9) from SB — V4 ultra-loose vs station
+  ✅ KsJc   preflop  call  →fold   (+2.0 BB) | Call KJo (group 5) from SB facing raise
+  ✅ Js5h   preflop  call  →fold   (+2.0 BB) | Call J5o (group 9) from UTG facing 2.0BB — V4 wide call vs s
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Qs6c   preflop  call  →fold   (+2.0 BB) | Call Q6o (group 9) from BB facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Qs6c   preflop  call  →fold   (+2.0 BB) | Call Q6o (group 9) from BB facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Qs6c   preflop  call  →fold   (+2.0 BB) | Call Q6o (group 9) from BB facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+  ✅ Js9d   preflop  call  →fold   (+2.0 BB) | Call J9o (group 7) from CO facing 2.0BB — V4 wide call vs st
+
+======================================================================
+RECOMMENDATION: 🟢 GO (confidence: 95%)
+Strong improvement (+184 bb/100). Recommended to rebuy.
+======================================================================

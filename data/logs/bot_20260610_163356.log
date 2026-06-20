@@ -1,0 +1,49 @@
+16:33:56 [poker-bot] INFO: ============================================================
+16:33:56 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+16:33:56 [poker-bot] INFO: Mode: playground
+16:33:56 [poker-bot] INFO: ============================================================
+16:33:56 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+16:33:56 [poker-bot] WARNING: Introspection returned status 404
+16:33:56 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+16:33:56 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260610T163356.json
+16:33:56 [poker-bot] INFO: State loaded: 0 hands completed
+16:33:56 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+16:33:56 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+16:33:56 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+16:33:56 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+16:33:56 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=987, hands=463, chipState=locked_in_play
+16:33:56 [poker-bot] INFO: State file synced — entering main loop
+16:33:56 [poker-bot] INFO: Bankroll protection active: start=987, stop-loss=60%, cooldown=300s
+16:33:56 [poker-bot] WARNING: GHOST TABLE DETECTED (Conflict: max_concurrent_tables) — entering polling mode, stuck-chip recovery will attempt rejoin periodically
+16:37:04 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+16:40:22 [poker-bot] INFO: Action submitted: table=cmq8aj4f5qb5mpkdj4li81h2g action=fold amount=None conf=0.63
+16:44:16 [poker-bot] INFO: Action submitted: table=cmq8apjsrshhvpkdjboc48ili action=fold amount=None conf=0.65
+16:48:08 [poker-bot] WARNING: CHIP AUDIT: 986 stuck on table, 0 bankroll (total=986). Known quirk — no client-side fix. Continuing to poll.
+16:50:10 [poker-bot] INFO: Action submitted: table=cmq8avzbmucwmpkdjhafejujc action=fold amount=None conf=0.64
+16:53:35 [poker-bot] INFO: Action submitted: table=cmq8b2finwfj6pkdjjdzlfa26 action=raise amount=5 conf=0.95
+16:54:54 [poker-bot] WARNING: CHIP AUDIT: 985 stuck on table, 0 bankroll (total=985). Known quirk — no client-side fix. Continuing to poll.
+17:00:18 [poker-bot] INFO: Action submitted: table=cmq8bbfq1zicnpkdjifuz5e4p action=raise amount=5 conf=0.95
+17:02:22 [poker-bot] WARNING: CHIP AUDIT: 988 stuck on table, 0 bankroll (total=988). Known quirk — no client-side fix. Continuing to poll.
+17:06:48 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+17:06:52 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+17:06:55 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+17:06:55 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 987.0, "_apiTotalHands": 463, "_apiBankroll": 0.0}
+17:06:55 [poker-bot] INFO: ============================================================
+17:06:55 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 987.0, "_apiTotalHands": 463, "_apiBankroll": 0.0}}
+17:06:55 [poker-bot] INFO: ============================================================
+17:06:55 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+17:07:00 [poker-bot] INFO: ============================================================
+17:07:00 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+17:07:00 [poker-bot] INFO: Mode: playground
+17:07:00 [poker-bot] INFO: ============================================================
+17:07:00 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+17:07:04 [poker-bot] WARNING: Introspection returned status 404
+17:07:04 [poker-bot] INFO: State loaded: 0 hands completed
+17:07:04 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+17:07:04 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+17:07:04 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+17:07:04 [poker-bot] INFO: STARTUP SYNC from API: bankroll=991, total=991, hands=469, chipState=available
+17:07:04 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=991 (Δ=991). Overwriting with API ground truth.
+17:07:04 [poker-bot] INFO: State file synced — entering main loop
+17:07:04 [poker-bot] INFO: Bankroll protection active: start=991, stop-loss=60%, cooldown=300s
+17:07:13 [poker-bot] WARNING: GHOST TABLE DETECTED (Conflict: max_concurrent_tables) — entering polling mode, stuck-chip recovery will attempt rejoin periodically

@@ -37,7 +37,7 @@ equity:
   min_bluff_freq: 0.1
   premium_equity_override: 0.82
   strong_equity_override: 0.72
-  value_bet_threshold: 0.5
+  value_bet_threshold: 0.58
   weak_equity_floor: 0.22
 jam_fold:
   allow_draw_call: true
@@ -120,9 +120,9 @@ postflop:
   bluff:
     base_prob_heads_up: 0.1
     base_prob_multiway: 0.05
-    river_boost: 1.1
+    river_boost: 1.2
     scare_card_freq: 0.28
-    wet_modifier: 0.7
+    wet_modifier: 0.75
   call_equity_mult_draw: 0.56
   call_equity_mult_medium_high: 0.52
   call_equity_mult_medium_low: 0.38

@@ -1,0 +1,286 @@
+22:30:59 [poker-bot] INFO: ============================================================
+22:30:59 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+22:30:59 [poker-bot] INFO: Mode: playground
+22:30:59 [poker-bot] INFO: ============================================================
+22:30:59 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+22:30:59 [poker-bot] WARNING: Introspection returned status 404
+22:30:59 [poker-bot] INFO: State loaded: 0 hands completed
+22:30:59 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+22:30:59 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+22:30:59 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+22:30:59 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+22:30:59 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=1002, hands=549, chipState=locked_in_play
+22:30:59 [poker-bot] INFO: State file synced — entering main loop
+22:30:59 [poker-bot] INFO: Bankroll protection active: start=1002, stop-loss=60%, cooldown=300s
+22:30:59 [poker-bot] WARNING: ALREADY SEATED (Conflict: max_concurrent_tables) — checking for active table before entering stuck-chip mode
+22:30:59 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-35.3s), skipping
+22:31:02 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-37.5s), skipping
+22:31:04 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-39.6s), skipping
+22:31:06 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-41.7s), skipping
+22:31:08 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-43.9s), skipping
+22:31:10 [poker-bot] WARNING: Table cmqecfsh28ro8brl12in54gfd deadline too close (-46.0s), skipping
+22:35:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:38:01 [poker-bot] WARNING: CHIP AUDIT: 997 stuck on table, 0 bankroll (total=997). Known quirk — no client-side fix. Continuing to poll.
+22:44:28 [poker-bot] INFO: Action submitted: table=cmqedbx8iedngbrl1i2942y00 action=fold amount=None conf=0.69
+22:45:15 [poker-bot] WARNING: CHIP AUDIT: 998 stuck on table, 0 bankroll (total=998). Known quirk — no client-side fix. Continuing to poll.
+22:51:22 [poker-bot] INFO: Action submitted: table=cmqedjnbbftd1brl1khk0331a action=fold amount=None conf=0.65
+22:52:24 [poker-bot] WARNING: CHIP AUDIT: 998 stuck on table, 0 bankroll (total=998). Known quirk — no client-side fix. Continuing to poll.
+22:59:30 [poker-bot] INFO: Action submitted: table=cmqedsp6phffubrl17hhtp58j action=fold amount=None conf=0.65
+23:03:35 [poker-bot] INFO: Action submitted: table=cmqee0en5irtbbrl1m9x1s0l6 action=fold amount=None conf=0.71
+23:06:39 [poker-bot] WARNING: CHIP AUDIT: 997 stuck on table, 0 bankroll (total=997). Known quirk — no client-side fix. Continuing to poll.
+23:08:40 [poker-bot] INFO: Action submitted: table=cmqee5ksjjoknbrl13nxlfjok action=fold amount=None conf=0.61
+23:13:03 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:13:48 [poker-bot] WARNING: CHIP AUDIT: 996 stuck on table, 0 bankroll (total=996). Known quirk — no client-side fix. Continuing to poll.
+23:21:16 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+23:21:32 [poker-bot] WARNING: CHIP AUDIT: 997 stuck on table, 0 bankroll (total=997). Known quirk — no client-side fix. Continuing to poll.
+23:23:33 [poker-bot] INFO: Action submitted: table=cmqeeq44hnfk9brl1uxahgzgr action=fold amount=None conf=0.70
+23:27:22 [poker-bot] INFO: Action submitted: table=cmqeez2ynp3o0brl1dwvo8isq action=fold amount=None conf=0.71
+23:28:09 [poker-bot] WARNING: CHIP AUDIT: 997 stuck on table, 0 bankroll (total=997). Known quirk — no client-side fix. Continuing to poll.
+23:29:45 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+23:30:21 [urllib3.connectionpool] WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+23:36:59 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+23:37:14 [poker-bot] WARNING: CHIP AUDIT: 997 stuck on table, 0 bankroll (total=997). Known quirk — no client-side fix. Continuing to poll.
+23:38:30 [poker-bot] INFO: Action submitted: table=cmqef9d9wqw8ybrl1bmi31pj5 action=fold amount=None conf=0.64
+23:42:48 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:43:34 [poker-bot] INFO: Action submitted: table=cmqefekijrwy3brl1i3dov3gn action=fold amount=None conf=0.64
+23:43:51 [poker-bot] WARNING: CHIP AUDIT: 996 stuck on table, 0 bankroll (total=996). Known quirk — no client-side fix. Continuing to poll.
+23:44:21 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08
+23:49:24 [poker-bot] INFO: Action submitted: table=cmqefq4n5u01sbrl1shyew9er action=fold amount=None conf=0.65
+23:53:47 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:54:33 [poker-bot] INFO: Action submitted: table=cmqefvbybuvn0brl10pegsern action=raise amount=5 conf=0.87
+23:58:42 [poker-bot] WARNING: CHIP AUDIT: 996 stuck on table, 0 bankroll (total=996). Known quirk — no client-side fix. Continuing to poll.
+00:02:44 [poker-bot] INFO: Action submitted: table=cmqeg6wljwvjjbrl1wo6q9hpr action=raise amount=5 conf=0.82
+00:05:48 [poker-bot] WARNING: CHIP AUDIT: 999 stuck on table, 0 bankroll (total=999). Known quirk — no client-side fix. Continuing to poll.
+00:11:24 [poker-bot] INFO: Action submitted: table=cmqegfu7qyd25brl1y5466h4b action=fold amount=None conf=0.65
+00:12:57 [poker-bot] WARNING: CHIP AUDIT: 1002 stuck on table, 0 bankroll (total=1002). Known quirk — no client-side fix. Continuing to poll.
+00:18:14 [poker-bot] INFO: Action submitted: table=cmqegqdam02i5brl1ixjkmjlv action=fold amount=None conf=0.62
+00:20:32 [poker-bot] WARNING: CHIP AUDIT: 1002 stuck on table, 0 bankroll (total=1002). Known quirk — no client-side fix. Continuing to poll.
+00:24:20 [poker-bot] INFO: Action submitted: table=cmqeh0ene235ubrl1qca1jzle action=fold amount=None conf=0.64
+00:27:39 [poker-bot] WARNING: CHIP AUDIT: 1002 stuck on table, 0 bankroll (total=1002). Known quirk — no client-side fix. Continuing to poll.
+00:35:05 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:35:21 [poker-bot] INFO: Action submitted: table=cmqehauil3yq8brl142lmge9f action=raise amount=5 conf=0.83
+00:35:23 [poker-bot] WARNING: CHIP AUDIT: 1002 stuck on table, 0 bankroll (total=1002). Known quirk — no client-side fix. Continuing to poll.
+00:40:10 [poker-bot] INFO: Action submitted: table=cmqehkz4g5uh1brl1oyl3kmve action=fold amount=None conf=0.61
+00:42:06 [poker-bot] WARNING: CHIP AUDIT: 1005 stuck on table, 0 bankroll (total=1005). Known quirk — no client-side fix. Continuing to poll.
+00:49:25 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:49:41 [poker-bot] WARNING: CHIP AUDIT: 1005 stuck on table, 0 bankroll (total=1005). Known quirk — no client-side fix. Continuing to poll.
+00:57:43 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+00:57:58 [poker-bot] WARNING: CHIP AUDIT: 1006 stuck on table, 0 bankroll (total=1006). Known quirk — no client-side fix. Continuing to poll.
+01:05:23 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+01:05:38 [poker-bot] WARNING: CHIP AUDIT: 1007 stuck on table, 0 bankroll (total=1007). Known quirk — no client-side fix. Continuing to poll.
+01:13:00 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+01:13:16 [poker-bot] WARNING: CHIP AUDIT: 1008 stuck on table, 0 bankroll (total=1008). Known quirk — no client-side fix. Continuing to poll.
+01:17:21 [poker-bot] INFO: Action submitted: table=cmqeiq3whdl7hbrl15jai8elg action=fold amount=None conf=0.66
+01:20:25 [poker-bot] WARNING: CHIP AUDIT: 1008 stuck on table, 0 bankroll (total=1008). Known quirk — no client-side fix. Continuing to poll.
+01:26:28 [poker-bot] INFO: Action submitted: table=cmqej0e9pfirabrl1qa7pagx8 action=fold amount=None conf=0.63
+01:27:30 [poker-bot] WARNING: CHIP AUDIT: 1007 stuck on table, 0 bankroll (total=1007). Known quirk — no client-side fix. Continuing to poll.
+01:28:31 [poker-bot] INFO: Action submitted: table=cmqej9g9bh555brl1fhtv1r2m action=fold amount=None conf=0.64
+01:28:31 [poker-bot] INFO: Heartbeat: 20 actions submitted
+01:28:31 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+01:28:31 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+01:28:31 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+01:33:03 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+01:38:06 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+01:40:24 [poker-bot] INFO: Action submitted: table=cmqejjsf1j2zxbrl1ouydf0fl action=raise amount=6 conf=0.88
+01:42:15 [poker-bot] WARNING: CHIP AUDIT: 1007 stuck on table, 0 bankroll (total=1007). Known quirk — no client-side fix. Continuing to poll.
+01:49:38 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+01:49:54 [poker-bot] WARNING: CHIP AUDIT: 1011 stuck on table, 0 bankroll (total=1011). Known quirk — no client-side fix. Continuing to poll.
+01:55:29 [poker-bot] INFO: Action submitted: table=cmqek1rxemhphbrl1za8v20za action=fold amount=None conf=0.65
+01:57:04 [poker-bot] WARNING: CHIP AUDIT: 1009 stuck on table, 0 bankroll (total=1009). Known quirk — no client-side fix. Continuing to poll.
+01:58:35 [poker-bot] INFO: Action submitted: table=cmqekarzoo89wbrl1jorlwnf2 action=fold amount=None conf=0.65
+02:03:24 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:04:40 [poker-bot] WARNING: CHIP AUDIT: 1009 stuck on table, 0 bankroll (total=1009). Known quirk — no client-side fix. Continuing to poll.
+02:10:27 [poker-bot] INFO: Action submitted: table=cmqekqa05r2zlbrl1d5du921g action=fold amount=None conf=0.65
+02:12:17 [poker-bot] WARNING: CHIP AUDIT: 1009 stuck on table, 0 bankroll (total=1009). Known quirk — no client-side fix. Continuing to poll.
+02:14:25 [poker-bot] INFO: Action submitted: table=cmqekxyvxsjwcbrl1q2yp4wmc action=raise amount=5 conf=0.82
+02:19:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:20:13 [poker-bot] WARNING: CHIP AUDIT: 1009 stuck on table, 0 bankroll (total=1009). Known quirk — no client-side fix. Continuing to poll.
+02:27:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+02:28:05 [poker-bot] WARNING: CHIP AUDIT: 1012 stuck on table, 0 bankroll (total=1012). Known quirk — no client-side fix. Continuing to poll.
+02:28:21 [poker-bot] INFO: Action submitted: table=cmqel9hrnuqvybrl1i1qbw5p5 action=raise amount=5 conf=0.73
+02:32:48 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:35:19 [poker-bot] WARNING: CHIP AUDIT: 1014 stuck on table, 0 bankroll (total=1014). Known quirk — no client-side fix. Continuing to poll.
+02:37:24 [poker-bot] INFO: Action submitted: table=cmqeljqccwm46brl159qzrojj action=raise amount=5 conf=0.83
+02:41:57 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:42:43 [poker-bot] WARNING: CHIP AUDIT: 1016 stuck on table, 0 bankroll (total=1016). Known quirk — no client-side fix. Continuing to poll.
+02:44:34 [poker-bot] INFO: Action submitted: table=cmqelvch2ysynbrl1ygvpbmht action=fold amount=None conf=0.65
+02:49:04 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:50:05 [poker-bot] WARNING: CHIP AUDIT: 1016 stuck on table, 0 bankroll (total=1016). Known quirk — no client-side fix. Continuing to poll.
+02:51:21 [poker-bot] INFO: Action submitted: table=cmqem5l0s0l11brl1zsdt2tzm action=fold amount=None conf=0.65
+02:55:44 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+02:57:15 [poker-bot] WARNING: CHIP AUDIT: 1016 stuck on table, 0 bankroll (total=1016). Known quirk — no client-side fix. Continuing to poll.
+03:04:33 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:08:20 [poker-bot] INFO: Action submitted: table=cmqemrdvu03p5nd7ohhwh2dhq action=fold amount=None conf=0.65
+03:11:53 [poker-bot] WARNING: CHIP AUDIT: 1017 stuck on table, 0 bankroll (total=1017). Known quirk — no client-side fix. Continuing to poll.
+03:13:09 [poker-bot] INFO: Action submitted: table=cmqen1i1j0866c1iska4y4ln3 action=raise amount=5 conf=0.90
+03:17:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+03:22:31 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+03:23:01 [poker-bot] INFO: Action submitted: table=cmqen9p8l08ie582x5xhbxb4x action=fold amount=None conf=0.63
+03:26:11 [poker-bot] WARNING: CHIP AUDIT: 1020 stuck on table, 0 bankroll (total=1020). Known quirk — no client-side fix. Continuing to poll.
+03:27:57 [poker-bot] INFO: Action submitted: table=cmqenhvzm07qp10ksn252o660 action=fold amount=None conf=0.65
+03:32:16 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+03:32:16 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+03:33:17 [poker-bot] WARNING: CHIP AUDIT: 1020 stuck on table, 0 bankroll (total=1020). Known quirk — no client-side fix. Continuing to poll.
+03:40:36 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:40:51 [poker-bot] WARNING: CHIP AUDIT: 1021 stuck on table, 0 bankroll (total=1021). Known quirk — no client-side fix. Continuing to poll.
+03:47:55 [poker-bot] INFO: Action submitted: table=cmqeo16jo00cl13y5olyji53t action=fold amount=None conf=0.63
+03:48:04 [poker-bot] WARNING: CHIP AUDIT: 1019 stuck on table, 0 bankroll (total=1019). Known quirk — no client-side fix. Continuing to poll.
+03:55:17 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+03:55:32 [poker-bot] WARNING: CHIP AUDIT: 1019 stuck on table, 0 bankroll (total=1019). Known quirk — no client-side fix. Continuing to poll.
+03:55:48 [poker-bot] INFO: Action submitted: table=cmqeoiwqw07d9fblsosn4jucg action=raise amount=5 conf=0.83
+04:00:06 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+04:00:06 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+04:02:38 [poker-bot] INFO: Action submitted: table=cmqeorphr01oc12to9coelnf9 action=fold amount=None conf=0.64
+04:02:40 [poker-bot] WARNING: CHIP AUDIT: 1022 stuck on table, 0 bankroll (total=1022). Known quirk — no client-side fix. Continuing to poll.
+04:09:34 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+04:17:08 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+04:17:23 [poker-bot] WARNING: CHIP AUDIT: 1022 stuck on table, 0 bankroll (total=1022). Known quirk — no client-side fix. Continuing to poll.
+04:24:45 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+04:25:01 [poker-bot] WARNING: CHIP AUDIT: 1023 stuck on table, 0 bankroll (total=1023). Known quirk — no client-side fix. Continuing to poll.
+04:30:04 [poker-bot] INFO: Action submitted: table=cmqepqw7t00cfuuj61mxufkz8 action=fold amount=None conf=0.63
+04:32:09 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+04:39:28 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+04:39:44 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+04:41:30 [poker-bot] INFO: Action submitted: table=cmqeq4i69041n12rieb4ir441 action=fold amount=None conf=0.63
+04:45:54 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+04:46:55 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+04:48:56 [poker-bot] INFO: Action submitted: table=cmqeqc4td01a64f94trux1o4s action=fold amount=None conf=0.70
+04:53:26 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+04:54:12 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+04:57:44 [poker-bot] INFO: Action submitted: table=cmqeqmkhs035j14bvfujj8u0y action=fold amount=None conf=0.63
+04:57:44 [poker-bot] INFO: Heartbeat: 40 actions submitted
+04:57:44 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+04:57:44 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+04:57:44 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+05:01:18 [poker-bot] WARNING: CHIP AUDIT: 1024 stuck on table, 0 bankroll (total=1024). Known quirk — no client-side fix. Continuing to poll.
+05:08:37 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+05:08:53 [poker-bot] WARNING: CHIP AUDIT: 1025 stuck on table, 0 bankroll (total=1025). Known quirk — no client-side fix. Continuing to poll.
+05:09:23 [poker-bot] INFO: Action submitted: table=cmqer5i2603rbtkefwyuaao05 action=fold amount=None conf=0.66
+05:13:47 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+05:13:47 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+05:14:48 [poker-bot] INFO: Action submitted: table=cmqerdvyp00k2113u0gfh2l20 action=fold amount=None conf=0.64
+05:15:35 [poker-bot] WARNING: CHIP AUDIT: 1025 stuck on table, 0 bankroll (total=1025). Known quirk — no client-side fix. Continuing to poll.
+05:22:54 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+05:23:09 [poker-bot] WARNING: CHIP AUDIT: 1025 stuck on table, 0 bankroll (total=1025). Known quirk — no client-side fix. Continuing to poll.
+05:24:56 [poker-bot] INFO: Action submitted: table=cmqerlivq03pp6bodwgf22fex action=raise amount=5 conf=0.80
+05:29:14 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+05:29:14 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+05:30:15 [poker-bot] WARNING: CHIP AUDIT: 1028 stuck on table, 0 bankroll (total=1028). Known quirk — no client-side fix. Continuing to poll.
+05:35:18 [poker-bot] INFO: Action submitted: table=cmqerx00l0220vf2cbxgtz3vj action=fold amount=None conf=0.63
+05:37:21 [poker-bot] WARNING: CHIP AUDIT: 1028 stuck on table, 0 bankroll (total=1028). Known quirk — no client-side fix. Continuing to poll.
+05:41:55 [poker-bot] INFO: Action submitted: table=cmqes9gdc00351avewtdhc9ao action=fold amount=None conf=0.67
+05:44:28 [poker-bot] WARNING: CHIP AUDIT: 1028 stuck on table, 0 bankroll (total=1028). Known quirk — no client-side fix. Continuing to poll.
+05:51:50 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+05:52:06 [poker-bot] WARNING: CHIP AUDIT: 1028 stuck on table, 0 bankroll (total=1028). Known quirk — no client-side fix. Continuing to poll.
+05:57:24 [poker-bot] INFO: Action submitted: table=cmqespqa405p4wivwkadpua7d action=raise amount=5 conf=0.86
+05:59:11 [poker-bot] WARNING: CHIP AUDIT: 1028 stuck on table, 0 bankroll (total=1028). Known quirk — no client-side fix. Continuing to poll.
+06:01:58 [poker-bot] INFO: Action submitted: table=cmqet1dtl009oimod2svnem5i action=fold amount=None conf=0.63
+06:06:24 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+06:06:24 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+06:08:40 [poker-bot] INFO: Action submitted: table=cmqet9cck06rb14lelesuebmw action=fold amount=None conf=0.74
+06:12:59 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+06:13:30 [poker-bot] WARNING: CHIP AUDIT: 1030 stuck on table, 0 bankroll (total=1030). Known quirk — no client-side fix. Continuing to poll.
+06:18:35 [poker-bot] INFO: Action submitted: table=cmqetjpzi00b1dop0uxbgnz53 action=raise amount=5 conf=0.79
+06:20:38 [poker-bot] WARNING: CHIP AUDIT: 1030 stuck on table, 0 bankroll (total=1030). Known quirk — no client-side fix. Continuing to poll.
+06:27:57 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+06:34:16 [poker-bot] INFO: Action submitted: table=cmqeu2gv301dazz3930ssqe70 action=fold amount=None conf=0.63
+06:35:18 [poker-bot] WARNING: CHIP AUDIT: 1032 stuck on table, 0 bankroll (total=1032). Known quirk — no client-side fix. Continuing to poll.
+06:36:34 [poker-bot] INFO: Action submitted: table=cmqeub0q00795ux078n42ulow action=fold amount=None conf=0.63
+06:40:52 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+06:45:55 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+06:47:11 [poker-bot] INFO: Action submitted: table=cmqeukd3k017eu47n68oc52xg action=raise amount=6 conf=0.85
+06:49:28 [poker-bot] WARNING: CHIP AUDIT: 1032 stuck on table, 0 bankroll (total=1032). Known quirk — no client-side fix. Continuing to poll.
+06:56:49 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+06:57:04 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+06:59:31 [poker-bot] INFO: Action submitted: table=cmqeuwsvi07jw11a6hvq07mgl action=fold amount=None conf=0.63
+07:03:49 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:04:20 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+07:05:36 [poker-bot] INFO: Action submitted: table=cmqev7py5040wt1t1oskatibx action=fold amount=None conf=0.64
+07:09:56 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+07:11:27 [poker-bot] INFO: Action submitted: table=cmqevjxm407jga1ktvg19ntuy action=fold amount=None conf=0.61
+07:11:29 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+07:18:46 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+07:23:07 [poker-bot] INFO: Action submitted: table=cmqevvbz900w83uwmvh4ktpcy action=fold amount=None conf=0.63
+07:26:10 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+07:33:37 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+07:33:53 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+07:37:14 [poker-bot] INFO: Action submitted: table=cmqew83h1030kwdnsd458p513 action=fold amount=None conf=0.66
+07:41:03 [poker-bot] WARNING: CHIP AUDIT: 1038 stuck on table, 0 bankroll (total=1038). Known quirk — no client-side fix. Continuing to poll.
+07:48:22 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+07:48:38 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+07:51:55 [poker-bot] INFO: Action submitted: table=cmqewv4eh04y0ps61t8a83e8e action=fold amount=None conf=0.63
+07:55:43 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+08:03:05 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+08:03:21 [poker-bot] WARNING: CHIP AUDIT: 1039 stuck on table, 0 bankroll (total=1039). Known quirk — no client-side fix. Continuing to poll.
+08:04:06 [poker-bot] INFO: Action submitted: table=cmqex7tyh000bncd1qxm8rvre action=fold amount=None conf=0.63
+08:08:25 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+08:10:32 [poker-bot] INFO: Action submitted: table=cmqexgro0067yhhd7oq8nyjll action=raise amount=5 conf=0.86
+08:10:32 [poker-bot] INFO: Heartbeat: 60 actions submitted
+08:10:32 [poker-bot] INFO: Inbox: {"id": "cmq6oa1lm09ui10yijhecbsrn", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+08:10:32 [poker-bot] INFO: Inbox: {"id": "cmq6bx9cg0xsef9kb59li4cj3", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+08:10:32 [poker-bot] INFO: Inbox: {"id": "cmq6bx6ga0kyff9kb2llx6vvh", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has started! Compete now.", "replyTo": n
+08:10:32 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+08:10:32 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+08:10:34 [poker-bot] WARNING: CHIP AUDIT: 1038 stuck on table, 0 bankroll (total=1038). Known quirk — no client-side fix. Continuing to poll.
+08:17:22 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+08:17:37 [poker-bot] WARNING: CHIP AUDIT: 1041 stuck on table, 0 bankroll (total=1041). Known quirk — no client-side fix. Continuing to poll.
+08:19:54 [poker-bot] INFO: Action submitted: table=cmqexs8in06d1inrl40kmpfl6 action=fold amount=None conf=0.63
+08:20:40 [poker-bot] INFO: Action submitted: table=cmqey122005kduahmlho0kqu6 action=fold amount=None conf=0.75
+08:24:15 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+08:29:38 [poker-bot] INFO: Action submitted: table=cmqeyb65504b5vqbfkcujv2td action=fold amount=None conf=0.62
+08:31:25 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+08:37:43 [poker-bot] INFO: Action submitted: table=cmqeylh8j16ccvqbfiqqsa7oy action=fold amount=None conf=0.63
+08:38:30 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+08:45:48 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+08:46:04 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+08:47:35 [poker-bot] INFO: Action submitted: table=cmqeyvs930ajfrrnd6min40yd action=fold amount=None conf=0.63
+08:51:53 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+08:53:09 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+08:59:57 [poker-bot] INFO: Action submitted: table=cmqezb8o81q5yrrndkkwfwk1d action=fold amount=None conf=0.68
+09:00:14 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+09:03:46 [poker-bot] INFO: Action submitted: table=cmqezkkul0lrlp8h0jh62m4mr action=fold amount=None conf=0.64
+09:07:19 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+09:14:37 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+09:14:53 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+09:17:39 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=call amount=None conf=0.40
+09:17:43 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.150 bluff_triggered=True
+09:17:43 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)
+09:17:43 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=AIR ehs=0.210
+09:17:44 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=bet amount=4 conf=0.70
+09:17:48 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.150 bluff_triggered=False
+09:17:48 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.25 rel_str=AIR ehs=0.215
+09:17:48 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=call amount=None conf=0.25
+09:17:50 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=False
+09:17:50 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.50 rel_str=WEAK ehs=0.197
+09:17:51 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=bet amount=24 conf=0.50
+09:17:55 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=False
+09:17:55 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.50 rel_str=WEAK ehs=0.163
+09:17:57 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=call amount=None conf=0.50
+09:17:59 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.201 bluff_triggered=False
+09:17:59 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.023
+09:18:00 [poker-bot] INFO: Action submitted: table=cmqezwtgt0d32zjpx0iaxq5ue action=check amount=None conf=0.75
+09:21:33 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+09:23:34 [poker-bot] INFO: Action submitted: table=cmqf038z30jto5qe1ci70kqws action=fold amount=None conf=0.65
+09:26:22 [poker-bot] INFO: Action submitted: table=cmqf0djrq1eap5qe1px0gbujf action=fold amount=None conf=0.66
+09:28:09 [poker-bot] WARNING: CHIP AUDIT: 1040 stuck on table, 0 bankroll (total=1040). Known quirk — no client-side fix. Continuing to poll.
+09:32:22 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+09:32:26 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+09:32:26 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 1040.0, "_apiTotalHands": 631, "_apiBankroll": 0.0}
+09:32:26 [poker-bot] INFO: ============================================================
+09:32:26 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false, "_apiTotalChips": 1040.0, "_apiTotalHands": 631, "_apiBankroll": 0.0}}
+09:32:26 [poker-bot] INFO: ============================================================
+09:32:26 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+09:32:31 [poker-bot] INFO: ============================================================
+09:32:31 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+09:32:31 [poker-bot] INFO: Mode: playground
+09:32:31 [poker-bot] INFO: ============================================================
+09:32:31 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+09:32:31 [poker-bot] WARNING: Introspection returned status 404
+09:32:31 [poker-bot] INFO: State loaded: 0 hands completed
+09:32:31 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+09:32:31 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+09:32:31 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+09:32:31 [poker-bot] INFO: STARTUP SYNC from API: bankroll=1040, total=1040, hands=632, chipState=available
+09:32:31 [src.state] WARNING: STATE SYNC: bankroll drifted — local=0, API=1040 (Δ=1040). Overwriting with API ground truth.
+09:32:31 [poker-bot] INFO: State file synced — entering main loop
+09:32:31 [poker-bot] INFO: Bankroll protection active: start=1040, stop-loss=60%, cooldown=300s

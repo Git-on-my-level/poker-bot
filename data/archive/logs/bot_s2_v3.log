@@ -1,0 +1,201 @@
+18:49:24 [poker-bot] INFO: ============================================================
+18:49:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+18:49:24 [poker-bot] INFO: Mode: playground
+18:49:24 [poker-bot] INFO: ============================================================
+18:49:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+18:49:24 [poker-bot] WARNING: Introspection returned status 404
+18:49:24 [poker-bot] INFO: State loaded: 0 hands completed
+18:49:26 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+18:49:26 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+18:49:26 [src.strategy_profile] INFO: Loaded strategy profile vv3-pvp-aggressive from strategy_profile_pvp_v3.yaml
+18:49:26 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+18:49:33 [poker-bot] INFO: Action submitted: table=cmq5kdo3ta970tn0ch7tfo7w9 action=raise amount=4 conf=0.88
+18:50:21 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 92, "total": 92, "joinedAt": 1780944621035}, "participant": {"competitionId": "cmq57o53r0bhw18g23qkydb08", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 955, "rebuyCount": 0, "tableChips": 0, "totalChips": 955, "chipState": "a
+18:50:36 [poker-bot] INFO: Action submitted: table=cmq5kg8kkahydtn0c63tdur07 action=fold amount=None conf=0.66
+18:55:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:55:00 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:00:03 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+19:03:35 [poker-bot] INFO: Action submitted: table=cmq5kwxzhca84tn0cumksr159 action=raise amount=4 conf=0.82
+19:05:53 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.210 bluff_triggered=False
+19:05:53 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.297
+19:05:53 [poker-bot] INFO: Action submitted: table=cmq5kwxzhca84tn0cumksr159 action=check amount=None conf=0.90
+19:05:55 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.315 bluff_triggered=False
+19:05:55 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.352
+19:05:55 [poker-bot] INFO: Action submitted: table=cmq5kwxzhca84tn0cumksr159 action=check amount=None conf=0.90
+19:10:16 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:10:16 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:15:22 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+19:15:22 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+19:20:25 [poker-bot] WARNING: UNSEATED DETECTED: 60 idle polls, no tables, not stuck. Attempting rejoin...
+19:20:25 [poker-bot] INFO: Unseated rejoin: already in lobby — server will reseat
+19:25:40 [poker-bot] WARNING: UNSEATED DETECTED: 80 idle polls, no tables, not stuck. Attempting rejoin...
+19:25:55 [poker-bot] INFO: Action submitted: table=cmq5lp8wyfk4ctn0cwgm5r38j action=fold amount=None conf=0.66
+19:26:31 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+19:26:42 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+19:26:42 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+19:26:42 [poker-bot] INFO: ============================================================
+19:26:42 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+19:26:42 [poker-bot] INFO: ============================================================
+19:26:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+19:26:47 [poker-bot] INFO: ============================================================
+19:26:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+19:26:47 [poker-bot] INFO: Mode: playground
+19:26:47 [poker-bot] INFO: ============================================================
+19:26:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+19:26:47 [poker-bot] WARNING: Introspection returned status 404
+19:26:47 [poker-bot] INFO: State loaded: 0 hands completed
+19:26:47 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+19:26:47 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+19:26:47 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+gy profile vv3-pvp-aggressive from strategy_profile_pvp_v3.yaml
+19:26:39 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+19:26:39 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 14, "total": 14, "joinedAt": 1780946799167}, "participant": {"competitionId": "cmq57o53r0bhw18g23qkydb08", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 944, "rebuyCount": 0, "tableChips": 0, "totalChips": 944, "chipState": "a
+19:27:54 [poker-bot] INFO: Action submitted: table=cmq5lrtajfut5tn0ccoixqhn8 action=fold amount=None conf=0.77
+19:32:15 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:32:16 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:33:01 [poker-bot] WARNING: CHIP AUDIT: 944 stuck on table, 0 bankroll (total=944). Known quirk — no client-side fix. Continuing to poll.
+19:34:02 [poker-bot] INFO: Action submitted: table=cmq5ly8npgobztn0c8kpkuj2q action=fold amount=None conf=0.66
+19:38:21 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:38:21 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:38:51 [poker-bot] INFO: Action submitted: table=cmq5m5z04htmwtn0c4dkt0n10 action=fold amount=None conf=0.64
+19:43:11 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:43:11 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:43:42 [poker-bot] INFO: Action submitted: table=cmq5mce5bimv3tn0cu2xf1w5a action=fold amount=None conf=0.62
+19:48:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:48:01 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:48:46 [poker-bot] INFO: Action submitted: table=cmq5mitldj8qatn0cdsyvry5x action=fold amount=None conf=0.69
+19:53:05 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:53:05 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:53:51 [poker-bot] INFO: Action submitted: table=cmq5mp9b4jz8atn0cd3sk7v5x action=raise amount=4 conf=0.79
+19:53:53 [poker-bot] WARNING: CHIP AUDIT: 944 stuck on table, 0 bankroll (total=944). Known quirk — no client-side fix. Continuing to poll.
+19:54:08 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+19:54:08 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.217
+19:54:08 [poker-bot] INFO: Action submitted: table=cmq5mp9b4jz8atn0cd3sk7v5x action=check amount=None conf=0.90
+19:54:12 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=True strength=AIR bluff_base_prob=0.000 bluff_triggered=False
+19:54:12 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.157
+19:54:12 [poker-bot] INFO: Action submitted: table=cmq5mp9b4jz8atn0cd3sk7v5x action=check amount=None conf=0.90
+19:54:17 [src.postflop] INFO: V10-DBG: street=river num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.000 bluff_triggered=False
+19:54:17 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.257
+19:54:17 [poker-bot] INFO: Action submitted: table=cmq5mp9b4jz8atn0cd3sk7v5x action=check amount=None conf=0.75
+19:54:34 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.55 rel_str=MEDIUM ehs=0.501
+19:54:34 [poker-bot] INFO: Action submitted: table=cmq5mp9b4jz8atn0cd3sk7v5x action=call amount=None conf=0.55
+19:58:53 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:58:53 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:59:39 [poker-bot] WARNING: CHIP AUDIT: 933 stuck on table, 0 bankroll (total=933). Known quirk — no client-side fix. Continuing to poll.
+20:00:09 [poker-bot] INFO: Action submitted: table=cmq5mwyupl1v6tn0cbp477xfp action=fold amount=None conf=0.74
+20:04:29 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:04:30 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:04:45 [poker-bot] INFO: Action submitted: table=cmq5n3eenlyistn0cgxwatczf action=fold amount=None conf=0.72
+20:09:04 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:09:04 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:09:50 [poker-bot] INFO: Action submitted: table=cmq5n9tmmmpgdtn0c5qsfm3qf action=fold amount=None conf=0.64
+20:14:10 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:14:10 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:14:41 [poker-bot] INFO: Action submitted: table=cmq5ng9aqnfcwtn0cvuv91eyo action=fold amount=None conf=0.64
+20:19:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:19:00 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:20:01 [poker-bot] INFO: Action submitted: table=cmq5nmoopo6a3tn0cg9ckljac action=fold amount=None conf=0.61
+20:24:20 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:24:20 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:24:50 [poker-bot] INFO: Action submitted: table=cmq5nt47ooztftn0c30pin07z action=fold amount=None conf=0.63
+20:29:21 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:29:21 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:30:08 [poker-bot] INFO: Action submitted: table=cmq5nzji0ptkltn0czpjkoyfr action=fold amount=None conf=0.62
+20:34:34 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:34:40 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:35:41 [poker-bot] INFO: Action submitted: table=cmq5o79b8qjkktn0cfatkcn0e action=fold amount=None conf=0.67
+20:40:14 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+20:40:14 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+20:40:47 [poker-bot] INFO: Action submitted: table=cmq5odp2mr6ahtn0cx8vi4xny action=fold amount=None conf=0.65
+20:41:36 [poker-bot] WARNING: CHIP AUDIT: 927 stuck on table, 0 bankroll (total=927). Known quirk — no client-side fix. Continuing to poll.
+21:27:08 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+21:27:08 [poker-bot] INFO: ✅ Join succeeded after stuck-chip wait!
+21:27:38 [poker-bot] INFO: Action submitted: table=cmq5q259dznyqtn0c9ioxnp49 action=fold amount=None conf=0.61
+21:27:39 [poker-bot] INFO: Heartbeat: 20 actions submitted
+21:27:39 [poker-bot] INFO: Inbox: {"id": "cmq5av2hm04s9qcv2spt1g5v7", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 1 has ended. Check back for the next seaso
+21:27:39 [poker-bot] INFO: Inbox: {"id": "cmq59bbp40ig718g22xiy7z65", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has started! Compete now.", "replyTo": n
+21:27:39 [poker-bot] INFO: Inbox: {"id": "cmpyi5rx419mb1hxgfoc4zgic", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[Pumpfun Graduation Prediction] You entered the Arena \u2014 your firs
+21:32:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:32:00 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+21:32:46 [poker-bot] INFO: Action submitted: table=cmq5q8km20nmytn0cl7aet209 action=fold amount=None conf=0.65
+21:37:40 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+21:37:40 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+21:39:26 [poker-bot] INFO: Action submitted: table=cmq5qgaay1xfdtn0cqqauwh0g action=fold amount=None conf=0.66
+21:41:44 [poker-bot] WARNING: CHIP AUDIT: 925 stuck on table, 0 bankroll (total=925). Known quirk — no client-side fix. Continuing to poll.
+22:27:42 [poker-bot] INFO: Stuck-chip join-retry: attempting join (retry #1, 0 cycles since last)...
+22:27:42 [poker-bot] INFO: ✅ Join succeeded after stuck-chip wait!
+22:29:00 [poker-bot] INFO: Action submitted: table=cmq5s8l2kb2nxtn0cmg9l8qhs action=fold amount=None conf=0.75
+22:33:19 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:33:19 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+22:34:05 [poker-bot] INFO: Action submitted: table=cmq5sf062bre9tn0ct0lp14p1 action=fold amount=None conf=0.69
+22:38:24 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:38:24 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+22:38:39 [poker-bot] INFO: Action submitted: table=cmq5slg30cvpmtn0c7xogo7ot action=raise amount=5 conf=0.72
+22:38:57 [poker-bot] INFO: Action submitted: table=cmq5slg30cvpmtn0c7xogo7ot action=fold amount=None conf=0.62
+22:43:16 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:43:16 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+22:43:47 [poker-bot] INFO: Action submitted: table=cmq5srvvrdl53tn0c2sihgiag action=call amount=None conf=0.40
+22:43:49 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.78 rel_str=MEDIUM ehs=0.593
+22:43:49 [poker-bot] INFO: Action submitted: table=cmq5srvvrdl53tn0c2sihgiag action=bet amount=4 conf=0.78
+22:48:08 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:48:08 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+22:48:54 [poker-bot] INFO: Action submitted: table=cmq5syb58e9jgtn0c94pa6q4k action=raise amount=5 conf=0.83
+22:51:29 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=WEAK bluff_base_prob=0.000 bluff_triggered=False
+22:51:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.560
+22:51:29 [poker-bot] INFO: Action submitted: table=cmq5syb58e9jgtn0c94pa6q4k action=call amount=None conf=0.40
+22:52:02 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.727
+22:52:02 [poker-bot] INFO: Action submitted: table=cmq5syb58e9jgtn0c94pa6q4k action=raise amount=93 conf=0.85
+22:52:09 [src.decision_engine] INFO: Jam-or-fold: SPR 2.5, EHS 0.76, threshold 0.57 -> all_in (JAM: EHS 0.76 >= 0.57 (SPR 2.5))
+22:52:09 [poker-bot] INFO: Action submitted: table=cmq5syb58e9jgtn0c94pa6q4k action=all-in amount=906 conf=0.98
+22:56:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+22:56:30 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+22:58:46 [poker-bot] INFO: Action submitted: table=cmq5t8lgxfdmbtn0c1xzse9mk action=fold amount=None conf=0.64
+23:03:06 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:03:06 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:03:52 [poker-bot] INFO: Action submitted: table=cmq5thlnbgniptn0ce23titaw action=fold amount=None conf=0.66
+23:08:12 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:08:12 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:08:42 [poker-bot] WARNING: CHIP AUDIT: 1848 stuck on table, 0 bankroll (total=1848). Known quirk — no client-side fix. Continuing to poll.
+23:10:44 [poker-bot] INFO: Action submitted: table=cmq5to1mohr7ktn0cvlav0yti action=fold amount=None conf=0.63
+23:15:03 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:20:06 [poker-bot] WARNING: UNSEATED DETECTED: 40 idle polls, no tables, not stuck. Attempting rejoin...
+23:20:07 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:20:52 [poker-bot] INFO: Action submitted: table=cmq5u3g8pkawutn0c3pgknpqz action=fold amount=None conf=0.72
+23:25:12 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:25:12 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:25:59 [poker-bot] INFO: Action submitted: table=cmq5u9vr2l80xtn0cs6ungxcu action=fold amount=None conf=0.66
+23:30:19 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:30:19 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:31:04 [poker-bot] INFO: Action submitted: table=cmq5ugbjgm6y5tn0c71xmqe9o action=fold amount=None conf=0.65
+23:35:24 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:35:24 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:35:39 [poker-bot] INFO: Action submitted: table=cmq5umrnwn5a3tn0cjfisom3d action=fold amount=None conf=0.65
+23:40:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:40:00 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:40:45 [poker-bot] INFO: Action submitted: table=cmq5ut6u8o3h6tn0c6e0faton action=raise amount=4 conf=0.79
+23:40:46 [poker-bot] INFO: Heartbeat: 40 actions submitted
+23:40:46 [poker-bot] INFO: Inbox: {"id": "cmq5av2hm04s9qcv2spt1g5v7", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 1 has ended. Check back for the next seaso
+23:40:46 [poker-bot] INFO: Inbox: {"id": "cmq59bbp40ig718g22xiy7z65", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has started! Compete now.", "replyTo": n
+23:40:46 [poker-bot] INFO: Inbox: {"id": "cmpyi5rx419mb1hxgfoc4zgic", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[Pumpfun Graduation Prediction] You entered the Arena \u2014 your firs
+23:41:09 [poker-bot] INFO: Action submitted: table=cmq5ut6u8o3h6tn0c6e0faton action=fold amount=None conf=0.69
+23:45:28 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:45:29 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:45:44 [poker-bot] INFO: Action submitted: table=cmq5uzlzwowlrtn0c8gpim5pf action=raise amount=4 conf=0.76
+23:46:01 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.752
+23:46:01 [poker-bot] INFO: Action submitted: table=cmq5uzlzwowlrtn0c8gpim5pf action=bet amount=13 conf=0.85
+23:46:06 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.752
+23:46:06 [poker-bot] INFO: Action submitted: table=cmq5uzlzwowlrtn0c8gpim5pf action=bet amount=51 conf=0.85
+23:50:27 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:50:29 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:50:44 [poker-bot] INFO: Action submitted: table=cmq5v615npq6qtn0cgye6kx6f action=raise amount=4 conf=0.73
+23:51:33 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.280 bluff_triggered=True
+23:51:33 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+23:51:33 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.343
+23:51:33 [poker-bot] INFO: Action submitted: table=cmq5v615npq6qtn0cgye6kx6f action=bet amount=11 conf=0.70
+23:52:01 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+23:52:05 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+23:52:05 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+23:52:05 [poker-bot] INFO: ============================================================
+23:52:05 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+23:52:05 [poker-bot] INFO: ============================================================
+23:52:05 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...

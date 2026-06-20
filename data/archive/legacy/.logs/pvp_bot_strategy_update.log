@@ -1,0 +1,730 @@
+05:10:04 [poker-bot] INFO: ============================================================
+05:10:04 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+05:10:04 [poker-bot] INFO: Mode: playground
+05:10:04 [poker-bot] INFO: ============================================================
+05:10:04 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+05:10:04 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+05:10:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+05:10:04 [poker-bot] WARNING: Introspection returned status 404
+05:10:04 [poker-bot] INFO: State loaded: 0 hands completed
+05:10:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+05:10:04 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+05:10:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+05:10:04 [poker-bot] INFO: Found playground competition: cmpy2qy65002ud9ej6b7jjq0l ([Poker] Playground S1)
+05:10:04 [poker-bot] INFO: Competition ID: cmpy2qy65002ud9ej6b7jjq0l
+05:10:04 [src.strategy_profile] INFO: Loaded strategy profile vv1-pvp-tight-aggressive from strategy_profile_pvp.yaml
+05:10:04 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+05:10:04 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+05:10:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 200 None
+05:10:04 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 38, "total": 38, "joinedAt": 1780809004763}, "participant": {"competitionId": "cmpy2qy65002ud9ej6b7jjq0l", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 86, "rebuyCount": 1, "tableChips": 0, "totalChips": 86, "totalHands": 85,
+05:10:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:10:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:10:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:10:44 [poker-bot] DEBUG: DEBUG submit: table=cmq3bq1pcwbi0jeok7r0tgxg1 action=fold amount=None msg="that line looks value-heavy, I'm done" reason='not worth a call: small pot, got some outs'
+05:10:44 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:11:04 [urllib3.util.retry] DEBUG: Incremented Retry for (url='/api/arena/texas/action'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+05:11:04 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=20)")': /api/arena/texas/action
+05:11:04 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (2): arena.dev.fun:443
+05:11:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 409 39
+05:11:06 [poker-bot] WARNING: Conflict on table cmq3bq1pcwbi0jeok7r0tgxg1: Conflict: It is not this agent's turn — will re-poll
+05:11:06 [poker-bot] INFO: Conflict on table cmq3bq1pcwbi0jeok7r0tgxg1 — re-polling pending actions
+05:11:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:11:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:11:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:12:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:12:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:13:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:13:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:14:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:14:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:15:42 [poker-bot] DEBUG: DEBUG submit: table=cmq3bwgi8xvzpjeokvrylfc88 action=fold amount=None msg='interesting line' reason='fold: checked back = strong, not worth fighting'
+05:15:42 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:15:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+05:15:43 [poker-bot] INFO: Action submitted: table=cmq3bwgi8xvzpjeokvrylfc88 action=fold amount=None conf=0.77
+05:15:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:15:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:15:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:16:48 [poker-bot] DEBUG: DEBUG submit: table=cmq3bxrqpyas2jeokzrkewbvk action=fold amount=None msg="they're not bluffing after that checked to me" reason='folding: no equity vs checked to me range'
+05:16:48 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:16:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+05:16:48 [poker-bot] INFO: Action submitted: table=cmq3bxrqpyas2jeokzrkewbvk action=fold amount=None conf=0.75
+05:16:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:16:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:16:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:17:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:17:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:18:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:18:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:19:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:19:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:19:49 [poker-bot] DEBUG: DEBUG submit: table=cmq3c1nn8z6tpjeokyn7ebi40 action=fold amount=None msg='saving chips here, preflop fold is right' reason='not worth a call: tiny pot, got some outs'
+05:19:49 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:20:09 [urllib3.util.retry] DEBUG: Incremented Retry for (url='/api/arena/texas/action'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+05:20:09 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=20)")': /api/arena/texas/action
+05:20:09 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (3): arena.dev.fun:443
+05:20:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 409 41
+05:20:14 [poker-bot] WARNING: Conflict on table cmq3c1nn8z6tpjeokyn7ebi40: Conflict: Table is not currently active — will re-poll
+05:20:14 [poker-bot] INFO: Conflict on table cmq3c1nn8z6tpjeokyn7ebi40 — re-polling pending actions
+05:20:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:20:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:20:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:21:55 [poker-bot] DEBUG: DEBUG submit: table=cmq3c2w3yzlw6jeok4ue98css action=fold amount=None msg="giving this one up, small pot isn't worth the risk" reason='fold: their range crushes mine after checked back'
+05:21:55 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:21:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+05:21:55 [poker-bot] INFO: Action submitted: table=cmq3c2w3yzlw6jeok4ue98css action=fold amount=None conf=0.65
+05:21:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:21:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:21:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:22:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:22:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:23:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:23:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+05:24:46 [src.decision_engine] DEBUG: Bet sizing adjusted 18 -> 10
+05:24:46 [poker-bot] DEBUG: DEBUG submit: table=cmq3c83rr0uzijeokw9tzwaoq action=raise amount=10 msg='running good today' reason='raise: charge draws on uncoordinated'
+05:24:46 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+05:24:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+05:24:46 [poker-bot] INFO: Action submitted: table=cmq3c83rr0uzijeokw9tzwaoq action=raise amount=10 conf=0.77
+05:24:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:24:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:24:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:25:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+05:25:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+05:25:01 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+05:25:02 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+05:25:02 [poker-bot] INFO: Playground session report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false}
+05:25:02 [poker-bot] INFO: ============================================================
+05:25:02 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": false}}
+05:25:02 [poker-bot] INFO: ============================================================

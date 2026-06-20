@@ -1,0 +1,209 @@
+board_texture:
+  high_rank_threshold: 8
+decision_engine:
+  all_in_threshold_facing: 0.0
+  bluff_boost_max_strength: 0.55
+  bluff_boost_min_strength: 0.25
+  bluff_boost_modulation: 0.12
+  call_threshold_facing: 0.52
+  cbet_frequency_mult_threshold: 1.0
+  cbet_size_modifier: 0.68
+  never_bluff_strength_factor: 0.18
+  raise_base_fraction: 0.62
+  raise_strength_scale: 0.65
+  raise_threshold_facing: 0.52
+  raise_threshold_no_bet: 0.42
+  semibluff_bluff_mult_min: 1.2
+  semibluff_threshold_no_bet: 0.48
+  value_width_modulation: 0.22
+description: 'PVP-V3: Aggressive 6-max (VPIP~42%), wide ranges, high cbet freq, semi-bluff draws, thin value'
+equity:
+  air_to_weak_threshold: 0.38
+  all_in_threshold: 0.78
+  bluff_threshold: 0.22
+  call_threshold: 0.35
+  jam_threshold_spr2: 0.48
+  jam_threshold_spr3: 0.35
+  mc_min_simulations: 50
+  mc_simulations: 300
+  min_bluff_freq: 0.15
+  premium_equity_override: 0.82
+  strong_equity_override: 0.72
+  value_bet_threshold: 0.42
+  weak_equity_floor: 0.20
+panel_exploits:
+  LAG:
+    call_down_lighter: false
+    description: "LAGs — trap with nuts, don't hero call"
+    trap_with_nuts: true
+  MANIAC:
+    description: "Maniacs — tighten, big value bets"
+    tighten_preflop: true
+    value_sizing_multiplier: 1.5
+  ROCK:
+    bluff_freq_modifier: 2.5
+    description: "Rocks — steal wide, bluff more, overbet dry boards"
+    steal_wide: true
+    value_sizing_multiplier: 0.65
+  STATION:
+    bluff_freq_modifier: 0.55
+    description: "Stations — value bet THIN, never bluff, charge draws"
+    jam_width_modifier: 1.3
+    river_overbet_freq: 0.5
+    value_sizing_multiplier: 1.3
+  TAG:
+    bluff_freq_modifier: 1.1
+    description: "TAGs — standard adjustments with extra bluffing in position"
+    value_sizing_multiplier: 0.9
+  default_station:
+    bluff_freq_modifier: 0.7
+    description: "Default PVP opponent assumptions (smart bots)"
+    river_overbet_freq: 0.4
+    value_sizing_multiplier: 1.05
+  lag_adjusted:
+    bluff_freq_modifier: 0.85
+    check_raise_freq: 0.30
+    description: "LAG adjustments — float more, delayed CBets"
+    value_sizing_multiplier: 1.0
+  rock_adjusted:
+    bluff_freq_modifier: 2.5
+    description: "Rock adjustments — max exploitation, triple barrel dry"
+    respect_aggression: true
+    steal_width: 2.0
+  tight_folder:
+    bluff_freq_modifier: 2.2
+    description: "Tight folders — max bluffs, very thin value"
+    value_sizing_multiplier: 0.65
+postflop:
+  bluff:
+    base_prob_heads_up: 0.28
+    base_prob_multiway: 0.08
+    river_boost: 1.5
+    scare_card_freq: 0.35
+    wet_modifier: 0.75
+  call_equity_mult_draw: 0.60
+  call_equity_mult_medium_high: 0.55
+  call_equity_mult_medium_low: 0.42
+  call_equity_mult_weak_draw: 0.50
+  cbet_freq:
+    dry: 0.85
+    dry_board_no_advantage: 0.72
+    dry_board_range_advantage: 0.88
+    wet: 0.62
+    wet_board: 0.58
+  check_raise:
+    enabled: true
+    min_ehs: 0.68
+    multiplier: 2.5
+  flop:
+    bluff: 0.35
+    cbet_dry: 0.80
+    cbet_wet: 0.58
+    generic: 0.55
+    value_strong: 0.78
+  jam_spr_threshold: 3.5
+  multi_street:
+    enabled: true
+    pot_commitment_threshold: 0.32
+  river:
+    blocking: 0.30
+    bluff_base: 0.38
+    bluff_polarization: 0.75
+    generic: 0.62
+    value_strong_base: 0.85
+    value_strong_scale: 0.25
+    value_thin_base: 0.52
+    value_thin_scale: 0.16
+  river_overbet_min_ehs: 0.60
+  shove_committed_min_equity: 0.48
+  shove_draw_max_equity: 0.70
+  shove_draw_min_equity: 0.38
+  shove_strong_min_equity: 0.75
+  showdown_value_min_ehs: 0.36
+  sizing:
+    bluff:
+    - 0.45
+    - 0.65
+    bluff_frac: 0.45
+    cbet_dry: 0.65
+    cbet_dry_advantage: 0.75
+    cbet_wet: 0.58
+    default: 0.52
+    jam_spr_threshold: 3.5
+    other_flop: 0.52
+    river:
+      blocking: 0.32
+      generic: 0.62
+      value_strong_base: 0.85
+      value_strong_scale: 0.80
+      value_thin_base: 0.52
+      value_thin_scale: 0.22
+    river_overbet_max: 2.2
+    river_overbet_station:
+    - 0.85
+    - 1.1
+    - 1.35
+    river_thin_value:
+    - 0.22
+    - 0.32
+    showdown_value:
+    - 0.18
+    - 0.26
+    turn:
+      blocking: 0.35
+      generic: 0.58
+      value_base: 0.62
+      value_strength_scale: 0.30
+    value_flop: 0.65
+    value_standard:
+    - 0.55
+    - 0.75
+    - 0.95
+    value_station:
+    - 0.65
+    - 0.85
+    - 1.1
+    value_strong_flop: 0.75
+  tiny_bet_fraction: 0.28
+  turn:
+    blocking: 0.30
+    bluff: 0.32
+    generic: 0.52
+    value_base: 0.58
+    value_strength_scale: 0.30
+pot_odds:
+  equity_discount_for_implied: 0.85
+  implied_odds_pot_fraction: 0.50
+  implied_odds_stack_fraction: 0.30
+preflop:
+  3bet_multiplier_standard: 2.8
+  3bet_multiplier_station: 3.2
+  deep_stack_max_group: 5
+  deep_stack_threshold: 50
+  fourbet_multiplier: 2.4
+  iso_raise_per_limper: 2.2
+  limper_add_bb: 1.2
+  open_all_pairs: true
+  open_sizes:
+    BB: 0
+    BTN: 2.2
+    CO: 2.3
+    MP: 2.5
+    SB: 2.5
+    UTG: 2.8
+  open_suited_aces: true
+  open_suited_connectors_ip: true
+  short_stack_max_group: 4
+  short_stack_threshold: 20
+  threebet_multiplier: 2.8
+  vpip_target_rock: 0.28
+  vpip_target_station: 0.38
+  vpip_target_tag: 0.26
+spr:
+  committed_strength: 0.48
+  high_threshold: 13.0
+  low_threshold: 6.0
+  marginal_strength: 0.64
+  uncommitted_strength: 0.78
+version: v3-pvp-aggressive
+vpip_target: 0.42

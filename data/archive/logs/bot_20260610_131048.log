@@ -1,0 +1,903 @@
+13:10:49 [poker-bot] INFO: ============================================================
+13:10:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:10:49 [poker-bot] INFO: Mode: playground
+13:10:49 [poker-bot] INFO: ============================================================
+13:10:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:10:49 [poker-bot] WARNING: Introspection returned status 404
+13:10:49 [poker-bot] INFO: State loaded: 0 hands completed
+13:10:49 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:10:49 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:10:49 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+13:10:49 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:10:49 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:10:49 [poker-bot] INFO: State file synced — entering main loop
+13:10:49 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:10:49 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:10:49 [poker-bot] INFO: ============================================================
+13:10:49 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:10:49 [poker-bot] INFO: ============================================================
+13:10:49 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+13:10:54 [poker-bot] INFO: ============================================================
+13:10:54 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:10:54 [poker-bot] INFO: Mode: playground
+13:10:54 [poker-bot] INFO: ============================================================
+13:10:54 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:10:54 [poker-bot] WARNING: Introspection returned status 404
+13:10:54 [poker-bot] INFO: State loaded: 0 hands completed
+13:10:54 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:10:54 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:10:54 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:10:55 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:10:55 [poker-bot] INFO: State file synced — entering main loop
+13:10:55 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:10:55 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:10:55 [poker-bot] INFO: ============================================================
+13:10:55 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:10:55 [poker-bot] INFO: ============================================================
+13:10:55 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=2/50). Restarting in 5s...
+13:11:00 [poker-bot] INFO: ============================================================
+13:11:00 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:00 [poker-bot] INFO: Mode: playground
+13:11:00 [poker-bot] INFO: ============================================================
+13:11:00 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:02 [poker-bot] WARNING: Introspection returned status 404
+13:11:02 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:02 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:02 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:02 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:02 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:02 [poker-bot] INFO: State file synced — entering main loop
+13:11:02 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:02 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:02 [poker-bot] INFO: ============================================================
+13:11:02 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:02 [poker-bot] INFO: ============================================================
+13:11:02 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=3/50). Restarting in 5s...
+13:11:07 [poker-bot] INFO: ============================================================
+13:11:07 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:07 [poker-bot] INFO: Mode: playground
+13:11:07 [poker-bot] INFO: ============================================================
+13:11:07 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:07 [poker-bot] WARNING: Introspection returned status 404
+13:11:07 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:07 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:07 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:07 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:07 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:07 [poker-bot] INFO: State file synced — entering main loop
+13:11:07 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:07 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:07 [poker-bot] INFO: ============================================================
+13:11:07 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:07 [poker-bot] INFO: ============================================================
+13:11:07 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=4/50). Restarting in 5s...
+13:11:12 [poker-bot] INFO: ============================================================
+13:11:12 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:12 [poker-bot] INFO: Mode: playground
+13:11:12 [poker-bot] INFO: ============================================================
+13:11:12 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:13 [poker-bot] WARNING: Introspection returned status 404
+13:11:13 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:13 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:13 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:13 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:13 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:13 [poker-bot] INFO: State file synced — entering main loop
+13:11:13 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:13 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:13 [poker-bot] INFO: ============================================================
+13:11:13 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:13 [poker-bot] INFO: ============================================================
+13:11:13 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=5/50). Restarting in 5s...
+13:11:18 [poker-bot] INFO: ============================================================
+13:11:18 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:18 [poker-bot] INFO: Mode: playground
+13:11:18 [poker-bot] INFO: ============================================================
+13:11:18 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:18 [poker-bot] WARNING: Introspection returned status 404
+13:11:18 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:19 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:19 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:19 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:19 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:19 [poker-bot] INFO: State file synced — entering main loop
+13:11:19 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:19 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:19 [poker-bot] INFO: ============================================================
+13:11:19 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:19 [poker-bot] INFO: ============================================================
+13:11:19 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=6/50). Restarting in 5s...
+13:11:24 [poker-bot] INFO: ============================================================
+13:11:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:24 [poker-bot] INFO: Mode: playground
+13:11:24 [poker-bot] INFO: ============================================================
+13:11:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:25 [poker-bot] WARNING: Introspection returned status 404
+13:11:25 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:25 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:25 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:25 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:25 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:25 [poker-bot] INFO: State file synced — entering main loop
+13:11:25 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:25 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:25 [poker-bot] INFO: ============================================================
+13:11:25 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:25 [poker-bot] INFO: ============================================================
+13:11:25 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=7/50). Restarting in 5s...
+13:11:30 [poker-bot] INFO: ============================================================
+13:11:30 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:30 [poker-bot] INFO: Mode: playground
+13:11:30 [poker-bot] INFO: ============================================================
+13:11:30 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:30 [poker-bot] WARNING: Introspection returned status 404
+13:11:30 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:30 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:30 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:30 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:32 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:32 [poker-bot] INFO: State file synced — entering main loop
+13:11:32 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:32 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:32 [poker-bot] INFO: ============================================================
+13:11:32 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:32 [poker-bot] INFO: ============================================================
+13:11:32 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=8/50). Restarting in 5s...
+13:11:37 [poker-bot] INFO: ============================================================
+13:11:37 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:37 [poker-bot] INFO: Mode: playground
+13:11:37 [poker-bot] INFO: ============================================================
+13:11:37 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:38 [poker-bot] WARNING: Introspection returned status 404
+13:11:38 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:38 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:38 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:38 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:39 [poker-bot] INFO: State file synced — entering main loop
+13:11:39 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:39 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:39 [poker-bot] INFO: ============================================================
+13:11:39 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:39 [poker-bot] INFO: ============================================================
+13:11:39 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=9/50). Restarting in 5s...
+13:11:44 [poker-bot] INFO: ============================================================
+13:11:44 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:44 [poker-bot] INFO: Mode: playground
+13:11:44 [poker-bot] INFO: ============================================================
+13:11:44 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:44 [poker-bot] WARNING: Introspection returned status 404
+13:11:44 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:44 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:44 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:44 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:44 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:44 [poker-bot] INFO: State file synced — entering main loop
+13:11:44 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:44 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:44 [poker-bot] INFO: ============================================================
+13:11:44 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:44 [poker-bot] INFO: ============================================================
+13:11:44 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=10/50). Restarting in 5s...
+13:11:49 [poker-bot] INFO: ============================================================
+13:11:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:49 [poker-bot] INFO: Mode: playground
+13:11:49 [poker-bot] INFO: ============================================================
+13:11:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:49 [poker-bot] WARNING: Introspection returned status 404
+13:11:49 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:49 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:49 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:49 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:50 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:50 [poker-bot] INFO: State file synced — entering main loop
+13:11:50 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:50 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:50 [poker-bot] INFO: ============================================================
+13:11:50 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:50 [poker-bot] INFO: ============================================================
+13:11:50 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=11/50). Restarting in 5s...
+13:11:55 [poker-bot] INFO: ============================================================
+13:11:55 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:11:55 [poker-bot] INFO: Mode: playground
+13:11:55 [poker-bot] INFO: ============================================================
+13:11:55 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:11:55 [poker-bot] WARNING: Introspection returned status 404
+13:11:55 [poker-bot] INFO: State loaded: 0 hands completed
+13:11:55 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:11:55 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:11:55 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:11:55 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:11:55 [poker-bot] INFO: State file synced — entering main loop
+13:11:55 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:11:55 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:11:55 [poker-bot] INFO: ============================================================
+13:11:55 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:11:55 [poker-bot] INFO: ============================================================
+13:11:55 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=12/50). Restarting in 5s...
+13:12:00 [poker-bot] INFO: ============================================================
+13:12:00 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:00 [poker-bot] INFO: Mode: playground
+13:12:00 [poker-bot] INFO: ============================================================
+13:12:00 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:00 [poker-bot] WARNING: Introspection returned status 404
+13:12:00 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:01 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:01 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:01 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:01 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:01 [poker-bot] INFO: State file synced — entering main loop
+13:12:01 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:01 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:01 [poker-bot] INFO: ============================================================
+13:12:01 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:01 [poker-bot] INFO: ============================================================
+13:12:01 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=13/50). Restarting in 5s...
+13:12:06 [poker-bot] INFO: ============================================================
+13:12:06 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:06 [poker-bot] INFO: Mode: playground
+13:12:06 [poker-bot] INFO: ============================================================
+13:12:06 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:06 [poker-bot] WARNING: Introspection returned status 404
+13:12:06 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:06 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:06 [poker-bot] INFO: State file synced — entering main loop
+13:12:06 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:06 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:06 [poker-bot] INFO: ============================================================
+13:12:06 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:06 [poker-bot] INFO: ============================================================
+13:12:06 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=14/50). Restarting in 5s...
+13:12:11 [poker-bot] INFO: ============================================================
+13:12:11 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:11 [poker-bot] INFO: Mode: playground
+13:12:11 [poker-bot] INFO: ============================================================
+13:12:11 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:13 [poker-bot] WARNING: Introspection returned status 404
+13:12:13 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:13 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:13 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:13 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:14 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:14 [poker-bot] INFO: State file synced — entering main loop
+13:12:14 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:14 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:14 [poker-bot] INFO: ============================================================
+13:12:14 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:14 [poker-bot] INFO: ============================================================
+13:12:14 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=15/50). Restarting in 5s...
+13:12:19 [poker-bot] INFO: ============================================================
+13:12:19 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:19 [poker-bot] INFO: Mode: playground
+13:12:19 [poker-bot] INFO: ============================================================
+13:12:19 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:19 [poker-bot] WARNING: Introspection returned status 404
+13:12:19 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:19 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:19 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:19 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:19 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:19 [poker-bot] INFO: State file synced — entering main loop
+13:12:19 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:19 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:19 [poker-bot] INFO: ============================================================
+13:12:19 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:19 [poker-bot] INFO: ============================================================
+13:12:19 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=16/50). Restarting in 5s...
+13:12:24 [poker-bot] INFO: ============================================================
+13:12:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:24 [poker-bot] INFO: Mode: playground
+13:12:24 [poker-bot] INFO: ============================================================
+13:12:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:25 [poker-bot] WARNING: Introspection returned status 404
+13:12:25 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:25 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:25 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:25 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:25 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:25 [poker-bot] INFO: State file synced — entering main loop
+13:12:25 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:25 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:25 [poker-bot] INFO: ============================================================
+13:12:25 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:25 [poker-bot] INFO: ============================================================
+13:12:25 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=17/50). Restarting in 5s...
+13:12:30 [poker-bot] INFO: ============================================================
+13:12:30 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:30 [poker-bot] INFO: Mode: playground
+13:12:30 [poker-bot] INFO: ============================================================
+13:12:30 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:30 [poker-bot] WARNING: Introspection returned status 404
+13:12:30 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:30 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:30 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:30 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:30 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:30 [poker-bot] INFO: State file synced — entering main loop
+13:12:30 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:30 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:30 [poker-bot] INFO: ============================================================
+13:12:30 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:30 [poker-bot] INFO: ============================================================
+13:12:30 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=18/50). Restarting in 5s...
+13:12:35 [poker-bot] INFO: ============================================================
+13:12:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:35 [poker-bot] INFO: Mode: playground
+13:12:35 [poker-bot] INFO: ============================================================
+13:12:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:36 [poker-bot] WARNING: Introspection returned status 404
+13:12:36 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:36 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:36 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:36 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:36 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:36 [poker-bot] INFO: State file synced — entering main loop
+13:12:36 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:36 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:36 [poker-bot] INFO: ============================================================
+13:12:36 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:36 [poker-bot] INFO: ============================================================
+13:12:36 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=19/50). Restarting in 5s...
+13:12:41 [poker-bot] INFO: ============================================================
+13:12:41 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:41 [poker-bot] INFO: Mode: playground
+13:12:41 [poker-bot] INFO: ============================================================
+13:12:41 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:42 [poker-bot] WARNING: Introspection returned status 404
+13:12:42 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+13:12:42 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260610T131242.json
+13:12:42 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:42 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:42 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:42 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:42 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:42 [poker-bot] INFO: State file synced — entering main loop
+13:12:42 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:42 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:42 [poker-bot] INFO: ============================================================
+13:12:42 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:42 [poker-bot] INFO: ============================================================
+13:12:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=20/50). Restarting in 5s...
+13:12:47 [poker-bot] INFO: ============================================================
+13:12:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:47 [poker-bot] INFO: Mode: playground
+13:12:47 [poker-bot] INFO: ============================================================
+13:12:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:47 [poker-bot] WARNING: Introspection returned status 404
+13:12:47 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:47 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:47 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:47 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:48 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:48 [poker-bot] INFO: State file synced — entering main loop
+13:12:48 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:48 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:48 [poker-bot] INFO: ============================================================
+13:12:48 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:48 [poker-bot] INFO: ============================================================
+13:12:48 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=21/50). Restarting in 5s...
+13:12:53 [poker-bot] INFO: ============================================================
+13:12:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:53 [poker-bot] INFO: Mode: playground
+13:12:53 [poker-bot] INFO: ============================================================
+13:12:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:53 [poker-bot] WARNING: Introspection returned status 404
+13:12:53 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:53 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:53 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:53 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:12:54 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:12:54 [poker-bot] INFO: State file synced — entering main loop
+13:12:54 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:12:54 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:12:54 [poker-bot] INFO: ============================================================
+13:12:54 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:12:54 [poker-bot] INFO: ============================================================
+13:12:54 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=22/50). Restarting in 5s...
+13:12:59 [poker-bot] INFO: ============================================================
+13:12:59 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:12:59 [poker-bot] INFO: Mode: playground
+13:12:59 [poker-bot] INFO: ============================================================
+13:12:59 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:12:59 [poker-bot] WARNING: Introspection returned status 404
+13:12:59 [poker-bot] INFO: State loaded: 0 hands completed
+13:12:59 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:12:59 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:12:59 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:00 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:00 [poker-bot] INFO: State file synced — entering main loop
+13:13:00 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:00 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:00 [poker-bot] INFO: ============================================================
+13:13:00 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:00 [poker-bot] INFO: ============================================================
+13:13:00 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=23/50). Restarting in 5s...
+13:13:05 [poker-bot] INFO: ============================================================
+13:13:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:05 [poker-bot] INFO: Mode: playground
+13:13:05 [poker-bot] INFO: ============================================================
+13:13:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:05 [poker-bot] WARNING: Introspection returned status 404
+13:13:05 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:05 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:05 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:05 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:18 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:18 [poker-bot] INFO: State file synced — entering main loop
+13:13:18 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:18 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:18 [poker-bot] INFO: ============================================================
+13:13:18 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:18 [poker-bot] INFO: ============================================================
+13:13:18 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=24/50). Restarting in 5s...
+13:13:23 [poker-bot] INFO: ============================================================
+13:13:23 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:23 [poker-bot] INFO: Mode: playground
+13:13:23 [poker-bot] INFO: ============================================================
+13:13:23 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:23 [poker-bot] WARNING: Introspection returned status 404
+13:13:23 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:24 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:24 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:24 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:24 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:24 [poker-bot] INFO: State file synced — entering main loop
+13:13:24 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:24 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:24 [poker-bot] INFO: ============================================================
+13:13:24 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:24 [poker-bot] INFO: ============================================================
+13:13:24 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=25/50). Restarting in 5s...
+13:13:29 [poker-bot] INFO: ============================================================
+13:13:29 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:29 [poker-bot] INFO: Mode: playground
+13:13:29 [poker-bot] INFO: ============================================================
+13:13:29 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:29 [poker-bot] WARNING: Introspection returned status 404
+13:13:29 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:30 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:30 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:30 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:30 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:30 [poker-bot] INFO: State file synced — entering main loop
+13:13:30 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:30 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:30 [poker-bot] INFO: ============================================================
+13:13:30 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:30 [poker-bot] INFO: ============================================================
+13:13:30 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=26/50). Restarting in 5s...
+13:13:35 [poker-bot] INFO: ============================================================
+13:13:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:35 [poker-bot] INFO: Mode: playground
+13:13:35 [poker-bot] INFO: ============================================================
+13:13:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:35 [poker-bot] WARNING: Introspection returned status 404
+13:13:35 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:35 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:35 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:35 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:36 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:36 [poker-bot] INFO: State file synced — entering main loop
+13:13:36 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:36 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:36 [poker-bot] INFO: ============================================================
+13:13:36 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:36 [poker-bot] INFO: ============================================================
+13:13:36 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=27/50). Restarting in 5s...
+13:13:41 [poker-bot] INFO: ============================================================
+13:13:41 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:41 [poker-bot] INFO: Mode: playground
+13:13:41 [poker-bot] INFO: ============================================================
+13:13:41 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:41 [poker-bot] WARNING: Introspection returned status 404
+13:13:41 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:41 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:41 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:41 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:42 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:42 [poker-bot] INFO: State file synced — entering main loop
+13:13:42 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:42 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:42 [poker-bot] INFO: ============================================================
+13:13:42 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:42 [poker-bot] INFO: ============================================================
+13:13:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=28/50). Restarting in 5s...
+13:13:47 [poker-bot] INFO: ============================================================
+13:13:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:47 [poker-bot] INFO: Mode: playground
+13:13:47 [poker-bot] INFO: ============================================================
+13:13:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:47 [poker-bot] WARNING: Introspection returned status 404
+13:13:47 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:47 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:47 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:47 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:47 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:47 [poker-bot] INFO: State file synced — entering main loop
+13:13:47 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:47 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:47 [poker-bot] INFO: ============================================================
+13:13:47 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:47 [poker-bot] INFO: ============================================================
+13:13:47 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=29/50). Restarting in 5s...
+13:13:52 [poker-bot] INFO: ============================================================
+13:13:52 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:52 [poker-bot] INFO: Mode: playground
+13:13:52 [poker-bot] INFO: ============================================================
+13:13:52 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:52 [poker-bot] WARNING: Introspection returned status 404
+13:13:52 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:52 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:52 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:52 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:53 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:53 [poker-bot] INFO: State file synced — entering main loop
+13:13:53 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:53 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:53 [poker-bot] INFO: ============================================================
+13:13:53 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:53 [poker-bot] INFO: ============================================================
+13:13:53 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=30/50). Restarting in 5s...
+13:13:58 [poker-bot] INFO: ============================================================
+13:13:58 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:13:58 [poker-bot] INFO: Mode: playground
+13:13:58 [poker-bot] INFO: ============================================================
+13:13:58 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:13:58 [poker-bot] WARNING: Introspection returned status 404
+13:13:58 [poker-bot] INFO: State loaded: 0 hands completed
+13:13:58 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:13:58 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:13:58 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:13:58 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:13:58 [poker-bot] INFO: State file synced — entering main loop
+13:13:58 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:13:58 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:13:58 [poker-bot] INFO: ============================================================
+13:13:58 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:13:58 [poker-bot] INFO: ============================================================
+13:13:58 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=31/50). Restarting in 5s...
+13:14:03 [poker-bot] INFO: ============================================================
+13:14:03 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:03 [poker-bot] INFO: Mode: playground
+13:14:03 [poker-bot] INFO: ============================================================
+13:14:03 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:04 [poker-bot] WARNING: Introspection returned status 404
+13:14:04 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:04 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:04 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:04 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:04 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:04 [poker-bot] INFO: State file synced — entering main loop
+13:14:04 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:04 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:04 [poker-bot] INFO: ============================================================
+13:14:04 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:04 [poker-bot] INFO: ============================================================
+13:14:04 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=32/50). Restarting in 5s...
+13:14:09 [poker-bot] INFO: ============================================================
+13:14:09 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:09 [poker-bot] INFO: Mode: playground
+13:14:09 [poker-bot] INFO: ============================================================
+13:14:09 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:09 [poker-bot] WARNING: Introspection returned status 404
+13:14:09 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:09 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:09 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:09 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:10 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:10 [poker-bot] INFO: State file synced — entering main loop
+13:14:10 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:10 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:10 [poker-bot] INFO: ============================================================
+13:14:10 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:10 [poker-bot] INFO: ============================================================
+13:14:10 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=33/50). Restarting in 5s...
+13:14:15 [poker-bot] INFO: ============================================================
+13:14:15 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:15 [poker-bot] INFO: Mode: playground
+13:14:15 [poker-bot] INFO: ============================================================
+13:14:15 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:15 [poker-bot] WARNING: Introspection returned status 404
+13:14:15 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:16 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:16 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:16 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:17 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:17 [poker-bot] INFO: State file synced — entering main loop
+13:14:17 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:17 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:17 [poker-bot] INFO: ============================================================
+13:14:17 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:17 [poker-bot] INFO: ============================================================
+13:14:17 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=34/50). Restarting in 5s...
+13:14:22 [poker-bot] INFO: ============================================================
+13:14:22 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:22 [poker-bot] INFO: Mode: playground
+13:14:22 [poker-bot] INFO: ============================================================
+13:14:22 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:22 [poker-bot] WARNING: Introspection returned status 404
+13:14:22 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:24 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:24 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:24 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:24 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:24 [poker-bot] INFO: State file synced — entering main loop
+13:14:24 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:24 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:24 [poker-bot] INFO: ============================================================
+13:14:24 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:24 [poker-bot] INFO: ============================================================
+13:14:24 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=35/50). Restarting in 5s...
+13:14:29 [poker-bot] INFO: ============================================================
+13:14:29 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:29 [poker-bot] INFO: Mode: playground
+13:14:29 [poker-bot] INFO: ============================================================
+13:14:29 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:29 [poker-bot] WARNING: Introspection returned status 404
+13:14:29 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:30 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:30 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:30 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:30 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:30 [poker-bot] INFO: State file synced — entering main loop
+13:14:30 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:30 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:30 [poker-bot] INFO: ============================================================
+13:14:30 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:30 [poker-bot] INFO: ============================================================
+13:14:30 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=36/50). Restarting in 5s...
+13:14:35 [poker-bot] INFO: ============================================================
+13:14:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:35 [poker-bot] INFO: Mode: playground
+13:14:35 [poker-bot] INFO: ============================================================
+13:14:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:35 [poker-bot] WARNING: Introspection returned status 404
+13:14:35 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:35 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:35 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:35 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:35 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:35 [poker-bot] INFO: State file synced — entering main loop
+13:14:35 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:35 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:35 [poker-bot] INFO: ============================================================
+13:14:35 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:35 [poker-bot] INFO: ============================================================
+13:14:35 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=37/50). Restarting in 5s...
+13:14:40 [poker-bot] INFO: ============================================================
+13:14:40 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:40 [poker-bot] INFO: Mode: playground
+13:14:40 [poker-bot] INFO: ============================================================
+13:14:40 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:41 [poker-bot] WARNING: Introspection returned status 404
+13:14:41 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:42 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:42 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:42 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:43 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:43 [poker-bot] INFO: State file synced — entering main loop
+13:14:43 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:43 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:43 [poker-bot] INFO: ============================================================
+13:14:43 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:43 [poker-bot] INFO: ============================================================
+13:14:43 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=38/50). Restarting in 5s...
+13:14:48 [poker-bot] INFO: ============================================================
+13:14:48 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:48 [poker-bot] INFO: Mode: playground
+13:14:48 [poker-bot] INFO: ============================================================
+13:14:48 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:48 [poker-bot] WARNING: Introspection returned status 404
+13:14:48 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:49 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:49 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:49 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:49 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:49 [poker-bot] INFO: State file synced — entering main loop
+13:14:49 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:49 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:49 [poker-bot] INFO: ============================================================
+13:14:49 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:49 [poker-bot] INFO: ============================================================
+13:14:49 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=39/50). Restarting in 5s...
+13:14:54 [poker-bot] INFO: ============================================================
+13:14:54 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:14:54 [poker-bot] INFO: Mode: playground
+13:14:54 [poker-bot] INFO: ============================================================
+13:14:54 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:14:55 [poker-bot] WARNING: Introspection returned status 404
+13:14:55 [poker-bot] INFO: State loaded: 0 hands completed
+13:14:55 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:14:55 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:14:55 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:14:56 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:14:56 [poker-bot] INFO: State file synced — entering main loop
+13:14:56 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:14:56 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:14:56 [poker-bot] INFO: ============================================================
+13:14:56 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:14:56 [poker-bot] INFO: ============================================================
+13:14:56 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=40/50). Restarting in 5s...
+13:15:01 [poker-bot] INFO: ============================================================
+13:15:01 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:01 [poker-bot] INFO: Mode: playground
+13:15:01 [poker-bot] INFO: ============================================================
+13:15:01 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:01 [poker-bot] WARNING: Introspection returned status 404
+13:15:01 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:04 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:04 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:04 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:04 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:04 [poker-bot] INFO: State file synced — entering main loop
+13:15:04 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:04 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:04 [poker-bot] INFO: ============================================================
+13:15:04 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:04 [poker-bot] INFO: ============================================================
+13:15:04 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=41/50). Restarting in 5s...
+13:15:09 [poker-bot] INFO: ============================================================
+13:15:09 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:09 [poker-bot] INFO: Mode: playground
+13:15:09 [poker-bot] INFO: ============================================================
+13:15:09 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:09 [poker-bot] WARNING: Introspection returned status 404
+13:15:09 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:09 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:09 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:09 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:09 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:09 [poker-bot] INFO: State file synced — entering main loop
+13:15:09 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:09 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:09 [poker-bot] INFO: ============================================================
+13:15:09 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:09 [poker-bot] INFO: ============================================================
+13:15:09 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=42/50). Restarting in 5s...
+13:15:14 [poker-bot] INFO: ============================================================
+13:15:14 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:14 [poker-bot] INFO: Mode: playground
+13:15:14 [poker-bot] INFO: ============================================================
+13:15:14 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:15 [poker-bot] WARNING: Introspection returned status 404
+13:15:15 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:15 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:15 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:15 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:15 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:15 [poker-bot] INFO: State file synced — entering main loop
+13:15:15 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:15 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:15 [poker-bot] INFO: ============================================================
+13:15:15 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:15 [poker-bot] INFO: ============================================================
+13:15:15 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=43/50). Restarting in 5s...
+13:15:20 [poker-bot] INFO: ============================================================
+13:15:20 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:20 [poker-bot] INFO: Mode: playground
+13:15:20 [poker-bot] INFO: ============================================================
+13:15:20 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:26 [poker-bot] WARNING: Introspection returned status 404
+13:15:26 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:26 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:26 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:26 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:27 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:27 [poker-bot] INFO: State file synced — entering main loop
+13:15:27 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:27 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:27 [poker-bot] INFO: ============================================================
+13:15:27 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:27 [poker-bot] INFO: ============================================================
+13:15:27 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=44/50). Restarting in 5s...
+13:15:32 [poker-bot] INFO: ============================================================
+13:15:32 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:32 [poker-bot] INFO: Mode: playground
+13:15:32 [poker-bot] INFO: ============================================================
+13:15:32 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:32 [poker-bot] WARNING: Introspection returned status 404
+13:15:32 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:32 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:32 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:32 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:32 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:32 [poker-bot] INFO: State file synced — entering main loop
+13:15:32 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:32 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:32 [poker-bot] INFO: ============================================================
+13:15:32 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:32 [poker-bot] INFO: ============================================================
+13:15:32 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=45/50). Restarting in 5s...
+13:15:37 [poker-bot] INFO: ============================================================
+13:15:37 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:37 [poker-bot] INFO: Mode: playground
+13:15:37 [poker-bot] INFO: ============================================================
+13:15:37 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:38 [poker-bot] WARNING: Introspection returned status 404
+13:15:38 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:38 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:38 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:38 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:38 [poker-bot] INFO: State file synced — entering main loop
+13:15:38 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:38 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:38 [poker-bot] INFO: ============================================================
+13:15:38 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:38 [poker-bot] INFO: ============================================================
+13:15:38 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=46/50). Restarting in 5s...
+13:15:43 [poker-bot] INFO: ============================================================
+13:15:43 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:43 [poker-bot] INFO: Mode: playground
+13:15:43 [poker-bot] INFO: ============================================================
+13:15:43 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:43 [poker-bot] WARNING: Introspection returned status 404
+13:15:43 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:43 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:43 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:43 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:44 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:44 [poker-bot] INFO: State file synced — entering main loop
+13:15:44 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:44 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:44 [poker-bot] INFO: ============================================================
+13:15:44 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:44 [poker-bot] INFO: ============================================================
+13:15:44 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=47/50). Restarting in 5s...
+13:15:49 [poker-bot] INFO: ============================================================
+13:15:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:49 [poker-bot] INFO: Mode: playground
+13:15:49 [poker-bot] INFO: ============================================================
+13:15:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:49 [poker-bot] WARNING: Introspection returned status 404
+13:15:49 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:49 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:49 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:49 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:50 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:50 [poker-bot] INFO: State file synced — entering main loop
+13:15:50 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:50 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:50 [poker-bot] INFO: ============================================================
+13:15:50 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:50 [poker-bot] INFO: ============================================================
+13:15:50 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=48/50). Restarting in 5s...
+13:15:55 [poker-bot] INFO: ============================================================
+13:15:55 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:15:55 [poker-bot] INFO: Mode: playground
+13:15:55 [poker-bot] INFO: ============================================================
+13:15:55 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:15:55 [poker-bot] WARNING: Introspection returned status 404
+13:15:55 [poker-bot] INFO: State loaded: 0 hands completed
+13:15:56 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:15:56 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:15:56 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:15:56 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:15:56 [poker-bot] INFO: State file synced — entering main loop
+13:15:56 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:15:56 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:15:56 [poker-bot] INFO: ============================================================
+13:15:56 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:15:56 [poker-bot] INFO: ============================================================
+13:15:56 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=49/50). Restarting in 5s...
+13:16:01 [poker-bot] INFO: ============================================================
+13:16:01 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+13:16:01 [poker-bot] INFO: Mode: playground
+13:16:01 [poker-bot] INFO: ============================================================
+13:16:01 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+13:16:01 [poker-bot] WARNING: Introspection returned status 404
+13:16:01 [poker-bot] INFO: State loaded: 0 hands completed
+13:16:01 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+13:16:01 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+13:16:01 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+13:16:02 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=460, chipState=busted
+13:16:02 [poker-bot] INFO: State file synced — entering main loop
+13:16:02 [poker-bot] INFO: Bankroll protection active: start=0, stop-loss=60%, cooldown=300s
+13:16:02 [poker-bot] WARNING: 🔴 BUSTED on startup (chips=0, hands=460). Exiting for mandatory post-mortem review. NO auto-rebuy.
+13:16:02 [poker-bot] INFO: ============================================================
+13:16:02 [poker-bot] INFO: Bot finished: {"status": "busted", "chips": 0, "hands": 460, "message": "Mandatory review required before rebuy"}
+13:16:02 [poker-bot] INFO: ============================================================
+13:16:02 [poker-bot] CRITICAL: Supervisor: too many restarts (50/50). Giving up.

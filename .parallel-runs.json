@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-06-07T00:12:50.607584+00:00",
+  "num_lanes": 2,
+  "lanes": [
+    {
+      "id": 1,
+      "profile": "counter_punch",
+      "agent_name": "Steel Shark [counter-punch] 0012",
+      "agent_id": "cmq312vgu75tqi9ajt5fbm50n",
+      "match_id": "cmq312vxv75tui9ajj4s9hzt1",
+      "credentials_path": "/workspace/poker-bot/.arena-credentials.1",
+      "state_path": "/workspace/poker-bot/.arena-poker-state.1",
+      "decision_log": "/workspace/poker-bot/hand_logs/llm_decisions_counter_punch_1.jsonl",
+      "mode": "heuristic",
+      "pid": 186980,
+      "status": "running"
+    },
+    {
+      "id": 2,
+      "profile": "gto_baseline",
+      "agent_name": "Obsidian Eagle [gto-baseline] 0012",
+      "agent_id": "cmq312xrp81bf1x3n96fpj3gh",
+      "match_id": "cmq31307n13ddeoba0ja0twiv",
+      "credentials_path": "/workspace/poker-bot/.arena-credentials.2",
+      "state_path": "/workspace/poker-bot/.arena-poker-state.2",
+      "decision_log": "/workspace/poker-bot/hand_logs/llm_decisions_gto_baseline_2.jsonl",
+      "mode": "heuristic",
+      "pid": 186981,
+      "status": "running"
+    }
+  ]
+}

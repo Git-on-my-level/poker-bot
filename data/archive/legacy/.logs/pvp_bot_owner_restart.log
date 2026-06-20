@@ -1,0 +1,62 @@
+21:44:54 [poker-bot] INFO: ============================================================
+21:44:54 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+21:44:54 [poker-bot] INFO: Mode: playground
+21:44:54 [poker-bot] INFO: ============================================================
+21:44:54 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+21:44:54 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+21:44:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+21:44:54 [poker-bot] WARNING: Introspection returned status 404
+21:44:54 [poker-bot] INFO: State loaded: 0 hands completed
+21:44:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+21:44:54 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+21:44:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+21:44:55 [poker-bot] INFO: Found playground competition: cmpy2qy65002ud9ej6b7jjq0l ([Poker] Playground S1)
+21:44:55 [poker-bot] INFO: Competition ID: cmpy2qy65002ud9ej6b7jjq0l
+21:44:55 [src.strategy_profile] INFO: Loaded strategy profile vv2-pvp-tight-value from strategy_profile_pvp.yaml
+21:44:55 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+21:44:55 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+21:44:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 112
+21:44:55 [poker-bot] INFO: Already in matchmaking lobby — start polling for tables
+21:44:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:44:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:44:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:44:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:45:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:45:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:45:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:45:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:45:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:45:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:45:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:45:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:46:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:46:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:46:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:46:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:46:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:46:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 None
+21:46:55 [poker-bot] DEBUG: DEBUG submit: table=cmq4b9lyiw6c7jeokv3a9qgvf action=fold amount=None msg="that line looks value-heavy, I'm done" reason='fold: preflop too expensive to continue'
+21:46:55 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+21:46:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+21:46:56 [poker-bot] INFO: Action submitted: table=cmq4b9lyiw6c7jeokv3a9qgvf action=fold amount=None conf=0.61
+21:46:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:46:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:47:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+21:47:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmpy2qy65002ud9ej6b7jjq0l HTTP/1.1" 200 13
+21:48:05 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+21:48:13 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+21:48:13 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+21:48:13 [poker-bot] INFO: ============================================================
+21:48:13 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+21:48:13 [poker-bot] INFO: ============================================================
+21:48:13 [poker-bot] INFO: Bot exited normally (code=0). Supervisor shutting down.

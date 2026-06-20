@@ -1,0 +1,75 @@
+23:51:39 [poker-bot] INFO: ============================================================
+23:51:39 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+23:51:39 [poker-bot] INFO: Mode: playground
+23:51:39 [poker-bot] INFO: ============================================================
+23:51:39 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+23:51:39 [poker-bot] WARNING: Introspection returned status 404
+23:51:39 [poker-bot] INFO: State loaded: 0 hands completed
+23:51:40 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+23:51:40 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+23:51:40 [src.strategy_profile] INFO: Loaded strategy profile vv3-pvp-aggressive from strategy_profile_pvp_v3.yaml
+23:51:40 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+23:51:55 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 36, "total": 36, "joinedAt": 1780962715396}, "participant": {"competitionId": "cmq57o53r0bhw18g23qkydb08", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 1865, "rebuyCount": 0, "tableChips": 0, "totalChips": 1865, "chipState": 
+23:52:41 [poker-bot] INFO: Action submitted: table=cmq5v8ltmq4cctn0cfj0ecbev action=fold amount=None conf=0.62
+23:57:03 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+23:57:03 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+23:57:50 [poker-bot] INFO: Action submitted: table=cmq5vf1jar431tn0c2p4q8hew action=fold amount=None conf=0.65
+00:02:09 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:02:09 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:02:55 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=call amount=None conf=0.44
+00:03:04 [src.postflop] INFO: V10-DBG: street=flop num_players=4 is_wet=False strength=WEAK bluff_base_prob=0.000 bluff_triggered=False
+00:03:04 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.237
+00:03:04 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=check amount=None conf=0.75
+00:03:21 [src.postflop] INFO: V10-DBG: street=flop num_players=4 is_wet=False strength=WEAK bluff_base_prob=0.000 bluff_triggered=False
+00:03:21 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.247
+00:03:21 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=call amount=None conf=0.40
+00:03:30 [src.postflop] INFO: V10-DBG: street=turn num_players=4 is_wet=False strength=WEAK bluff_base_prob=0.000 bluff_triggered=False
+00:03:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.157
+00:03:30 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=check amount=None conf=0.75
+00:03:39 [poker-bot] WARNING: CHIP AUDIT: 1863 stuck on table, 0 bankroll (total=1863). Known quirk — no client-side fix. Continuing to poll.
+00:03:47 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.280 bluff_triggered=True
+00:03:47 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.528
+00:03:47 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=call amount=None conf=0.42
+00:03:49 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.315 bluff_triggered=True
+00:03:49 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (WEAK hand, checked-to)
+00:03:49 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=WEAK ehs=0.461
+00:03:50 [poker-bot] INFO: Action submitted: table=cmq5vlgv3rsmetn0cvwce6gud action=bet amount=184 conf=0.70
+00:08:09 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:08:09 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:08:39 [poker-bot] INFO: Action submitted: table=cmq5vt6cvsoq1tn0ca3v4ob2c action=raise amount=5 conf=0.87
+00:10:13 [poker-bot] WARNING: CHIP AUDIT: 1607 stuck on table, 0 bankroll (total=1607). Known quirk — no client-side fix. Continuing to poll.
+00:12:36 [poker-bot] INFO: Action submitted: table=cmq5vt6cvsoq1tn0ca3v4ob2c action=fold amount=None conf=0.77
+00:17:02 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:17:02 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:17:35 [poker-bot] WARNING: CHIP AUDIT: 1602 stuck on table, 0 bankroll (total=1602). Known quirk — no client-side fix. Continuing to poll.
+00:17:50 [poker-bot] INFO: Action submitted: table=cmq5w4rpcu5eftn0cmxtv0lg5 action=raise amount=6 conf=0.91
+00:19:39 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.753
+00:19:39 [poker-bot] INFO: Action submitted: table=cmq5w4rpcu5eftn0cmxtv0lg5 action=bet amount=18 conf=0.85
+00:24:10 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:24:10 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:24:41 [poker-bot] INFO: Action submitted: table=cmq5wdr1wvb74tn0c7whz585i action=fold amount=None conf=0.81
+00:29:01 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:29:01 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:29:31 [poker-bot] INFO: Action submitted: table=cmq5wk6s2w303tn0c0p6tikg3 action=fold amount=None conf=0.62
+00:31:08 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=35)")': /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08
+00:34:51 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+00:34:52 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+00:35:38 [poker-bot] INFO: Action submitted: table=cmq5wrwcpwy0htn0cg33daeud action=raise amount=4 conf=0.73
+00:35:47 [poker-bot] INFO: Action submitted: table=cmq5wrwcpwy0htn0cg33daeud action=fold amount=None conf=0.63
+00:39:53 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+00:40:00 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+00:40:00 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+00:40:00 [poker-bot] INFO: ============================================================
+00:40:00 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+00:40:00 [poker-bot] INFO: ============================================================
+00:40:00 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+00:40:05 [poker-bot] INFO: ============================================================
+00:40:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+00:40:05 [poker-bot] INFO: Mode: playground
+00:40:05 [poker-bot] INFO: ============================================================
+00:40:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+00:40:06 [poker-bot] WARNING: Introspection returned status 404
+00:40:06 [poker-bot] INFO: State loaded: 0 hands completed
+00:40:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+00:40:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+00:40:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh

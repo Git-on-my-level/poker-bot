@@ -1,0 +1,178 @@
+---
+Time: 2026-06-09 01:02:50 UTC
+Reason: V18 — infra v2.0 clean restart
+Old PIDs: none
+New PID: 233537
+In-hand: false
+Chips: 2822 → 2822
+Log: /workspace/poker-bot/data/logs/bot_20260609_010244.log
+Profile: strategy_profile_pvp_v3.yaml
+---
+Time: 2026-06-09 05:13:22 UTC
+Reason: state-sync fix: API ground truth every 5min to prevent stale cache drift
+Old PIDs: 233537
+New PID: 236244
+In-hand: false
+Chips: 1756 → 1756
+Log: /workspace/poker-bot/data/logs/bot_20260609_051316.log
+Profile: strategy_profile_pvp_v3.yaml
+---
+Time: 2026-06-09 05:19:13 UTC
+Reason: v3 supervisor: auto-restart + state wipe + log rotation + startup API sync
+Old PIDs: 236244
+New PID: 236773
+In-hand: false
+Chips: 1756 → 1756
+Log: /workspace/poker-bot/data/logs/bot_20260609_051907.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 05:20:37 UTC
+Reason: v3 supervisor fix: polling wait instead of broken wait()
+Old PIDs: none
+New PID: 237130
+In-hand: false
+Chips: 1756 → 1756
+Log: /workspace/poker-bot/data/logs/bot_20260609_052030.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 06:04:51 UTC
+Reason: stuck-chip recovery: detect server self-correct + faster retry (60 vs 180 cycles)
+Old PIDs: none
+New PID: 237961
+In-hand: false
+Chips: 1755 → 1755
+Log: /workspace/poker-bot/data/logs/bot_20260609_060445.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 06:15:58 UTC
+Reason: uptime tracking + self-improve engine: heartbeat every 60s, auto-diagnose + fix when <90% uptime
+Old PIDs: none
+New PID: 245174
+In-hand: false
+Chips: 1744 → 1744
+Log: /workspace/poker-bot/data/logs/bot_20260609_061551.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 14:57:44 UTC
+Reason: self_improve: process was down
+Old PIDs: 250978 251027
+New PID: 251355
+In-hand: false
+Chips: 0 → 0
+Log: /workspace/poker-bot/data/logs/bot_20260609_145737.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 14:59:55 UTC
+Reason: health-monitor: process down + stale lock cleanup
+Old PIDs: 251355
+New PID: 251634
+In-hand: false
+Chips: 0 → 0
+Log: /workspace/poker-bot/data/logs/bot_20260609_145949.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 15:11:05 UTC
+Reason: v4: auto-rebuy on bust + supervisor bust-detection + self_improve busted-fix
+Old PIDs: none
+New PID: 252186
+In-hand: false
+Chips: 1000 → 1000
+Log: /workspace/poker-bot/data/logs/bot_20260609_151059.log
+Profile: strategy_profile_pvp_v3.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 15:38:45 UTC
+Reason: V4 disciplined profile + bankroll protection + optimizer
+Old PIDs: none
+New PID: 253281
+In-hand: false
+Chips: 893 → 893
+Log: /workspace/poker-bot/data/logs/bot_20260609_153838.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 15:44:20 UTC
+Reason: V4: disciplined + bankroll protection + optimizer
+Old PIDs: none
+New PID: 253716
+In-hand: false
+Chips: 891 → 891
+Log: /workspace/poker-bot/data/logs/bot_20260609_154413.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 15:45:43 UTC
+Reason: V4: disciplined + bankroll protection + optimizer (fix round 2)
+Old PIDs: none
+New PID: 253942
+In-hand: false
+Chips: 891 → 891
+Log: /workspace/poker-bot/data/logs/bot_20260609_154537.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-09 16:18:42 UTC
+Reason: V4: disciplined + bankroll protection + optimizer (clean restart)
+Old PIDs: none
+New PID: 255485
+In-hand: false
+Chips: 880 → 880
+Log: /workspace/poker-bot/data/logs/bot_20260609_161835.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-10 16:08:50 UTC
+Reason: Restart: bet sizing floor fix + rebuy
+Old PIDs: 288523
+New PID: 288869
+In-hand: false
+Chips: 1000 → 1000
+Log: /workspace/poker-bot/data/logs/bot_20260610_160827.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-10 16:14:12 UTC
+Reason: Restart v2: sizing fix + clean state
+Old PIDs: none
+New PID: 289120
+In-hand: false
+Chips: 1000 → 1000
+Log: /workspace/poker-bot/data/logs/bot_20260610_161347.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-10 16:20:40 UTC
+Reason: Restart v3: sizing floor fix + clean state + rebuy
+Old PIDs: none
+New PID: 289687
+In-hand: false
+Chips: 994 → 994
+Log: /workspace/poker-bot/data/logs/bot_20260610_162017.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-10 16:24:51 UTC
+Reason: Restart v4: ghost table fix + sizing floor
+Old PIDs: none
+New PID: 290014
+In-hand: false
+Chips: 992 → 992
+Log: /workspace/poker-bot/data/logs/bot_20260610_162426.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)
+---
+Time: 2026-06-10 16:34:08 UTC
+Reason: Final deploy: sizing floor + ghost table fix + postflop import fix
+Old PIDs: none
+New PID: 290460
+In-hand: false
+Chips: 987 → 987
+Log: /workspace/poker-bot/data/logs/bot_20260610_163345.log
+Profile: strategy_profile_pvp_v4.yaml
+Supervisor: yes (auto-restart enabled)

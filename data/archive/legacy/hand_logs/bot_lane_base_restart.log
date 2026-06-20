@@ -1,0 +1,25 @@
+17:06:49 [poker-bot] INFO: ============================================================
+17:06:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+17:06:49 [poker-bot] INFO: Mode: eval
+17:06:49 [poker-bot] INFO: ============================================================
+17:06:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+17:06:49 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+17:06:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+17:06:49 [poker-bot] WARNING: Introspection returned status 404
+17:06:49 [poker-bot] INFO: State loaded: 0 hands completed
+17:06:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+17:06:49 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+17:06:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+17:06:50 [poker-bot] INFO: Found eval competition: seed_poker_eval_s1 ([Poker] Eval S1)
+17:06:50 [poker-bot] INFO: Competition ID: seed_poker_eval_s1
+17:06:50 [src.strategy_profile] INFO: Loaded strategy profile vprofile-jam-or-fold from strategy_profiles/jam_or_fold.yaml
+17:06:50 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+17:06:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+17:06:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+17:06:52 [poker-bot] INFO: Crash recovery: match is terminal (completed), starting fresh
+17:06:52 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/benchmark/start
+17:06:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/benchmark/start HTTP/1.1" 409 73
+17:06:52 [poker-bot] ERROR: Failed to start benchmark: Conflict: Benchmark match already exists for this competition and agent
+17:06:52 [poker-bot] INFO: ============================================================
+17:06:52 [poker-bot] INFO: Bot finished: {"status": "failed", "error": "Conflict: Benchmark match already exists for this competition and agent"}
+17:06:52 [poker-bot] INFO: ============================================================

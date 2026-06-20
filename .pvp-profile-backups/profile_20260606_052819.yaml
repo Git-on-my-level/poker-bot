@@ -1,0 +1,261 @@
+# strategy_profile_pvp.yaml — PVP-optimized for Playground S1
+# 
+# KEY DIFFERENCE from strategy_profile.yaml (Eval/ultra-station):
+# Eval = crush calling stations (95% VPIP, call down light)
+# PVP  = exploit folding opponents (35% VPIP, raise for value + fold equity)
+#
+# Target stats vs PVP opponents:
+#   VPIP: 30-40% (tight, selective)
+#   AF:  1.0-1.5 (aggressive when in pots)
+#   WTSD: 35-42% (showdown discipline)
+#   3Bet: 6-10% (selective)
+
+version: "v1-pvp-tight-aggressive"
+description: "PVP-OPTIMIZED: Tight preflop, aggressive postflop, showdown discipline"
+
+# ---------------------------------------------------------------------------
+# Equity thresholds
+# ---------------------------------------------------------------------------
+equity:
+  mc_simulations: 300
+  mc_min_simulations: 50
+  all_in_threshold: 0.82
+  jam_threshold_spr3: 0.40          # Slightly tighter than eval
+  jam_threshold_spr2: 0.55
+  value_bet_threshold: 0.50         # Higher than eval (0.45) — value bet stronger hands
+  call_threshold: 0.25             # MUCH higher than eval (0.08) — stop calling garbage
+  bluff_threshold: 0.15             # Similar to eval but context matters more
+  min_bluff_freq: 0.06
+  premium_equity_override: 0.85
+  strong_equity_override: 0.75
+  weak_equity_floor: 0.25           # Higher floor — give up on truly weak hands
+  air_to_weak_threshold: 0.45
+
+# ---------------------------------------------------------------------------
+# Preflop — TIGHT for PVP
+# ---------------------------------------------------------------------------
+preflop:
+  vpip_target_station: 0.35         # KEY CHANGE: was 0.95 — play only 35% of hands
+  vpip_target_tag: 0.32
+  vpip_target_rock: 0.28
+  open_all_pairs: true              # Open 22+ from every position
+  open_suited_aces: true            # A2s+ (suited aces have good playability)
+  open_suited_connectors_ip: false  # Don't auto-open suited connectors (too marginal in PVP)
+
+  # Open-raise sizes by position (in big blinds)
+  open_sizes:
+    UTG: 3.0
+    MP: 2.75
+    CO: 2.5
+    BTN: 2.2
+    SB: 2.5
+    BB: 0
+
+  3bet_multiplier_station: 3.0      # Standard sizing (was 4.5x vs stations)
+  3bet_multiplier_standard: 2.5     # Smaller 3-bets (less bloating)
+  iso_raise_per_limper: 2.0          # Smaller isolations
+
+  threebet_multiplier: 2.5           # 2.5x (was 4x) — smaller raises
+  fourbet_multiplier: 2.2
+
+  limper_add_bb: 1.5                # Less per limper
+
+  short_stack_threshold: 20
+  deep_stack_threshold: 50
+  short_stack_max_group: 4
+  deep_stack_max_group: 5            # Tighter group selection
+
+# ---------------------------------------------------------------------------
+# Postflop — Aggressive with discipline
+# ---------------------------------------------------------------------------
+postflop:
+  cbet_freq:
+    dry_board_range_advantage: 0.70   # High c-bet on dry boards
+    dry_board_no_advantage: 0.50
+    wet_board: 0.35                    # Lower c-bet on wet boards (more check-backs)
+    dry: 0.65
+    wet: 0.40
+
+  jam_spr_threshold: 3.5              # Enter jam mode at lower SPR
+  # Bet sizing as fraction of pot
+  sizing:
+    value_station: [0.60, 0.80, 1.0]   # Smaller value bets (opponents can fold!)
+    value_standard: [0.50, 0.70, 0.90]
+    bluff: [0.40, 0.60]               # Bigger bluffs (need fold equity)
+    river_overbet_station: [0.80, 1.0, 1.25]
+    river_thin_value: [0.20, 0.30]     # Less thin value betting
+    showdown_value: [0.20, 0.28]
+    jam_spr_threshold: 3.5
+    # Bluff / c-bet sizing modifiers
+    bluff_frac: 0.40                   # Bigger bluffs for fold equity
+    cbet_dry_advantage: 0.70
+    cbet_wet: 0.60
+    cbet_dry: 0.60
+    value_strong_flop: 0.70
+    value_flop: 0.60
+    other_flop: 0.45
+    river_overbet_max: 2.0
+    turn:
+      value_base: 0.60
+      value_strength_scale: 0.28
+      blocking: 0.35
+      generic: 0.55
+    river:
+      value_strong_base: 0.82
+      value_strong_scale: 0.78
+      value_thin_base: 0.50
+      value_thin_scale: 0.20
+      blocking: 0.30
+      generic: 0.58
+    default: 0.48
+
+  shove_strong_min_equity: 0.78
+  shove_draw_min_equity: 0.42
+  shove_draw_max_equity: 0.72
+  shove_committed_min_equity: 0.52
+
+  call_equity_mult_draw: 0.75
+  call_equity_mult_medium_high: 0.65   # Stricter calling standards
+  call_equity_mult_medium_low: 0.50     # Much stricter for marginal hands
+  call_equity_mult_weak_draw: 0.70
+  tiny_bet_fraction: 0.25               # Only call tiny bets with real equity
+
+  river_overbet_min_ehs: 0.65           # Higher threshold for overbets
+  showdown_value_min_ehs: 0.45          # Much higher — stop showing down garbage
+
+  check_raise:
+    enabled: true
+    min_ehs: 0.75                      # Stronger minimum for CR
+    multiplier: 2.2                     # Smaller CR sizing
+
+  multi_street:
+    enabled: true
+    pot_commitment_threshold: 0.38
+
+  flop:
+    cbet_dry: 0.38
+    cbet_wet: 0.52
+    value_strong: 0.58
+    bluff: 0.52
+    generic: 0.45
+
+  turn:
+    value_base: 0.48
+    value_strength_scale: 0.28
+    bluff: 0.58
+    blocking: 0.30
+    generic: 0.50
+
+  river:
+    value_strong_base: 0.72
+    value_strong_scale: 0.22
+    value_thin_base: 0.45
+    value_thin_scale: 0.14
+    bluff_base: 0.68
+    bluff_polarization: 0.70
+    blocking: 0.25
+    generic: 0.55
+
+  # Bluff frequency — HIGHER than eval because PVP bots actually fold
+  bluff:
+    base_prob_heads_up: 0.16         # Was 0.08 — double it, opponents fold!
+    base_prob_multiway: 0.05         # Still low multiway
+    wet_modifier: 0.65
+    river_boost: 1.15                # Slight river boost
+    scare_card_freq: 0.22            # More scare card bluffs
+
+# ---------------------------------------------------------------------------
+# SPR / Pot Odds
+# ---------------------------------------------------------------------------
+spr:
+  low_threshold: 6.0
+  high_threshold: 13.0
+  committed_strength: 0.52
+  marginal_strength: 0.68
+  uncommitted_strength: 0.82
+
+pot_odds:
+  implied_odds_pot_fraction: 0.45
+  implied_odds_stack_fraction: 0.28
+  equity_discount_for_implied: 0.88
+
+# ---------------------------------------------------------------------------
+# Decision engine — MORE AGGRESSIVE than eval
+# ---------------------------------------------------------------------------
+decision_engine:
+  raise_threshold_no_bet: 0.65       # Was 0.90 — RAISE way more often
+  semibluff_threshold_no_bet: 0.48   # Was 0.55 — semi-bluff more
+  semibluff_bluff_mult_min: 1.0
+  raise_threshold_facing: 0.70       # Was 0.90 — raise more vs bets too
+  call_threshold_facing: 0.25        # Was 0.08 — CALL LESS (key change!)
+  all_in_threshold_facing: 0.0
+  value_width_modulation: 0.18
+  never_bluff_strength_factor: 0.25
+  bluff_boost_min_strength: 0.28
+  bluff_boost_max_strength: 0.52
+  bluff_boost_modulation: 0.12
+  raise_base_fraction: 0.55
+  raise_strength_scale: 0.55
+  cbet_frequency_mult_threshold: 1.0
+  cbet_size_modifier: 0.72
+
+# ---------------------------------------------------------------------------
+# Panel exploits — DEFAULT for unknown PVP opponents
+# ---------------------------------------------------------------------------
+panel_exploits:
+  STATION:
+    value_sizing_multiplier: 1.2      # Still extract value but not max
+    bluff_freq_modifier: 0.7         # Fewer bluffs vs stations
+    river_overbet_freq: 0.40
+    jam_width_modifier: 1.2
+    description: "Default adjustments for unknown/station-like opponents"
+  
+  ROCK:
+    bluff_freq_modifier: 1.8          # More bluffs vs rocks (they fold!)
+    value_sizing_multiplier: 0.7
+    steal_wide: true
+    description: "Rocks — steal wide, bluff more"
+
+  TAG:
+    value_sizing_multiplier: 0.9
+    bluff_freq_modifier: 0.9
+    description: "TAGs — standard tight adjustments"
+
+  LAG:
+    call_down_lighter: false          # Don't call down vs LAGs in PVP
+    trap_with_nuts: true
+    description: "LAGs — trap with nuts, don't hero call"
+
+  MANIAC:
+    tighten_preflop: true
+    value_sizing_multiplier: 1.4      # Value bet bigger vs maniacs
+    description: "Maniacs — tighten, big value bets"
+
+  default_station:
+    value_sizing_multiplier: 1.0      # Default: standard sizing
+    bluff_freq_modifier: 0.8
+    river_overbet_freq: 0.35
+    description: "Default PVP opponent assumptions"
+
+  tight_folder:
+    bluff_freq_modifier: 1.8          # BLUFF FOLDERS (they fold!)
+    value_sizing_multiplier: 0.7
+    description: "Tight folders — max bluffs, thinner value"
+
+  lag_adjusted:
+    value_sizing_multiplier: 1.0
+    bluff_freq_modifier: 0.8
+    check_raise_freq: 0.25
+    description: "LAG adjustments"
+
+  rock_adjusted:
+    bluff_freq_modifier: 2.0
+    steal_width: 1.5
+    respect_aggression: true
+    description: "Rock adjustments — max exploitation"
+
+# ---------------------------------------------------------------------------
+# Board texture
+# ---------------------------------------------------------------------------
+board_texture:
+  high_rank_threshold: 8

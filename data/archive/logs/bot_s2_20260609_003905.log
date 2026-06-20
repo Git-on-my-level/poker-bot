@@ -1,0 +1,30 @@
+00:39:05 [poker-bot] INFO: ============================================================
+00:39:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+00:39:05 [poker-bot] INFO: Mode: playground
+00:39:05 [poker-bot] INFO: ============================================================
+00:39:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+00:39:05 [poker-bot] WARNING: Introspection returned status 404
+00:39:05 [poker-bot] INFO: State loaded: 0 hands completed
+00:39:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+00:39:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+00:39:06 [src.strategy_profile] INFO: Loaded strategy profile vv3-pvp-aggressive from strategy_profile_pvp_v3.yaml
+00:39:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+00:39:06 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 38, "total": 38, "joinedAt": 1780965546177}, "participant": {"competitionId": "cmq57o53r0bhw18g23qkydb08", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 1607, "rebuyCount": 0, "tableChips": 0, "totalChips": 1607, "chipState": 
+00:39:37 [poker-bot] INFO: Action submitted: table=cmq5wx22exkx0tn0cwj45rx2z action=raise amount=6 conf=0.82
+00:39:53 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+00:40:08 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+00:40:08 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+00:40:08 [poker-bot] INFO: ============================================================
+00:40:08 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+00:40:08 [poker-bot] INFO: ============================================================
+00:40:08 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+00:40:13 [poker-bot] INFO: ============================================================
+00:40:13 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+00:40:13 [poker-bot] INFO: Mode: playground
+00:40:13 [poker-bot] INFO: ============================================================
+00:40:13 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+00:40:13 [poker-bot] WARNING: Introspection returned status 404
+00:40:13 [poker-bot] INFO: State loaded: 0 hands completed
+00:40:14 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+00:40:14 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+00:40:14 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh

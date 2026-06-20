@@ -1,0 +1,15 @@
+[0;36m[deploy][0m Lock acquired — no other deploy running
+[0;36m[deploy][0m ============================================
+[0;36m[deploy][0m DEPLOY START — 2026-06-14 21:27:17 UTC
+[0;36m[deploy][0m Reason: PG-S2 rejoin June 14 — T0-T4 + 3 bugfixes, fresh start
+[0;36m[deploy][0m ============================================
+[0;36m[deploy][0m Step 1: Finding existing bot processes...
+  [1;33m⚠️  Found 2 ZOMBIE processes (should be 0 or 1):[0m
+  [1;33m⚠️    PID 51513[0m
+  [1;33m⚠️    PID 51514[0m
+  [0;31m❌ Killing all of them — this is abnormal[0m
+[0;36m[deploy][0m Step 2: Checking hand state...
+[0;36m[deploy][0m   Bot in hand... (30s / 180s) — waiting
+[0;36m[deploy][0m   Bot in hand... (60s / 180s) — waiting
+[0;36m[deploy][0m   Bot in hand... (90s / 180s) — waiting
+[0;36m[deploy][0m   Bot in hand... (120s / 180s) — waiting

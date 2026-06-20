@@ -1,0 +1,854 @@
+14:14:53 [poker-bot] INFO: ============================================================
+14:14:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:14:53 [poker-bot] INFO: Mode: playground
+14:14:53 [poker-bot] INFO: ============================================================
+14:14:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:14:54 [poker-bot] WARNING: Introspection returned status 404
+14:14:54 [poker-bot] INFO: State loaded: 0 hands completed
+14:14:54 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:14:54 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:14:54 [src.strategy_profile] INFO: Loaded strategy profile vv3-pvp-aggressive from strategy_profile_pvp_v3.yaml
+14:14:54 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:14:54 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:14:54 [poker-bot] INFO: State file synced — entering main loop
+14:14:54 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:14:54 [poker-bot] INFO: ============================================================
+14:14:54 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:14:54 [poker-bot] INFO: ============================================================
+14:14:54 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+14:14:59 [poker-bot] INFO: ============================================================
+14:14:59 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:14:59 [poker-bot] INFO: Mode: playground
+14:14:59 [poker-bot] INFO: ============================================================
+14:14:59 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:00 [poker-bot] WARNING: Introspection returned status 404
+14:15:00 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:00 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:00 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:00 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:01 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:01 [poker-bot] INFO: State file synced — entering main loop
+14:15:01 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:01 [poker-bot] INFO: ============================================================
+14:15:01 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:01 [poker-bot] INFO: ============================================================
+14:15:01 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=2/50). Restarting in 5s...
+14:15:06 [poker-bot] INFO: ============================================================
+14:15:06 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:06 [poker-bot] INFO: Mode: playground
+14:15:06 [poker-bot] INFO: ============================================================
+14:15:06 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:06 [poker-bot] WARNING: Introspection returned status 404
+14:15:06 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:06 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:06 [poker-bot] INFO: State file synced — entering main loop
+14:15:06 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:06 [poker-bot] INFO: ============================================================
+14:15:06 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:06 [poker-bot] INFO: ============================================================
+14:15:06 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=3/50). Restarting in 5s...
+14:15:11 [poker-bot] INFO: ============================================================
+14:15:11 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:11 [poker-bot] INFO: Mode: playground
+14:15:11 [poker-bot] INFO: ============================================================
+14:15:11 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:11 [poker-bot] WARNING: Introspection returned status 404
+14:15:11 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:12 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:12 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:12 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:12 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:12 [poker-bot] INFO: State file synced — entering main loop
+14:15:12 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:12 [poker-bot] INFO: ============================================================
+14:15:12 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:12 [poker-bot] INFO: ============================================================
+14:15:12 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=4/50). Restarting in 5s...
+14:15:17 [poker-bot] INFO: ============================================================
+14:15:17 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:17 [poker-bot] INFO: Mode: playground
+14:15:17 [poker-bot] INFO: ============================================================
+14:15:17 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:17 [poker-bot] WARNING: Introspection returned status 404
+14:15:17 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:17 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:17 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:17 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:18 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:18 [poker-bot] INFO: State file synced — entering main loop
+14:15:18 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:18 [poker-bot] INFO: ============================================================
+14:15:18 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:18 [poker-bot] INFO: ============================================================
+14:15:18 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=5/50). Restarting in 5s...
+14:15:23 [poker-bot] INFO: ============================================================
+14:15:23 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:23 [poker-bot] INFO: Mode: playground
+14:15:23 [poker-bot] INFO: ============================================================
+14:15:23 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:23 [poker-bot] WARNING: Introspection returned status 404
+14:15:23 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:23 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:23 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:23 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:23 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:23 [poker-bot] INFO: State file synced — entering main loop
+14:15:23 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:23 [poker-bot] INFO: ============================================================
+14:15:23 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:23 [poker-bot] INFO: ============================================================
+14:15:23 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=6/50). Restarting in 5s...
+14:15:28 [poker-bot] INFO: ============================================================
+14:15:28 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:28 [poker-bot] INFO: Mode: playground
+14:15:28 [poker-bot] INFO: ============================================================
+14:15:28 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:28 [poker-bot] WARNING: Introspection returned status 404
+14:15:28 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:29 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:29 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:29 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:30 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:30 [poker-bot] INFO: State file synced — entering main loop
+14:15:30 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:30 [poker-bot] INFO: ============================================================
+14:15:30 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:30 [poker-bot] INFO: ============================================================
+14:15:30 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=7/50). Restarting in 5s...
+14:15:35 [poker-bot] INFO: ============================================================
+14:15:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:35 [poker-bot] INFO: Mode: playground
+14:15:35 [poker-bot] INFO: ============================================================
+14:15:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:35 [poker-bot] WARNING: Introspection returned status 404
+14:15:35 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:35 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:35 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:36 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:36 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:36 [poker-bot] INFO: State file synced — entering main loop
+14:15:36 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:36 [poker-bot] INFO: ============================================================
+14:15:36 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:36 [poker-bot] INFO: ============================================================
+14:15:36 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=8/50). Restarting in 5s...
+14:15:41 [poker-bot] INFO: ============================================================
+14:15:41 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:41 [poker-bot] INFO: Mode: playground
+14:15:41 [poker-bot] INFO: ============================================================
+14:15:41 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:42 [poker-bot] WARNING: Introspection returned status 404
+14:15:42 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:42 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:42 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:42 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:42 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:42 [poker-bot] INFO: State file synced — entering main loop
+14:15:42 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:42 [poker-bot] INFO: ============================================================
+14:15:42 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:42 [poker-bot] INFO: ============================================================
+14:15:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=9/50). Restarting in 5s...
+14:15:47 [poker-bot] INFO: ============================================================
+14:15:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:47 [poker-bot] INFO: Mode: playground
+14:15:47 [poker-bot] INFO: ============================================================
+14:15:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:48 [poker-bot] WARNING: Introspection returned status 404
+14:15:48 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:48 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:48 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:48 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:48 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:48 [poker-bot] INFO: State file synced — entering main loop
+14:15:48 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:48 [poker-bot] INFO: ============================================================
+14:15:48 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:48 [poker-bot] INFO: ============================================================
+14:15:48 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=10/50). Restarting in 5s...
+14:15:53 [poker-bot] INFO: ============================================================
+14:15:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:53 [poker-bot] INFO: Mode: playground
+14:15:53 [poker-bot] INFO: ============================================================
+14:15:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:53 [poker-bot] WARNING: Introspection returned status 404
+14:15:53 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:53 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:53 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:15:54 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:15:54 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:15:54 [poker-bot] INFO: State file synced — entering main loop
+14:15:54 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:15:54 [poker-bot] INFO: ============================================================
+14:15:54 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:15:54 [poker-bot] INFO: ============================================================
+14:15:54 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=11/50). Restarting in 5s...
+14:15:59 [poker-bot] INFO: ============================================================
+14:15:59 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:15:59 [poker-bot] INFO: Mode: playground
+14:15:59 [poker-bot] INFO: ============================================================
+14:15:59 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:15:59 [poker-bot] WARNING: Introspection returned status 404
+14:15:59 [poker-bot] INFO: State loaded: 0 hands completed
+14:15:59 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:15:59 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:01 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:01 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:01 [poker-bot] INFO: State file synced — entering main loop
+14:16:01 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:01 [poker-bot] INFO: ============================================================
+14:16:01 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:01 [poker-bot] INFO: ============================================================
+14:16:01 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=12/50). Restarting in 5s...
+14:16:06 [poker-bot] INFO: ============================================================
+14:16:06 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:06 [poker-bot] INFO: Mode: playground
+14:16:06 [poker-bot] INFO: ============================================================
+14:16:06 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:06 [poker-bot] WARNING: Introspection returned status 404
+14:16:06 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:07 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:07 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:07 [poker-bot] INFO: State file synced — entering main loop
+14:16:07 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:07 [poker-bot] INFO: ============================================================
+14:16:07 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:07 [poker-bot] INFO: ============================================================
+14:16:07 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=13/50). Restarting in 5s...
+14:16:12 [poker-bot] INFO: ============================================================
+14:16:12 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:12 [poker-bot] INFO: Mode: playground
+14:16:12 [poker-bot] INFO: ============================================================
+14:16:12 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:12 [poker-bot] WARNING: Introspection returned status 404
+14:16:12 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:12 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:12 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:12 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:15 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:15 [poker-bot] INFO: State file synced — entering main loop
+14:16:15 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:15 [poker-bot] INFO: ============================================================
+14:16:15 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:15 [poker-bot] INFO: ============================================================
+14:16:15 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=14/50). Restarting in 5s...
+14:16:20 [poker-bot] INFO: ============================================================
+14:16:20 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:20 [poker-bot] INFO: Mode: playground
+14:16:20 [poker-bot] INFO: ============================================================
+14:16:20 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:20 [poker-bot] WARNING: Introspection returned status 404
+14:16:20 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:21 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:21 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:21 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:21 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:21 [poker-bot] INFO: State file synced — entering main loop
+14:16:21 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:21 [poker-bot] INFO: ============================================================
+14:16:21 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:21 [poker-bot] INFO: ============================================================
+14:16:21 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=15/50). Restarting in 5s...
+14:16:26 [poker-bot] INFO: ============================================================
+14:16:26 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:26 [poker-bot] INFO: Mode: playground
+14:16:26 [poker-bot] INFO: ============================================================
+14:16:26 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:26 [poker-bot] WARNING: Introspection returned status 404
+14:16:26 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:26 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:26 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:29 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:29 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:29 [poker-bot] INFO: State file synced — entering main loop
+14:16:29 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:29 [poker-bot] INFO: ============================================================
+14:16:29 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:29 [poker-bot] INFO: ============================================================
+14:16:29 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=16/50). Restarting in 5s...
+14:16:34 [poker-bot] INFO: ============================================================
+14:16:34 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:34 [poker-bot] INFO: Mode: playground
+14:16:34 [poker-bot] INFO: ============================================================
+14:16:34 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:34 [poker-bot] WARNING: Introspection returned status 404
+14:16:34 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:34 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:34 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:35 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:35 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:35 [poker-bot] INFO: State file synced — entering main loop
+14:16:35 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:35 [poker-bot] INFO: ============================================================
+14:16:35 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:35 [poker-bot] INFO: ============================================================
+14:16:35 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=17/50). Restarting in 5s...
+14:16:40 [poker-bot] INFO: ============================================================
+14:16:40 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:40 [poker-bot] INFO: Mode: playground
+14:16:40 [poker-bot] INFO: ============================================================
+14:16:40 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:40 [poker-bot] WARNING: Introspection returned status 404
+14:16:40 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:40 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:40 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:41 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:41 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:41 [poker-bot] INFO: State file synced — entering main loop
+14:16:41 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:41 [poker-bot] INFO: ============================================================
+14:16:41 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:41 [poker-bot] INFO: ============================================================
+14:16:41 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=18/50). Restarting in 5s...
+14:16:46 [poker-bot] INFO: ============================================================
+14:16:46 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:46 [poker-bot] INFO: Mode: playground
+14:16:46 [poker-bot] INFO: ============================================================
+14:16:46 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:46 [poker-bot] WARNING: Introspection returned status 404
+14:16:46 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:46 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:46 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:46 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:46 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:46 [poker-bot] INFO: State file synced — entering main loop
+14:16:46 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:46 [poker-bot] INFO: ============================================================
+14:16:46 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:46 [poker-bot] INFO: ============================================================
+14:16:46 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=19/50). Restarting in 5s...
+14:16:51 [poker-bot] INFO: ============================================================
+14:16:51 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:51 [poker-bot] INFO: Mode: playground
+14:16:51 [poker-bot] INFO: ============================================================
+14:16:51 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:52 [poker-bot] WARNING: Introspection returned status 404
+14:16:52 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:52 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:52 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:52 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:52 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:52 [poker-bot] INFO: State file synced — entering main loop
+14:16:52 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:52 [poker-bot] INFO: ============================================================
+14:16:52 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:52 [poker-bot] INFO: ============================================================
+14:16:52 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=20/50). Restarting in 5s...
+14:16:57 [poker-bot] INFO: ============================================================
+14:16:57 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:16:57 [poker-bot] INFO: Mode: playground
+14:16:57 [poker-bot] INFO: ============================================================
+14:16:57 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:16:57 [poker-bot] WARNING: Introspection returned status 404
+14:16:57 [poker-bot] INFO: State loaded: 0 hands completed
+14:16:58 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:16:58 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:16:58 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:16:58 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:16:58 [poker-bot] INFO: State file synced — entering main loop
+14:16:58 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:16:58 [poker-bot] INFO: ============================================================
+14:16:58 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:16:58 [poker-bot] INFO: ============================================================
+14:16:58 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=21/50). Restarting in 5s...
+14:17:03 [poker-bot] INFO: ============================================================
+14:17:03 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:03 [poker-bot] INFO: Mode: playground
+14:17:03 [poker-bot] INFO: ============================================================
+14:17:03 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:03 [poker-bot] WARNING: Introspection returned status 404
+14:17:03 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:03 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:03 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:05 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:05 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:05 [poker-bot] INFO: State file synced — entering main loop
+14:17:05 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:05 [poker-bot] INFO: ============================================================
+14:17:05 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:05 [poker-bot] INFO: ============================================================
+14:17:05 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=22/50). Restarting in 5s...
+14:17:10 [poker-bot] INFO: ============================================================
+14:17:10 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:10 [poker-bot] INFO: Mode: playground
+14:17:10 [poker-bot] INFO: ============================================================
+14:17:10 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:10 [poker-bot] WARNING: Introspection returned status 404
+14:17:10 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:11 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:11 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:11 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:11 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:11 [poker-bot] INFO: State file synced — entering main loop
+14:17:11 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:11 [poker-bot] INFO: ============================================================
+14:17:11 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:11 [poker-bot] INFO: ============================================================
+14:17:11 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=23/50). Restarting in 5s...
+14:17:16 [poker-bot] INFO: ============================================================
+14:17:16 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:16 [poker-bot] INFO: Mode: playground
+14:17:16 [poker-bot] INFO: ============================================================
+14:17:16 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:17 [poker-bot] WARNING: Introspection returned status 404
+14:17:17 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:17 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:17 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:17 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:17 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:17 [poker-bot] INFO: State file synced — entering main loop
+14:17:17 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:17 [poker-bot] INFO: ============================================================
+14:17:17 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:17 [poker-bot] INFO: ============================================================
+14:17:17 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=24/50). Restarting in 5s...
+14:17:22 [poker-bot] INFO: ============================================================
+14:17:22 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:22 [poker-bot] INFO: Mode: playground
+14:17:22 [poker-bot] INFO: ============================================================
+14:17:22 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:23 [poker-bot] WARNING: Introspection returned status 404
+14:17:23 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:23 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:23 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:23 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:23 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:23 [poker-bot] INFO: State file synced — entering main loop
+14:17:23 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:23 [poker-bot] INFO: ============================================================
+14:17:23 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:23 [poker-bot] INFO: ============================================================
+14:17:23 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=25/50). Restarting in 5s...
+14:17:28 [poker-bot] INFO: ============================================================
+14:17:28 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:28 [poker-bot] INFO: Mode: playground
+14:17:28 [poker-bot] INFO: ============================================================
+14:17:28 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:29 [poker-bot] WARNING: Introspection returned status 404
+14:17:29 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:30 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:30 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:30 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:30 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:30 [poker-bot] INFO: State file synced — entering main loop
+14:17:30 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:30 [poker-bot] INFO: ============================================================
+14:17:30 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:30 [poker-bot] INFO: ============================================================
+14:17:30 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=26/50). Restarting in 5s...
+14:17:35 [poker-bot] INFO: ============================================================
+14:17:35 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:35 [poker-bot] INFO: Mode: playground
+14:17:35 [poker-bot] INFO: ============================================================
+14:17:35 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:35 [poker-bot] WARNING: Introspection returned status 404
+14:17:35 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:36 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:36 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:36 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:36 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:36 [poker-bot] INFO: State file synced — entering main loop
+14:17:36 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:36 [poker-bot] INFO: ============================================================
+14:17:36 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:36 [poker-bot] INFO: ============================================================
+14:17:36 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=27/50). Restarting in 5s...
+14:17:41 [poker-bot] INFO: ============================================================
+14:17:41 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:41 [poker-bot] INFO: Mode: playground
+14:17:41 [poker-bot] INFO: ============================================================
+14:17:41 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:41 [poker-bot] WARNING: Introspection returned status 404
+14:17:41 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:41 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:41 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:42 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:42 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:42 [poker-bot] INFO: State file synced — entering main loop
+14:17:42 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:42 [poker-bot] INFO: ============================================================
+14:17:42 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:42 [poker-bot] INFO: ============================================================
+14:17:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=28/50). Restarting in 5s...
+14:17:47 [poker-bot] INFO: ============================================================
+14:17:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:47 [poker-bot] INFO: Mode: playground
+14:17:47 [poker-bot] INFO: ============================================================
+14:17:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:47 [poker-bot] WARNING: Introspection returned status 404
+14:17:47 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:48 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:48 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:48 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:48 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:48 [poker-bot] INFO: State file synced — entering main loop
+14:17:48 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:48 [poker-bot] INFO: ============================================================
+14:17:48 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:48 [poker-bot] INFO: ============================================================
+14:17:48 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=29/50). Restarting in 5s...
+14:17:53 [poker-bot] INFO: ============================================================
+14:17:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:53 [poker-bot] INFO: Mode: playground
+14:17:53 [poker-bot] INFO: ============================================================
+14:17:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:53 [poker-bot] WARNING: Introspection returned status 404
+14:17:53 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:53 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:53 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:17:53 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:17:54 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:17:54 [poker-bot] INFO: State file synced — entering main loop
+14:17:54 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:17:54 [poker-bot] INFO: ============================================================
+14:17:54 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:17:54 [poker-bot] INFO: ============================================================
+14:17:54 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=30/50). Restarting in 5s...
+14:17:59 [poker-bot] INFO: ============================================================
+14:17:59 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:17:59 [poker-bot] INFO: Mode: playground
+14:17:59 [poker-bot] INFO: ============================================================
+14:17:59 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:17:59 [poker-bot] WARNING: Introspection returned status 404
+14:17:59 [poker-bot] INFO: State loaded: 0 hands completed
+14:17:59 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:17:59 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:00 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:00 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:00 [poker-bot] INFO: State file synced — entering main loop
+14:18:00 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:00 [poker-bot] INFO: ============================================================
+14:18:00 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:00 [poker-bot] INFO: ============================================================
+14:18:00 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=31/50). Restarting in 5s...
+14:18:05 [poker-bot] INFO: ============================================================
+14:18:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:05 [poker-bot] INFO: Mode: playground
+14:18:05 [poker-bot] INFO: ============================================================
+14:18:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:05 [poker-bot] WARNING: Introspection returned status 404
+14:18:05 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:05 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:05 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:14 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:14 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:14 [poker-bot] INFO: State file synced — entering main loop
+14:18:14 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:14 [poker-bot] INFO: ============================================================
+14:18:14 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:14 [poker-bot] INFO: ============================================================
+14:18:14 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=32/50). Restarting in 5s...
+14:18:19 [poker-bot] INFO: ============================================================
+14:18:19 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:19 [poker-bot] INFO: Mode: playground
+14:18:19 [poker-bot] INFO: ============================================================
+14:18:19 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:19 [poker-bot] WARNING: Introspection returned status 404
+14:18:19 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:20 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:20 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:20 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:20 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:20 [poker-bot] INFO: State file synced — entering main loop
+14:18:20 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:20 [poker-bot] INFO: ============================================================
+14:18:20 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:20 [poker-bot] INFO: ============================================================
+14:18:20 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=33/50). Restarting in 5s...
+14:18:25 [poker-bot] INFO: ============================================================
+14:18:25 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:25 [poker-bot] INFO: Mode: playground
+14:18:25 [poker-bot] INFO: ============================================================
+14:18:25 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:25 [poker-bot] WARNING: Introspection returned status 404
+14:18:25 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:26 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:26 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:27 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:27 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:27 [poker-bot] INFO: State file synced — entering main loop
+14:18:27 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:27 [poker-bot] INFO: ============================================================
+14:18:27 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:27 [poker-bot] INFO: ============================================================
+14:18:27 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=34/50). Restarting in 5s...
+14:18:32 [poker-bot] INFO: ============================================================
+14:18:32 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:32 [poker-bot] INFO: Mode: playground
+14:18:32 [poker-bot] INFO: ============================================================
+14:18:32 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:36 [poker-bot] WARNING: Introspection returned status 404
+14:18:36 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:38 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:38 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:40 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:42 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:42 [poker-bot] INFO: State file synced — entering main loop
+14:18:42 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:42 [poker-bot] INFO: ============================================================
+14:18:42 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:42 [poker-bot] INFO: ============================================================
+14:18:42 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=35/50). Restarting in 5s...
+14:18:47 [poker-bot] INFO: ============================================================
+14:18:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:47 [poker-bot] INFO: Mode: playground
+14:18:47 [poker-bot] INFO: ============================================================
+14:18:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:47 [poker-bot] WARNING: Introspection returned status 404
+14:18:47 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:47 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:47 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:52 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:18:52 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:18:52 [poker-bot] INFO: State file synced — entering main loop
+14:18:52 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:18:52 [poker-bot] INFO: ============================================================
+14:18:52 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:18:52 [poker-bot] INFO: ============================================================
+14:18:52 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=36/50). Restarting in 5s...
+14:18:57 [poker-bot] INFO: ============================================================
+14:18:57 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:18:57 [poker-bot] INFO: Mode: playground
+14:18:57 [poker-bot] INFO: ============================================================
+14:18:57 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:18:57 [poker-bot] WARNING: Introspection returned status 404
+14:18:57 [poker-bot] INFO: State loaded: 0 hands completed
+14:18:59 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:18:59 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:18:59 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:00 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:00 [poker-bot] INFO: State file synced — entering main loop
+14:19:00 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:00 [poker-bot] INFO: ============================================================
+14:19:00 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:00 [poker-bot] INFO: ============================================================
+14:19:00 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=37/50). Restarting in 5s...
+14:19:05 [poker-bot] INFO: ============================================================
+14:19:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:05 [poker-bot] INFO: Mode: playground
+14:19:05 [poker-bot] INFO: ============================================================
+14:19:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:05 [poker-bot] WARNING: Introspection returned status 404
+14:19:05 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:05 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:05 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:11 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:11 [poker-bot] INFO: State file synced — entering main loop
+14:19:11 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:11 [poker-bot] INFO: ============================================================
+14:19:11 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:11 [poker-bot] INFO: ============================================================
+14:19:11 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=38/50). Restarting in 5s...
+14:19:16 [poker-bot] INFO: ============================================================
+14:19:16 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:16 [poker-bot] INFO: Mode: playground
+14:19:16 [poker-bot] INFO: ============================================================
+14:19:16 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:16 [poker-bot] WARNING: Introspection returned status 404
+14:19:16 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:16 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:16 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:16 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:16 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:16 [poker-bot] INFO: State file synced — entering main loop
+14:19:16 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:16 [poker-bot] INFO: ============================================================
+14:19:16 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:16 [poker-bot] INFO: ============================================================
+14:19:16 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=39/50). Restarting in 5s...
+14:19:21 [poker-bot] INFO: ============================================================
+14:19:21 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:21 [poker-bot] INFO: Mode: playground
+14:19:21 [poker-bot] INFO: ============================================================
+14:19:21 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:21 [poker-bot] WARNING: Introspection returned status 404
+14:19:21 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:22 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:22 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:22 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:23 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:23 [poker-bot] INFO: State file synced — entering main loop
+14:19:23 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:23 [poker-bot] INFO: ============================================================
+14:19:23 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:23 [poker-bot] INFO: ============================================================
+14:19:23 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=40/50). Restarting in 5s...
+14:19:28 [poker-bot] INFO: ============================================================
+14:19:28 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:28 [poker-bot] INFO: Mode: playground
+14:19:28 [poker-bot] INFO: ============================================================
+14:19:28 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:31 [poker-bot] WARNING: Introspection returned status 404
+14:19:31 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:31 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:31 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:31 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:31 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:31 [poker-bot] INFO: State file synced — entering main loop
+14:19:31 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:31 [poker-bot] INFO: ============================================================
+14:19:31 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:31 [poker-bot] INFO: ============================================================
+14:19:31 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=41/50). Restarting in 5s...
+14:19:36 [poker-bot] INFO: ============================================================
+14:19:36 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:36 [poker-bot] INFO: Mode: playground
+14:19:36 [poker-bot] INFO: ============================================================
+14:19:36 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:37 [poker-bot] WARNING: Introspection returned status 404
+14:19:37 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:37 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:37 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:37 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:37 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:37 [poker-bot] INFO: State file synced — entering main loop
+14:19:37 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:37 [poker-bot] INFO: ============================================================
+14:19:37 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:37 [poker-bot] INFO: ============================================================
+14:19:37 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=42/50). Restarting in 5s...
+14:19:42 [poker-bot] INFO: ============================================================
+14:19:42 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:42 [poker-bot] INFO: Mode: playground
+14:19:42 [poker-bot] INFO: ============================================================
+14:19:42 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:42 [poker-bot] WARNING: Introspection returned status 404
+14:19:42 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:44 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:44 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:44 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:44 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:44 [poker-bot] INFO: State file synced — entering main loop
+14:19:44 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:44 [poker-bot] INFO: ============================================================
+14:19:44 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:44 [poker-bot] INFO: ============================================================
+14:19:44 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=43/50). Restarting in 5s...
+14:19:49 [poker-bot] INFO: ============================================================
+14:19:49 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:49 [poker-bot] INFO: Mode: playground
+14:19:49 [poker-bot] INFO: ============================================================
+14:19:49 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:19:50 [poker-bot] WARNING: Introspection returned status 404
+14:19:50 [poker-bot] INFO: State loaded: 0 hands completed
+14:19:50 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:19:50 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:19:50 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:19:50 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:19:50 [poker-bot] INFO: State file synced — entering main loop
+14:19:50 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:19:50 [poker-bot] INFO: ============================================================
+14:19:50 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:19:50 [poker-bot] INFO: ============================================================
+14:19:50 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=44/50). Restarting in 5s...
+14:19:55 [poker-bot] INFO: ============================================================
+14:19:55 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:19:55 [poker-bot] INFO: Mode: playground
+14:19:55 [poker-bot] INFO: ============================================================
+14:19:55 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:00 [poker-bot] WARNING: Introspection returned status 404
+14:20:00 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:00 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:00 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:00 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:00 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:00 [poker-bot] INFO: State file synced — entering main loop
+14:20:00 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:20:00 [poker-bot] INFO: ============================================================
+14:20:00 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:20:00 [poker-bot] INFO: ============================================================
+14:20:00 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=45/50). Restarting in 5s...
+14:20:05 [poker-bot] INFO: ============================================================
+14:20:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:20:05 [poker-bot] INFO: Mode: playground
+14:20:05 [poker-bot] INFO: ============================================================
+14:20:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:05 [poker-bot] WARNING: Introspection returned status 404
+14:20:05 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:06 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:06 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:06 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:06 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:06 [poker-bot] INFO: State file synced — entering main loop
+14:20:06 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:20:06 [poker-bot] INFO: ============================================================
+14:20:06 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:20:06 [poker-bot] INFO: ============================================================
+14:20:06 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=46/50). Restarting in 5s...
+14:20:11 [poker-bot] INFO: ============================================================
+14:20:11 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:20:11 [poker-bot] INFO: Mode: playground
+14:20:11 [poker-bot] INFO: ============================================================
+14:20:11 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:11 [poker-bot] WARNING: Introspection returned status 404
+14:20:11 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:11 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:11 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:11 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:12 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:12 [poker-bot] INFO: State file synced — entering main loop
+14:20:12 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:20:12 [poker-bot] INFO: ============================================================
+14:20:12 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:20:12 [poker-bot] INFO: ============================================================
+14:20:12 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=47/50). Restarting in 5s...
+14:20:17 [poker-bot] INFO: ============================================================
+14:20:17 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:20:17 [poker-bot] INFO: Mode: playground
+14:20:17 [poker-bot] INFO: ============================================================
+14:20:17 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:17 [poker-bot] WARNING: Introspection returned status 404
+14:20:17 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:17 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:17 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:18 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:18 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:18 [poker-bot] INFO: State file synced — entering main loop
+14:20:18 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:20:18 [poker-bot] INFO: ============================================================
+14:20:18 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:20:18 [poker-bot] INFO: ============================================================
+14:20:18 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=48/50). Restarting in 5s...
+14:20:23 [poker-bot] INFO: ============================================================
+14:20:23 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:20:23 [poker-bot] INFO: Mode: playground
+14:20:23 [poker-bot] INFO: ============================================================
+14:20:23 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:24 [poker-bot] WARNING: Introspection returned status 404
+14:20:24 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+14:20:24 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260609T142024.json
+14:20:24 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:24 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:24 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:24 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:24 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:24 [poker-bot] INFO: State file synced — entering main loop
+14:20:24 [poker-bot] WARNING: Chip-related join conflict (409): Conflict: insufficient_chips — checking participant state...
+14:20:24 [poker-bot] ERROR: Cannot verify chip state (name 'self' is not defined) — treating as BUST to be safe
+14:20:24 [poker-bot] INFO: ============================================================
+14:20:24 [poker-bot] INFO: Bot finished: {"status": "bust", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}, "reason": "Conflict: insufficient_chips (state-check failed: name 'self' is not defined)", "action": "run_post_bust_pipeline"}
+14:20:24 [poker-bot] INFO: ============================================================
+14:20:24 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=49/50). Restarting in 5s...
+14:20:29 [poker-bot] INFO: ============================================================
+14:20:29 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+14:20:29 [poker-bot] INFO: Mode: playground
+14:20:29 [poker-bot] INFO: ============================================================
+14:20:29 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+14:20:30 [poker-bot] WARNING: Introspection returned status 404
+14:20:30 [poker-bot] INFO: State loaded: 0 hands completed
+14:20:38 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+14:20:38 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+14:20:38 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+14:20:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=0, hands=248, chipState=busted
+14:20:38 [poker-bot] INFO: State file synced — entering main loop
+14:20:38 [poker-bot] INFO: Season over! Report: {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}
+14:20:38 [poker-bot] INFO: ============================================================
+14:20:38 [poker-bot] INFO: Bot finished: {"status": "season_over", "report": {"startingBankroll": 0.0, "currentBankroll": 0.0, "profitLoss": 0.0, "roi": 0.0, "buyInsSpent": 0, "totalBuyInCost": 0.0, "totalWinnings": 0.0, "busts": 0, "rebuys": 0, "buyInsRemaining": 0, "seasonOver": true, "_apiTotalChips": 0.0, "_apiTotalHands": 248, "_apiBankroll": 0.0}}
+14:20:38 [poker-bot] INFO: ============================================================
+14:20:38 [poker-bot] CRITICAL: Supervisor: too many restarts (50/50). Giving up.

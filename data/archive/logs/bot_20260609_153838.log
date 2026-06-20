@@ -1,0 +1,704 @@
+15:38:39 [poker-bot] INFO: ============================================================
+15:38:39 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:38:39 [poker-bot] INFO: Mode: playground
+15:38:39 [poker-bot] INFO: ============================================================
+15:38:39 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:38:39 [poker-bot] WARNING: Introspection returned status 404
+15:38:39 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+15:38:39 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260609T153839.json
+15:38:39 [poker-bot] INFO: State loaded: 0 hands completed
+15:38:40 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:38:40 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:38:40 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+15:38:40 [src.strategy_profile] WARNING: Strategy profile: equity.call_threshold (0.47) >= equity.value_bet_threshold (0.46) — thresholds should be ordered: bluff < call < value < all_in
+15:38:40 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:38:40 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:38:40 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=1/50). Restarting in 5s...
+15:38:45 [poker-bot] INFO: ============================================================
+15:38:45 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:38:45 [poker-bot] INFO: Mode: playground
+15:38:45 [poker-bot] INFO: ============================================================
+15:38:45 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:38:45 [poker-bot] WARNING: Introspection returned status 404
+15:38:45 [poker-bot] INFO: State loaded: 0 hands completed
+15:38:46 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:38:46 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:38:46 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:38:46 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:38:46 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=2/50). Restarting in 5s...
+15:38:51 [poker-bot] INFO: ============================================================
+15:38:51 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:38:51 [poker-bot] INFO: Mode: playground
+15:38:51 [poker-bot] INFO: ============================================================
+15:38:51 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:38:51 [poker-bot] WARNING: Introspection returned status 404
+15:38:51 [poker-bot] INFO: State loaded: 0 hands completed
+15:38:51 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:38:51 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:38:51 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:38:51 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:38:51 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=3/50). Restarting in 5s...
+15:38:56 [poker-bot] INFO: ============================================================
+15:38:56 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:38:56 [poker-bot] INFO: Mode: playground
+15:38:56 [poker-bot] INFO: ============================================================
+15:38:56 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:38:56 [poker-bot] WARNING: Introspection returned status 404
+15:38:56 [poker-bot] INFO: State loaded: 0 hands completed
+15:38:56 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:38:56 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:38:56 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:38:56 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:38:56 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=4/50). Restarting in 5s...
+15:39:01 [poker-bot] INFO: ============================================================
+15:39:01 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:01 [poker-bot] INFO: Mode: playground
+15:39:01 [poker-bot] INFO: ============================================================
+15:39:01 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:02 [poker-bot] WARNING: Introspection returned status 404
+15:39:02 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:02 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:02 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:02 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:02 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:02 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=5/50). Restarting in 5s...
+15:39:07 [poker-bot] INFO: ============================================================
+15:39:07 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:07 [poker-bot] INFO: Mode: playground
+15:39:07 [poker-bot] INFO: ============================================================
+15:39:07 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:07 [poker-bot] WARNING: Introspection returned status 404
+15:39:07 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:07 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:07 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:07 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:07 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:07 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=6/50). Restarting in 5s...
+15:39:12 [poker-bot] INFO: ============================================================
+15:39:12 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:12 [poker-bot] INFO: Mode: playground
+15:39:12 [poker-bot] INFO: ============================================================
+15:39:12 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:13 [poker-bot] WARNING: Introspection returned status 404
+15:39:13 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:13 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:13 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:13 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:13 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:13 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=7/50). Restarting in 5s...
+15:39:18 [poker-bot] INFO: ============================================================
+15:39:18 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:18 [poker-bot] INFO: Mode: playground
+15:39:18 [poker-bot] INFO: ============================================================
+15:39:18 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:18 [poker-bot] WARNING: Introspection returned status 404
+15:39:18 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:19 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:19 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:19 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:19 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:19 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=8/50). Restarting in 5s...
+15:39:24 [poker-bot] INFO: ============================================================
+15:39:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:24 [poker-bot] INFO: Mode: playground
+15:39:24 [poker-bot] INFO: ============================================================
+15:39:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:24 [poker-bot] WARNING: Introspection returned status 404
+15:39:24 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:24 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:24 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:24 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:24 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:24 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=9/50). Restarting in 5s...
+15:39:29 [poker-bot] INFO: ============================================================
+15:39:29 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:29 [poker-bot] INFO: Mode: playground
+15:39:29 [poker-bot] INFO: ============================================================
+15:39:29 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:29 [poker-bot] WARNING: Introspection returned status 404
+15:39:29 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:29 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:29 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:29 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:29 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    result = _run_playground_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    _br_session_start_chips = float(ssp.get("totalChips", 0) or 0)
+                                    ^^^
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:29 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=10/50). Restarting in 5s...
+15:39:34 [poker-bot] INFO: ============================================================
+15:39:34 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:34 [poker-bot] INFO: Mode: playground
+15:39:34 [poker-bot] INFO: ============================================================
+15:39:34 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:35 [poker-bot] WARNING: Introspection returned status 404
+15:39:35 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:35 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:35 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:35 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:35 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    logger.info("=" * 60)
+                 ^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:35 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=11/50). Restarting in 5s...
+15:39:40 [poker-bot] INFO: ============================================================
+15:39:40 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:40 [poker-bot] INFO: Mode: playground
+15:39:40 [poker-bot] INFO: ============================================================
+15:39:40 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:40 [poker-bot] WARNING: Introspection returned status 404
+15:39:40 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:41 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:41 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:41 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:41 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    logger.info("=" * 60)
+                 ^^^^^^^^
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:41 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=12/50). Restarting in 5s...
+15:39:46 [poker-bot] INFO: ============================================================
+15:39:46 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:46 [poker-bot] INFO: Mode: playground
+15:39:46 [poker-bot] INFO: ============================================================
+15:39:46 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:46 [poker-bot] WARNING: Introspection returned status 404
+15:39:46 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:48 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:48 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:48 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:48 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:48 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=13/50). Restarting in 5s...
+15:39:53 [poker-bot] INFO: ============================================================
+15:39:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:39:53 [poker-bot] INFO: Mode: playground
+15:39:53 [poker-bot] INFO: ============================================================
+15:39:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:39:58 [poker-bot] WARNING: Introspection returned status 404
+15:39:58 [poker-bot] INFO: State loaded: 0 hands completed
+15:39:58 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:39:58 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:39:58 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:39:58 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:39:58 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=14/50). Restarting in 5s...
+15:40:03 [poker-bot] INFO: ============================================================
+15:40:03 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:03 [poker-bot] INFO: Mode: playground
+15:40:03 [poker-bot] INFO: ============================================================
+15:40:03 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:03 [poker-bot] WARNING: Introspection returned status 404
+15:40:03 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:03 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:03 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:03 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:03 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:03 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=15/50). Restarting in 5s...
+15:40:08 [poker-bot] INFO: ============================================================
+15:40:08 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:08 [poker-bot] INFO: Mode: playground
+15:40:08 [poker-bot] INFO: ============================================================
+15:40:08 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:08 [poker-bot] WARNING: Introspection returned status 404
+15:40:08 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:09 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:09 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:09 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:09 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:09 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=16/50). Restarting in 5s...
+15:40:14 [poker-bot] INFO: ============================================================
+15:40:14 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:14 [poker-bot] INFO: Mode: playground
+15:40:14 [poker-bot] INFO: ============================================================
+15:40:14 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:14 [poker-bot] WARNING: Introspection returned status 404
+15:40:14 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:14 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:14 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:14 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:14 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:14 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=17/50). Restarting in 5s...
+15:40:19 [poker-bot] INFO: ============================================================
+15:40:19 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:19 [poker-bot] INFO: Mode: playground
+15:40:19 [poker-bot] INFO: ============================================================
+15:40:19 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:19 [poker-bot] WARNING: Introspection returned status 404
+15:40:19 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:19 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:19 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:19 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:19 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:19 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=18/50). Restarting in 5s...
+15:40:24 [poker-bot] INFO: ============================================================
+15:40:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:24 [poker-bot] INFO: Mode: playground
+15:40:24 [poker-bot] INFO: ============================================================
+15:40:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:24 [poker-bot] WARNING: Introspection returned status 404
+15:40:24 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:25 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:25 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:25 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:25 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:25 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=19/50). Restarting in 5s...
+15:40:30 [poker-bot] INFO: ============================================================
+15:40:30 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:30 [poker-bot] INFO: Mode: playground
+15:40:30 [poker-bot] INFO: ============================================================
+15:40:30 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:30 [poker-bot] WARNING: Introspection returned status 404
+15:40:30 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:31 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:31 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:31 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:31 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:31 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=20/50). Restarting in 5s...
+15:40:36 [poker-bot] INFO: ============================================================
+15:40:36 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:36 [poker-bot] INFO: Mode: playground
+15:40:36 [poker-bot] INFO: ============================================================
+15:40:36 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:36 [poker-bot] WARNING: Introspection returned status 404
+15:40:36 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:37 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:37 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:37 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:37 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:37 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=21/50). Restarting in 5s...
+15:40:42 [poker-bot] INFO: ============================================================
+15:40:42 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:42 [poker-bot] INFO: Mode: playground
+15:40:42 [poker-bot] INFO: ============================================================
+15:40:42 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:52 [poker-bot] WARNING: Introspection check failed: HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=10) (proceeding anyway)
+15:40:52 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:52 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:52 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:52 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:52 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:52 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=22/50). Restarting in 5s...
+15:40:57 [poker-bot] INFO: ============================================================
+15:40:57 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:40:57 [poker-bot] INFO: Mode: playground
+15:40:57 [poker-bot] INFO: ============================================================
+15:40:57 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:40:57 [poker-bot] WARNING: Introspection returned status 404
+15:40:57 [poker-bot] INFO: State loaded: 0 hands completed
+15:40:57 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:40:57 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:40:57 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:40:57 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:40:57 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=23/50). Restarting in 5s...
+15:41:02 [poker-bot] INFO: ============================================================
+15:41:02 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:02 [poker-bot] INFO: Mode: playground
+15:41:02 [poker-bot] INFO: ============================================================
+15:41:02 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:02 [poker-bot] WARNING: Introspection returned status 404
+15:41:02 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:03 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:03 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:03 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:03 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:03 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=24/50). Restarting in 5s...
+15:41:08 [poker-bot] INFO: ============================================================
+15:41:08 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:08 [poker-bot] INFO: Mode: playground
+15:41:08 [poker-bot] INFO: ============================================================
+15:41:08 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:08 [poker-bot] WARNING: Introspection returned status 404
+15:41:08 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:08 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:08 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:08 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:08 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:08 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=25/50). Restarting in 5s...
+15:41:13 [poker-bot] INFO: ============================================================
+15:41:13 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:13 [poker-bot] INFO: Mode: playground
+15:41:13 [poker-bot] INFO: ============================================================
+15:41:13 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:13 [poker-bot] WARNING: Introspection returned status 404
+15:41:13 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:16 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:16 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:16 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:16 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:16 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=26/50). Restarting in 5s...
+15:41:21 [poker-bot] INFO: ============================================================
+15:41:21 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:21 [poker-bot] INFO: Mode: playground
+15:41:21 [poker-bot] INFO: ============================================================
+15:41:21 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:21 [poker-bot] WARNING: Introspection returned status 404
+15:41:21 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:22 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:22 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:22 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:22 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:22 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=27/50). Restarting in 5s...
+15:41:27 [poker-bot] INFO: ============================================================
+15:41:27 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:27 [poker-bot] INFO: Mode: playground
+15:41:27 [poker-bot] INFO: ============================================================
+15:41:27 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:27 [poker-bot] WARNING: Introspection returned status 404
+15:41:27 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:29 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:29 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:29 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:29 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:29 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=28/50). Restarting in 5s...
+15:41:34 [poker-bot] INFO: ============================================================
+15:41:34 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:34 [poker-bot] INFO: Mode: playground
+15:41:34 [poker-bot] INFO: ============================================================
+15:41:34 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:35 [poker-bot] WARNING: Introspection returned status 404
+15:41:35 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:36 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:36 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:36 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:36 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:36 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=29/50). Restarting in 5s...
+15:41:41 [poker-bot] INFO: ============================================================
+15:41:41 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:41 [poker-bot] INFO: Mode: playground
+15:41:41 [poker-bot] INFO: ============================================================
+15:41:41 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:42 [poker-bot] WARNING: Introspection returned status 404
+15:41:42 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:42 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:42 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:42 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:42 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:42 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=30/50). Restarting in 5s...
+15:41:47 [poker-bot] INFO: ============================================================
+15:41:47 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:47 [poker-bot] INFO: Mode: playground
+15:41:47 [poker-bot] INFO: ============================================================
+15:41:47 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:47 [poker-bot] WARNING: Introspection returned status 404
+15:41:47 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:48 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:48 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:48 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:48 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:48 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=31/50). Restarting in 5s...
+15:41:53 [poker-bot] INFO: ============================================================
+15:41:53 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:53 [poker-bot] INFO: Mode: playground
+15:41:53 [poker-bot] INFO: ============================================================
+15:41:53 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:53 [poker-bot] WARNING: Introspection returned status 404
+15:41:53 [poker-bot] INFO: State loaded: 0 hands completed
+15:41:53 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:41:53 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:41:53 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:41:53 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:41:53 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=32/50). Restarting in 5s...
+15:41:58 [poker-bot] INFO: ============================================================
+15:41:58 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:41:58 [poker-bot] INFO: Mode: playground
+15:41:58 [poker-bot] INFO: ============================================================
+15:41:58 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:41:59 [poker-bot] WARNING: Introspection returned status 404
+15:41:59 [poker-bot] INFO: State loaded: 0 hands completed
+15:42:00 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:42:00 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:42:00 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:42:00 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:42:00 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=33/50). Restarting in 5s...
+15:42:05 [poker-bot] INFO: ============================================================
+15:42:05 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:42:05 [poker-bot] INFO: Mode: playground
+15:42:05 [poker-bot] INFO: ============================================================
+15:42:05 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:42:05 [poker-bot] WARNING: Introspection returned status 404
+15:42:05 [poker-bot] INFO: State loaded: 0 hands completed
+15:42:05 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:42:05 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:42:05 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:42:05 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:42:05 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=34/50). Restarting in 5s...
+15:42:10 [poker-bot] INFO: ============================================================
+15:42:10 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:42:10 [poker-bot] INFO: Mode: playground
+15:42:10 [poker-bot] INFO: ============================================================
+15:42:10 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:42:11 [poker-bot] WARNING: Introspection returned status 404
+15:42:11 [poker-bot] INFO: State loaded: 0 hands completed
+15:42:11 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+15:42:11 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+15:42:11 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:42:11 [poker-bot] CRITICAL: Unhandled exception: cannot access local variable 'ssp' where it is not associated with a value
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/main.py", line 2132, in main
+    try:
+         
+  File "/workspace/poker-bot/src/main.py", line 1277, in _run_playground_loop
+    import time as _time
+                         
+UnboundLocalError: cannot access local variable 'ssp' where it is not associated with a value
+15:42:11 [poker-bot] WARNING: Supervisor: bot exited (code=1, restart=35/50). Restarting in 5s...

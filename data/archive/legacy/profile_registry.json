@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "description": "Canonical registry of profiles approved for System B live play",
+  "last_updated": "2026-06-06T00:50:51.153170+00:00",
+  "profiles": {
+    "station_buster": {
+      "status": "approved",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/station_buster.yaml",
+      "benchmark_score_adj_bb100": 412.1,
+      "benchmark_hands": 500,
+      "benchmarked_at": "2026-06-05T22:30:00Z",
+      "agent_id": "cmq1387tmfluprbl2g31ksojw",
+      "match_id": "cmq1387zpflutrbl27yicu0pl",
+      "notes": "Best performer so far. Base creds completed 500 hands."
+    },
+    "jam_or_fold": {
+      "status": "approved",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/jam_or_fold.yaml",
+      "benchmark_score_adj_bb100": 363.2410822510818,
+      "benchmark_hands": 500,
+      "benchmarked_at": "2026-06-06T00:48:18.877422+00:00",
+      "agent_id": "cmq1jkiwi59ooqyjes7pb0b7i",
+      "match_id": null,
+      "notes": ""
+    },
+    "small_ball": {
+      "status": "approved",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/small_ball.yaml",
+      "benchmark_score_adj_bb100": 93.47606601731609,
+      "benchmark_hands": 500,
+      "benchmarked_at": "2026-06-06T00:50:51.153136+00:00",
+      "agent_id": "cmq1jkj6w7jt0twtd3kdop51h",
+      "match_id": null,
+      "notes": ""
+    },
+    "lag_exploiter": {
+      "status": "approved",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/lag_exploiter.yaml",
+      "benchmark_score_adj_bb100": 283.8116558441554,
+      "benchmark_hands": 500,
+      "benchmarked_at": "2026-06-06T00:48:18.877616+00:00",
+      "agent_id": "cmq1jkjho6eno98u5i7o1raj5",
+      "match_id": null,
+      "notes": ""
+    },
+    "counter_punch": {
+      "status": "untested",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/counter_punch.yaml"
+    },
+    "gto_baseline": {
+      "status": "untested",
+      "generation": 0,
+      "source_yaml": "strategy_profiles/gto_baseline.yaml"
+    }
+  },
+  "approval_criteria": {
+    "min_score_bb100": -100,
+    "min_hands": 500,
+    "max_age_days": 7
+  }
+}

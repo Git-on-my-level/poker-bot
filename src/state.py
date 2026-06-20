@@ -399,19 +399,31 @@ class BankrollTracker:
         table IDs from the same response's ``tables`` field.
 
         This is the single defence against the local arithmetic drift that has
-        caused repeated "stale state" incidents:  ``currentBankroll`` is set
+        caused repeated "stale state" incidents: ``currentBankroll`` is set
         from ``bankrollChips`` (server source of truth) instead of relying on
         local buy-in / win subtraction, and ``activeTableIds`` is replaced with
         the live table list instead of accumulating zombie entries.
 
+        **Unified state (v2):** Also updates top-level fields (``bankroll``,
+        ``status``, ``currentStack``, ``completedHands``) so that ANY consumer
+        of the state file — cron monitors, health checks, dashboards — reads
+        consistent data without needing to know about the ``playground``
+        sub-dict.  This eliminates the split-brain where ``playground.currentBankroll``
+        shows 6,857 while top-level ``bankroll`` shows 0.
+
         Returns the updated playground dict.
         """
         pg = self._pg()
+        state = self._state.load()  # full state for top-level updates too
+        # Re-point pg into the SAME dict we'll save (not a copy)
+        pg = state.get("playground", DEFAULT_STATE["playground"])
 
         # 1. Bankroll from API (source of truth)
         api_bankroll = float(api_participant.get("bankrollChips", pg["currentBankroll"]))
         api_total = float(api_participant.get("totalChips", api_bankroll))
         api_hands = int(api_participant.get("totalHands", 0))
+        api_table_chips = float(api_participant.get("tableChips", 0))
+        chip_state = api_participant.get("chipState", "")
 
         old_bankroll = pg["currentBankroll"]
         drift = abs(old_bankroll - api_bankroll)
@@ -431,17 +443,32 @@ class BankrollTracker:
                 old_table_count, len(new_tables), max(0, old_table_count - len(new_tables)),
             )
 
+        # 3. Update playground sub-state
         pg["currentBankroll"] = api_bankroll
         pg["activeTableIds"] = new_tables
-
-        # 3. Derive buy-ins-spent from totalWinnings math (best-effort)
-        # totalChips = startingBankroll - totalBuyInCost + totalWinnings
-        # We don't want to break existing accounting, just fix the big numbers.
-        # Store the API total so reporters can use it.
         pg["_apiTotalChips"] = api_total
         pg["_apiTotalHands"] = api_hands
 
-        self._state.update(playground=pg)
+        # 4. ── UNIFIED TOP-LEVEL SYNC (eliminates split-brain) ──
+        # Top-level fields are legacy / used by cron jobs and external monitors.
+        # Keep them in sync with playground ground truth so ALL consumers agree.
+        #
+        # IMPORTANT: Use totalChips (not bankrollChips) for top-level bankroll.
+        # During active play the server reports bankrollChips=0 because all chips
+        # are locked on tables (chipState=locked_in_play). totalChips is the
+        # agent's real net worth at any moment.
+        state["bankroll"] = api_total           # totalChips = real net worth
+        state["currentStack"] = api_table_chips  # chips currently on table
+        state["completedHands"] = api_hands
+
+        # Derive status from API chipState + actual chip counts
+        if chip_state == "busted" or (api_total == 0 and api_bankroll == 0):
+            state["status"] = "busted"
+        elif api_total > 0 or api_bankroll > 0:
+            state["status"] = "active"
+        # else preserve existing status (don't overwrite during transitions)
+
+        self._state.save(state)  # atomic write of unified state
         return pg
 
     # -- Reporting --

@@ -1,0 +1,211 @@
+15:54:37 [poker-bot] INFO: ============================================================
+15:54:37 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+15:54:37 [poker-bot] INFO: Mode: playground
+15:54:37 [poker-bot] INFO: ============================================================
+15:54:37 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+15:54:37 [poker-bot] WARNING: Introspection returned status 404
+15:54:37 [poker-bot] INFO: State loaded: 0 hands completed
+15:54:38 [poker-bot] INFO: Found playground competition: cmqf827h30u7dfca3x2aqvzjv ([Poker] Playground S3)
+15:54:38 [poker-bot] INFO: Competition ID: cmqf827h30u7dfca3x2aqvzjv
+15:54:38 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+15:54:38 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+15:54:38 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=6859, hands=59, chipState=locked_in_play
+15:54:38 [poker-bot] INFO: State file synced — entering main loop
+15:54:38 [poker-bot] INFO: Bankroll protection active: start=6859, stop-loss=60%, cooldown=300s
+15:54:38 [poker-bot] WARNING: ALREADY SEATED (Conflict: max_concurrent_tables) — checking for active table before entering stuck-chip mode
+15:55:23 [poker-bot] INFO: Action submitted: table=cmqfe8kllpepcp2mv9l6qa8yh action=raise amount=5 conf=0.80
+15:59:27 [poker-bot] INFO: Action submitted: table=cmqfecfbcpnc9p2mvnhlpua5h action=fold amount=None conf=0.63
+16:00:29 [poker-bot] WARNING: CHIP AUDIT: 6861 stuck on table, 0 bankroll (total=6861). Known quirk — no client-side fix. Continuing to poll.
+16:04:01 [poker-bot] INFO: Action submitted: table=cmqfek53wq3cup2mvz8d0qjtu action=fold amount=None conf=0.66
+16:06:19 [poker-bot] INFO: Action submitted: table=cmqfeo063qe2pp2mvyljmp8e5 action=raise amount=5 conf=0.77
+16:07:06 [poker-bot] WARNING: CHIP AUDIT: 6861 stuck on table, 0 bankroll (total=6861). Known quirk — no client-side fix. Continuing to poll.
+16:08:22 [poker-bot] INFO: Action submitted: table=cmqfeo063qe2pp2mvyljmp8e5 action=fold amount=None conf=0.67
+16:10:25 [poker-bot] INFO: Action submitted: table=cmqferv8nqpbrp2mvlu8w6jk3 action=call amount=None conf=0.40
+16:10:57 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.55 rel_str=MEDIUM ehs=0.443
+16:10:57 [poker-bot] INFO: Action submitted: table=cmqferv8nqpbrp2mvlu8w6jk3 action=bet amount=4 conf=0.55
+16:12:29 [poker-bot] INFO: Action submitted: table=cmqfeufqcqycpp2mvo9h8jyts action=fold amount=None conf=0.64
+16:12:46 [poker-bot] WARNING: CHIP AUDIT: 6859 stuck on table, 0 bankroll (total=6859). Known quirk — no client-side fix. Continuing to poll.
+16:14:32 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=raise amount=5 conf=0.79
+16:16:35 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.480
+16:16:35 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=raise amount=19 conf=0.65
+16:16:37 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.488
+16:16:37 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=raise amount=74 conf=0.65
+16:16:42 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.480
+16:16:42 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=raise amount=246 conf=0.65
+16:16:44 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.65 rel_str=MEDIUM ehs=0.453
+16:16:44 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=raise amount=798 conf=0.65
+16:16:47 [src.decision_engine] INFO: Jam-or-fold: SPR 2.5, EHS 0.14, threshold 0.55 -> fold (FOLD: EHS 0.14 < 0.55 (SPR 2.5))
+16:16:47 [poker-bot] INFO: Action submitted: table=cmqfeyaquris8p2mvfe7wjlkz action=fold amount=None conf=0.91
+16:18:04 [poker-bot] INFO: Action submitted: table=cmqff256trt0zp2mv7yjpwaxm action=raise amount=5 conf=0.77
+16:18:51 [poker-bot] WARNING: CHIP AUDIT: 6056 stuck on table, 0 bankroll (total=6056). Known quirk — no client-side fix. Continuing to poll.
+16:19:22 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=True
+16:19:22 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.40 rel_str=WEAK ehs=0.485
+16:19:22 [poker-bot] INFO: Action submitted: table=cmqff256trt0zp2mv7yjpwaxm action=call amount=None conf=0.40
+16:19:24 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=False
+16:19:24 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.420
+16:19:24 [poker-bot] INFO: Action submitted: table=cmqff256trt0zp2mv7yjpwaxm action=call amount=None conf=0.42
+16:19:27 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.135 bluff_triggered=True
+16:19:27 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)
+16:19:27 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=AIR ehs=0.370
+16:19:27 [poker-bot] INFO: Action submitted: table=cmqff256trt0zp2mv7yjpwaxm action=bet amount=246 conf=0.70
+16:19:29 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.135 bluff_triggered=False
+16:19:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.85 rel_str=AIR ehs=0.370
+16:19:29 [poker-bot] INFO: Action submitted: table=cmqff256trt0zp2mv7yjpwaxm action=fold amount=None conf=0.85
+16:22:02 [poker-bot] INFO: Action submitted: table=cmqff60lvs45op2mv6tcigiv2 action=fold amount=None conf=0.65
+16:22:03 [poker-bot] INFO: Heartbeat: 20 actions submitted
+16:22:03 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+16:22:03 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+16:22:03 [poker-bot] INFO: Inbox: {"id": "cmqf81bmc0o91fca3w2gow7mk", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has ended. Check back for the next seaso
+16:25:21 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+16:25:21 [poker-bot] INFO: Auto-retry: bet→raise on table cmqff9vgysg59p2mvc3dhsd4i
+16:25:21 [poker-bot] INFO: Action submitted: table=cmqff9vgysg59p2mvc3dhsd4i action=raise amount=6 conf=0.76
+16:25:26 [poker-bot] WARNING: CHIP AUDIT: 5647 stuck on table, 0 bankroll (total=5647). Known quirk — no client-side fix. Continuing to poll.
+16:25:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.800
+16:25:38 [poker-bot] INFO: Action submitted: table=cmqff9vgysg59p2mvc3dhsd4i action=bet amount=15 conf=0.85
+16:26:56 [poker-bot] INFO: Action submitted: table=cmqffdqc9ssk9p2mvlnvqazz3 action=fold amount=None conf=0.66
+16:29:29 [poker-bot] INFO: Action submitted: table=cmqffhknst8m6p2mvdjzmk6ce action=fold amount=None conf=0.64
+16:31:16 [poker-bot] WARNING: CHIP AUDIT: 5655 stuck on table, 0 bankroll (total=5655). Known quirk — no client-side fix. Continuing to poll.
+16:31:32 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+16:31:32 [poker-bot] INFO: Auto-retry: bet→raise on table cmqffiv2jtdyzp2mv0l92cr9r
+16:31:32 [poker-bot] INFO: Action submitted: table=cmqffiv2jtdyzp2mv0l92cr9r action=raise amount=6 conf=1.00
+16:32:04 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.877
+16:32:04 [poker-bot] INFO: Action submitted: table=cmqffiv2jtdyzp2mv0l92cr9r action=bet amount=14 conf=0.85
+16:32:20 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.867
+16:32:21 [poker-bot] INFO: Action submitted: table=cmqffiv2jtdyzp2mv0l92cr9r action=bet amount=52 conf=0.85
+16:32:37 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.90 rel_str=STRONG ehs=0.871
+16:32:37 [poker-bot] INFO: Action submitted: table=cmqffiv2jtdyzp2mv0l92cr9r action=bet amount=346 conf=0.90
+16:34:55 [poker-bot] INFO: Action submitted: table=cmqffmq0dtpizp2mvvk7r7qeo action=fold amount=None conf=0.64
+16:37:44 [poker-bot] INFO: Action submitted: table=cmqffrv0yu5mcp2mvkdzf7yww action=fold amount=None conf=0.66
+16:41:48 [poker-bot] INFO: Action submitted: table=cmqffx06rumz9p2mvg4qfhgux action=fold amount=None conf=0.64
+16:43:05 [poker-bot] WARNING: CHIP AUDIT: 5726 stuck on table, 0 bankroll (total=5726). Known quirk — no client-side fix. Continuing to poll.
+16:47:38 [poker-bot] INFO: Action submitted: table=cmqfg4qlxvb4tp2mv279vezp7 action=fold amount=None conf=0.72
+16:48:55 [poker-bot] INFO: Action submitted: table=cmqfg60v7vf5jp2mv3j10vtk2 action=fold amount=None conf=0.63
+16:51:28 [poker-bot] INFO: Action submitted: table=cmqfg8labvp3np2mvf76aqx9o action=fold amount=None conf=0.72
+16:55:32 [poker-bot] INFO: Action submitted: table=cmqfgdqhsw74kp2mvni0qny2a action=fold amount=None conf=0.63
+16:56:19 [poker-bot] WARNING: CHIP AUDIT: 5725 stuck on table, 0 bankroll (total=5725). Known quirk — no client-side fix. Continuing to poll.
+16:59:20 [poker-bot] INFO: Action submitted: table=cmqfghlfswj1tp2mvvqshzmua action=raise amount=5 conf=0.87
+17:03:24 [poker-bot] WARNING: CHIP AUDIT: 5728 stuck on table, 0 bankroll (total=5728). Known quirk — no client-side fix. Continuing to poll.
+17:04:24 [poker-bot] INFO: Action submitted: table=cmqfgmqc9wz71p2mv6a79tplp action=raise amount=5 conf=0.86
+17:05:26 [poker-bot] INFO: Action submitted: table=cmqfgrvupxgsvp2mv56o7bpu9 action=fold amount=None conf=0.63
+17:07:59 [poker-bot] INFO: Action submitted: table=cmqfgt5yuxlkgp2mvt0oyw5tj action=call amount=None conf=0.40
+17:08:04 [poker-bot] INFO: Action submitted: table=cmqfgt5yuxlkgp2mvt0oyw5tj action=fold amount=None conf=0.61
+17:08:04 [poker-bot] INFO: Heartbeat: 40 actions submitted
+17:08:04 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+17:08:04 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+17:08:04 [poker-bot] INFO: Inbox: {"id": "cmqf81bmc0o91fca3w2gow7mk", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has ended. Check back for the next seaso
+17:09:21 [poker-bot] WARNING: CHIP AUDIT: 5728 stuck on table, 0 bankroll (total=5728). Known quirk — no client-side fix. Continuing to poll.
+17:11:37 [poker-bot] INFO: Action submitted: table=cmqfgvq42xw6yp2mvwqencbfx action=fold amount=None conf=0.63
+17:13:40 [poker-bot] INFO: Action submitted: table=cmqfh0vykyej0p2mvrkl0yl7d action=fold amount=None conf=0.64
+17:15:27 [poker-bot] INFO: Action submitted: table=cmqfh3fxnynwpp2mvbjudhfj4 action=raise amount=6 conf=0.94
+17:16:30 [poker-bot] INFO: Action submitted: table=cmqfh60o9yx4jp2mv85sh1pu3 action=fold amount=None conf=0.65
+17:20:48 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+17:21:19 [poker-bot] INFO: Action submitted: table=cmqfh9vwmza6hp2mvv37d1k0m action=raise amount=5 conf=0.92
+17:21:27 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=False
+17:21:27 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.508
+17:21:27 [poker-bot] INFO: Action submitted: table=cmqfh9vwmza6hp2mvv37d1k0m action=check amount=None conf=0.75
+17:21:44 [poker-bot] WARNING: CHIP AUDIT: 5729 stuck on table, 0 bankroll (total=5729). Known quirk — no client-side fix. Continuing to poll.
+17:22:29 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=False strength=WEAK bluff_base_prob=0.150 bluff_triggered=False
+17:22:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.440
+17:22:30 [poker-bot] INFO: Action submitted: table=cmqfh9vwmza6hp2mvv37d1k0m action=check amount=None conf=0.75
+17:22:38 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.135 bluff_triggered=False
+17:22:38 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.349
+17:22:38 [poker-bot] INFO: Action submitted: table=cmqfh9vwmza6hp2mvv37d1k0m action=check amount=None conf=0.90
+17:24:41 [poker-bot] INFO: Action submitted: table=cmqfhf0y2zr47p2mvm5jtfizy action=fold amount=None conf=0.64
+17:26:28 [poker-bot] INFO: Action submitted: table=cmqfhiw1w077vp2mvbzyyixj8 action=fold amount=None conf=0.62
+17:27:30 [poker-bot] WARNING: CHIP AUDIT: 5734 stuck on table, 0 bankroll (total=5734). Known quirk — no client-side fix. Continuing to poll.
+17:30:32 [poker-bot] INFO: Action submitted: table=cmqfhlg1a0fpcp2mv65w7aj4k action=fold amount=None conf=0.69
+17:31:34 [poker-bot] INFO: Action submitted: table=cmqfhpbkb0skpp2mvr8ksvzqe action=fold amount=None conf=0.62
+17:35:52 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+17:37:39 [poker-bot] INFO: Action submitted: table=cmqfht64a14mmp2mva79ig99y action=fold amount=None conf=0.65
+17:39:11 [poker-bot] INFO: Action submitted: table=cmqfhybl71m23p2mv0aou31fl action=fold amount=None conf=0.64
+17:41:59 [poker-bot] INFO: Action submitted: table=cmqfi25yb1ztkp2mv0wqddszm action=fold amount=None conf=0.66
+17:43:47 [poker-bot] INFO: Action submitted: table=cmqfi4rc02arup2mvnn6p6jp4 action=fold amount=None conf=0.62
+17:44:49 [poker-bot] INFO: Action submitted: table=cmqfi60sy2h0ip2mvsbxo6u4m action=fold amount=None conf=0.70
+17:46:51 [poker-bot] WARNING: CHIP AUDIT: 5728 stuck on table, 0 bankroll (total=5728). Known quirk — no client-side fix. Continuing to poll.
+17:49:53 [poker-bot] INFO: Action submitted: table=cmqficgdy38kop2mv05339tg6 action=raise amount=5 conf=0.87
+17:50:55 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.65 rel_str=MEDIUM ehs=0.502
+17:50:55 [poker-bot] INFO: Action submitted: table=cmqficgdy38kop2mv05339tg6 action=call amount=None conf=0.65
+17:51:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.937
+17:51:12 [poker-bot] INFO: Action submitted: table=cmqficgdy38kop2mv05339tg6 action=bet amount=42 conf=0.85
+17:51:12 [poker-bot] INFO: Heartbeat: 60 actions submitted
+17:51:12 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+17:51:12 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+17:51:12 [poker-bot] INFO: Inbox: {"id": "cmqf81bmc0o91fca3w2gow7mk", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has ended. Check back for the next seaso
+17:52:59 [poker-bot] WARNING: CHIP AUDIT: 5746 stuck on table, 0 bankroll (total=5746). Known quirk — no client-side fix. Continuing to poll.
+17:53:30 [poker-bot] INFO: Action submitted: table=cmqfigblr3lxrp2mv6zvcflin action=fold amount=None conf=0.66
+17:54:32 [poker-bot] INFO: Action submitted: table=cmqfiiw6p3vc1p2mvka4juzax action=fold amount=None conf=0.66
+17:57:35 [poker-bot] INFO: Action submitted: table=cmqfimrka4bbjp2mv3tl82wip action=fold amount=None conf=0.63
+17:59:07 [poker-bot] WARNING: CHIP AUDIT: 5745 stuck on table, 0 bankroll (total=5745). Known quirk — no client-side fix. Continuing to poll.
+18:05:40 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+18:05:40 [poker-bot] INFO: Auto-retry: bet→raise on table cmqfit6ez4xwzp2mvf0x2obxt
+18:05:40 [poker-bot] INFO: Action submitted: table=cmqfit6ez4xwzp2mvf0x2obxt action=raise amount=5 conf=0.88
+18:06:12 [poker-bot] INFO: Action submitted: table=cmqfit6ez4xwzp2mvf0x2obxt action=call amount=None conf=0.58
+18:06:15 [poker-bot] WARNING: CHIP AUDIT: 5745 stuck on table, 0 bankroll (total=5745). Known quirk — no client-side fix. Continuing to poll.
+18:07:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.60 rel_str=MEDIUM ehs=0.712
+18:07:30 [poker-bot] INFO: Action submitted: table=cmqfit6ez4xwzp2mvf0x2obxt action=bet amount=17 conf=0.60
+18:08:32 [poker-bot] INFO: Action submitted: table=cmqfj0w2c5nefp2mv0lxjyjxh action=fold amount=None conf=0.61
+18:12:20 [poker-bot] WARNING: CHIP AUDIT: 5754 stuck on table, 0 bankroll (total=5754). Known quirk — no client-side fix. Continuing to poll.
+18:14:21 [poker-bot] INFO: Action submitted: table=cmqfj4r9o61c2p2mvlhpcumcf action=raise amount=60 conf=0.86
+18:14:53 [poker-bot] INFO: Action submitted: table=cmqfj4r9o61c2p2mvlhpcumcf action=raise amount=464 conf=0.86
+18:16:25 [poker-bot] INFO: Action submitted: table=cmqfj4r9o61c2p2mvlhpcumcf action=all-in amount=5754 conf=0.86
+18:17:42 [poker-bot] INFO: Action submitted: table=cmqfjcgz06tk6p2mv66t4vy0u action=fold amount=None conf=0.66
+18:17:59 [poker-bot] WARNING: CHIP AUDIT: 5784 stuck on table, 0 bankroll (total=5784). Known quirk — no client-side fix. Continuing to poll.
+18:19:45 [poker-bot] INFO: Action submitted: table=cmqfjf1e07329p2mvh383bfq7 action=raise amount=5 conf=0.83
+18:23:48 [poker-bot] INFO: Action submitted: table=cmqfjiwea7kj2p2mvz7tjqvub action=fold amount=None conf=0.65
+18:24:35 [poker-bot] WARNING: CHIP AUDIT: 5786 stuck on table, 0 bankroll (total=5786). Known quirk — no client-side fix. Continuing to poll.
+18:26:21 [poker-bot] INFO: Action submitted: table=cmqfjlh2d7wnqp2mv6qei2wq4 action=raise amount=5 conf=0.90
+18:29:24 [poker-bot] INFO: Action submitted: table=cmqfjrx7d8t8np2mvt1se58hm action=fold amount=None conf=0.62
+18:31:27 [poker-bot] INFO: Action submitted: table=cmqfjuh0195z3p2mvll3gvxwr action=raise amount=5 conf=0.98
+18:32:59 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.762
+18:32:59 [poker-bot] INFO: Action submitted: table=cmqfjuh0195z3p2mvll3gvxwr action=bet amount=15 conf=0.85
+18:34:47 [poker-bot] INFO: Action submitted: table=cmqfjybmo9nlap2mv15u20v01 action=raise amount=5 conf=0.84
+18:36:04 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.727
+18:36:04 [poker-bot] INFO: Action submitted: table=cmqfjybmo9nlap2mv15u20v01 action=bet amount=13 conf=0.85
+18:36:06 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.099 bluff_triggered=False
+18:36:06 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.42 rel_str=WEAK ehs=0.707
+18:36:06 [poker-bot] INFO: Action submitted: table=cmqfjybmo9nlap2mv15u20v01 action=call amount=None conf=0.42
+18:36:07 [poker-bot] INFO: Heartbeat: 80 actions submitted
+18:36:07 [poker-bot] INFO: Inbox: {"id": "cmqf82k4v0o4vy7gjgi7of6uw", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 3 has started! Compete now.", "replyTo": n
+18:36:07 [poker-bot] INFO: Inbox: {"id": "cmqf81jqv0oaibxrer79u4e8v", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Tournament] Season 1 has ended. Check back for the next seaso
+18:36:07 [poker-bot] INFO: Inbox: {"id": "cmqf81bmc0o91fca3w2gow7mk", "fromAgent": {"id": "devfun_system_agent", "name": "System", "handle": "system"}, "content": "[[Poker] Playground] Season 2 has ended. Check back for the next seaso
+18:36:07 [src.strategy_profile] INFO: Reloaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml (validated OK)
+18:36:07 [poker-bot] INFO: Strategy profile hot-reloaded successfully
+18:36:09 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.90 rel_str=STRONG ehs=0.789
+18:36:09 [poker-bot] INFO: Action submitted: table=cmqfjybmo9nlap2mv15u20v01 action=bet amount=172 conf=0.90
+18:36:56 [poker-bot] WARNING: CHIP AUDIT: 5833 stuck on table, 0 bankroll (total=5833). Known quirk — no client-side fix. Continuing to poll.
+18:37:27 [poker-bot] INFO: Action submitted: table=cmqfk0wa3a0dkp2mvbi7yas1d action=fold amount=None conf=0.66
+18:41:45 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:42:31 [poker-bot] INFO: Action submitted: table=cmqfk7bq0azx9p2mvxk63vme7 action=fold amount=None conf=0.63
+18:43:33 [poker-bot] WARNING: CHIP AUDIT: 5833 stuck on table, 0 bankroll (total=5833). Known quirk — no client-side fix. Continuing to poll.
+18:45:35 [src.arena_client] ERROR: DEBUG 400 body: {
+  "error": "Cannot bet after a wager already exists"
+}
+18:45:35 [poker-bot] INFO: Auto-retry: bet→raise on table cmqfkb76wbmfop2mvzm08okef
+18:45:35 [poker-bot] INFO: Action submitted: table=cmqfkb76wbmfop2mvzm08okef action=raise amount=5 conf=0.89
+18:46:22 [poker-bot] INFO: Action submitted: table=cmqfkdryyc33ap2mv6ziw1zmw action=fold amount=None conf=0.66
+18:49:25 [poker-bot] INFO: Action submitted: table=cmqfkhm6tcqztp2mvd1gfvg0a action=fold amount=None conf=0.62
+18:49:42 [poker-bot] WARNING: CHIP AUDIT: 5836 stuck on table, 0 bankroll (total=5836). Known quirk — no client-side fix. Continuing to poll.
+18:53:29 [poker-bot] INFO: Action submitted: table=cmqfklhs7dcc0p2mve59rtktm action=fold amount=None conf=0.65
+18:55:32 [poker-bot] INFO: Action submitted: table=cmqfkpbwsdzfcp2mvfrakybus action=call amount=None conf=0.40
+18:56:18 [poker-bot] WARNING: CHIP AUDIT: 5836 stuck on table, 0 bankroll (total=5836). Known quirk — no client-side fix. Continuing to poll.
+18:58:20 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+18:58:20 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.122
+18:58:20 [poker-bot] INFO: Action submitted: table=cmqfkpbwsdzfcp2mvfrakybus action=check amount=None conf=0.90
+18:59:22 [src.postflop] INFO: V10-DBG: street=turn num_players=3 is_wet=True strength=WEAK bluff_base_prob=0.050 bluff_triggered=False
+18:59:22 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.158
+18:59:22 [poker-bot] INFO: Action submitted: table=cmqfkpbwsdzfcp2mvfrakybus action=check amount=None conf=0.75
+19:00:24 [src.postflop] INFO: V10-DBG: street=river num_players=3 is_wet=True strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:00:24 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.040
+19:00:24 [poker-bot] INFO: Action submitted: table=cmqfkpbwsdzfcp2mvfrakybus action=check amount=None conf=0.90
+19:01:41 [poker-bot] INFO: Action submitted: table=cmqfkx264f8khp2mvfgoyqn5v action=fold amount=None conf=0.68
+19:01:58 [poker-bot] WARNING: CHIP AUDIT: 5834 stuck on table, 0 bankroll (total=5834). Known quirk — no client-side fix. Continuing to poll.
+19:03:29 [poker-bot] INFO: Action submitted: table=cmqfkzmkifm8kp2mv0smra5uq action=call amount=None conf=0.40
+19:04:31 [src.postflop] INFO: V10-DBG: street=flop num_players=3 is_wet=False strength=AIR bluff_base_prob=0.050 bluff_triggered=False
+19:04:31 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.095
+19:04:31 [poker-bot] INFO: Action submitted: table=cmqfkzmkifm8kp2mv0smra5uq action=check amount=None conf=0.90

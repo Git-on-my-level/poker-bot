@@ -1,2 +1,12 @@
 {"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=2.0h", "timestamp": "2026-06-05T15:12:06.019815+00:00"}
 {"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=2.4h", "timestamp": "2026-06-05T15:37:09.900543+00:00"}
+{"type": "stale_state_healed", "message": "Removed stale iter #14 (Emerald Viper 14), started_at=2026-06-05T15:37:19.545423+00:00", "timestamp": "2026-06-05T18:45:19.136392+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=3.1h", "timestamp": "2026-06-05T18:45:19.149146+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=3.7h", "timestamp": "2026-06-05T19:16:22.506191+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=4.4h", "timestamp": "2026-06-05T19:58:39.367365+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=4.9h", "timestamp": "2026-06-05T20:29:00.207894+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=5.5h", "timestamp": "2026-06-05T21:04:22.568727+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=5.5h", "timestamp": "2026-06-05T21:09:40.993514+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=6.0h", "timestamp": "2026-06-05T21:40:15.070436+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=6.6h", "timestamp": "2026-06-05T22:14:59.036995+00:00"}
+{"type": "orphaned_credentials", "message": "Creds exist without current_iteration, age=7.2h", "timestamp": "2026-06-05T22:50:05.915540+00:00"}

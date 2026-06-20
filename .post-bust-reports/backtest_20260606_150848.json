@@ -1,0 +1,22 @@
+{
+  "total_decisions": 200,
+  "simulated_decisions": 96,
+  "decisions_changed": 94,
+  "change_rate": 0.979,
+  "total_bb_saved": 183.5,
+  "total_bb_lost": 0,
+  "net_improvement_bb": 183.5,
+  "improvement_per_100_hands": 183.5,
+  "category_breakdown": {
+    "preflop": {
+      "count": 96,
+      "saved": 183.5,
+      "lost": 0
+    }
+  },
+  "recommendation": {
+    "verdict": "GO",
+    "confidence": 95,
+    "message": "Strong improvement (+184 bb/100). Recommended to rebuy."
+  }
+}

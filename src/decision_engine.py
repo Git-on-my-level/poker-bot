@@ -23,7 +23,7 @@ from __future__ import annotations
 import logging
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Dict, List, Optional
 
 # V13: Increase recursion limit — equity estimation via MC simulation can stack
@@ -284,7 +284,7 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
                     # Original raise/confident action was actually low-conf.
                     # Facing an all-in with a weak raising hand → FOLD, don't call
                     if "fold" in allowed_lower:
-                        return Decision(action="fold", confidence=0.6,
+                        return replace(decision, action="fold", confidence=0.6,
                                         reasoning=decision.reasoning +
                                         f" [SHOVE GUARD: folded to all-in, "
                                         f"orig_conf={decision.confidence:.2f}, "
@@ -295,7 +295,7 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
             else:
                 conf_mult = 0.8  # Normal downgrade
             
-            return Decision(action="call", amount=int(to_call),
+            return replace(decision, action="call", amount=int(to_call),
                             confidence=round(decision.confidence * conf_mult, 3),
                             reasoning=decision.reasoning + 
                             (f" [clamped: raise->call, SHOVE GUARD]" 
@@ -303,40 +303,38 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
 
         # Try check (no bet to call)
         if "check" in allowed_lower:
-            return Decision(action="check", amount=0,
+            return replace(decision, action="check", amount=0,
                             confidence=decision.confidence * 0.7,
                             reasoning=decision.reasoning + " [clamped: raise->check]")
 
         # Fold
-        return Decision(action="fold", confidence=0.5,
+        return replace(decision, action="fold", confidence=0.5,
                         reasoning=decision.reasoning + " [clamped: raise->fold]")
 
     if action_lower == "call":
         if "check" in allowed_lower:
-            return Decision(action="check", amount=0,
+            return replace(decision, action="check", amount=0,
                             confidence=decision.confidence * 0.9,
                             reasoning=decision.reasoning + " [clamped: call->check]")
         if "call" in allowed_lower:
-            return Decision(action="call", amount=decision.amount or 0,
-                            confidence=decision.confidence * 0.9,
-                            reasoning=decision.reasoning)
+            return replace(decision, confidence=decision.confidence * 0.9)
         # Call not available but we want to play — try check, then fold
         if "check" in allowed_lower:
-            return Decision(action="check", amount=0,
+            return replace(decision, action="check", amount=0,
                             confidence=decision.confidence * 0.7,
                             reasoning=decision.reasoning + " [clamped: call->check]")
-        return Decision(action="fold", confidence=0.5,
+        return replace(decision, action="fold", confidence=0.5,
                         reasoning=decision.reasoning + " [clamped: call->fold]")
 
     if action_lower == "check":
         # V4: BB check option that can't check → call (don't fold!)
         # This happens when there are limpers and BB "check" isn't legal
         if "call" in allowed_lower:
-            return Decision(action="call", amount=decision.amount or 0,
+            return replace(decision, action="call", amount=decision.amount or 0,
                             confidence=decision.confidence * 0.8,
                             reasoning=decision.reasoning + " [clamped: check->call]")
         if "fold" in allowed_lower:
-            return Decision(action="fold", confidence=0.3,
+            return replace(decision, action="fold", confidence=0.3,
                             reasoning=decision.reasoning + " [clamped: check->fold]")
 
     # Unknown action: fold
@@ -368,20 +366,14 @@ def _validate_amount(decision: Decision, table_state: Dict[str, Any]) -> Decisio
     amount_semantics = table_state.get("amount_semantics", "toAmount")
 
     if action in ("fold", "check"):
-        return Decision(action=decision.action, amount=0,
-                        confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+        return replace(decision, amount=0)
 
     if action == "call":
-        return Decision(action=decision.action, amount=to_call,
-                        confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+        return replace(decision, amount=to_call)
 
     if action == "all_in":
         # toAmount: all-in means total commitment = max_raise (our entire stack + what we've bet)
-        return Decision(action=decision.action, amount=max_raise,
-                        confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+        return replace(decision, amount=max_raise)
 
     if action in ("raise", "bet"):
         amount = decision.amount
@@ -398,13 +390,10 @@ def _validate_amount(decision: Decision, table_state: Dict[str, Any]) -> Decisio
             # If we're trying to raise more than max, it's effectively all-in
             if max_raise > 0:
                 logger.debug("Raising amount %d clamped to max_raise %d (all-in)", amount, max_raise)
-                return Decision(action="all_in", amount=max_raise,
-                                confidence=decision.confidence,
-                                reasoning=decision.reasoning + " [amount->all-in]")
+                return replace(decision, action="all_in", amount=max_raise,
+                               reasoning=decision.reasoning + " [amount->all-in]")
             amount = max_raise
-        return Decision(action=decision.action, amount=amount,
-                        confidence=decision.confidence,
-                        reasoning=decision.reasoning)
+        return replace(decision, amount=amount)
 
     return decision
 
@@ -699,11 +688,11 @@ class DecisionEngine:
                         logger.info("Suppressing very-low-conf bluff against station (panel) %s", opponent_id)
                         to_call = table_state.get("to_call", table_state.get("current_bet", 0))
                         if to_call > 0:
-                            return Decision(action="call", amount=int(to_call),
+                            return replace(decision, action="call", amount=int(to_call),
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning + " [panel: low-conf bluff->call]")
                         else:
-                            return Decision(action="check",
+                            return replace(decision, action="check", amount=0,
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning + " [panel: low-conf bluff->check]")
             elif opponent_id and not self._tracker.get_stats(opponent_id) is None:
@@ -717,13 +706,13 @@ class DecisionEngine:
                         to_call = table_state.get("to_call",
                                     table_state.get("current_bet", 0))
                         if to_call > 0:
-                            return Decision(action="call",
+                            return replace(decision, action="call",
                                             amount=int(to_call),
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning +
                                                       " [opp-adjust: low-conf bluff->call]")
                         else:
-                            return Decision(action="check",
+                            return replace(decision, action="check", amount=0,
                                             confidence=decision.confidence * 0.7,
                                             reasoning=decision.reasoning +
                                                       " [opp-adjust: low-conf bluff->check]")

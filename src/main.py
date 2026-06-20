@@ -1224,6 +1224,21 @@ _PVP_CHAT_MESSAGES = [
 _REBUY_COOLDOWN = 3.0
 
 
+def _read_total_chips(bankroll_tracker) -> float:
+    """Return agent's real net worth (totalChips), not just wallet (bankrollChips).
+
+    During active play the server reports bankrollChips=0 because all chips are
+    locked on tables (chipState=locked_in_play).  totalChips is the agent's
+    actual net worth at any moment and is what monitors should display.
+    """
+    pg = bankroll_tracker._pg()
+    # Prefer API-synced totalChips; fall back to wallet value
+    total = pg.get("_apiTotalChips", 0)
+    if total and total > 0:
+        return float(total)
+    return pg.get("currentBankroll", 0.0)
+
+
 def _run_playground_loop(
     client: ArenaClient,
     engine: DecisionEngine,
@@ -1815,7 +1830,7 @@ def _run_playground_loop(
             _uptime_tracker.heartbeat(
                 status=_hb_status,
                 actions=len(tables) if isinstance(tables, list) else 0,
-                chips=bankroll_tracker.get_bankroll(),
+                chips=_read_total_chips(bankroll_tracker),
                 chip_state="",
                 active_tables=len(tables) if isinstance(tables, list) else 0,
             )
@@ -2042,6 +2057,10 @@ def main() -> int:
                 current_state.update(playground=pg_local, status="active")
         except Exception as se:
             logger.warning("Could not validate state against server (keeping local): %s", se)
+    elif current_state.get("status") in (None, "busted", "crashed", "stopped"):
+        # Set status=active on clean startup so top-level state isn't stale.
+        # sync_from_api() will keep this in sync going forward.
+        current_state.update(status="active")
 
     # Load strategy profile (hot-reloadable YAML)
     from src.strategy_profile import StrategyProfile

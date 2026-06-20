@@ -124,6 +124,9 @@ def _is_playable_preflop(hand_notation: str, position: str, num_limpers: int = 0
     return strength >= threshold
 
 
+# [DEAD] linter: decide_ultra_fast — zero external callsites (2026-06-10)
+# Ultra-fast decision path using phevaluator only (no MC). Superseded by decision_engine.py.
+# Kept for reference; re-enable if sub-second decisions are needed.
 def decide_ultra_fast(
     table_state: Dict[str, Any],
     allowed_actions: Optional[List[str]] = None,
@@ -236,12 +239,6 @@ def decide_ultra_fast(
     # Against calling stations: we care about ABSOLUTE hand strength
     # because they call with anything
     
-    # Rank categories (phevaluator returns int, lower = better):
-    # 1-167: Straight flush, quads, full house → STRONG
-    # 168-2478: Flush, straight, two pair, good trips → STRONG
-    # 2479-3370: Top pair (Ace/King pair) → GOOD
-    # 3371-5500: Medium pair → MEDIUM
-    # 5501-7462: High card / nothing → WEAK
     
     if rank <= 2478:
         hand_tier = "STRONG"  # Two pair+

@@ -1,0 +1,25 @@
+18:50:31 [poker-bot] INFO: ============================================================
+18:50:31 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+18:50:31 [poker-bot] INFO: Mode: playground
+18:50:31 [poker-bot] INFO: ============================================================
+18:50:31 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+18:50:31 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+18:50:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+18:50:31 [poker-bot] WARNING: Introspection returned status 404
+18:50:31 [poker-bot] INFO: State loaded: 0 hands completed
+18:50:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+18:50:31 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+18:50:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+18:50:31 [poker-bot] INFO: Found playground competition: cmpy2qy65002ud9ej6b7jjq0l ([Poker] Playground S1)
+18:50:31 [poker-bot] INFO: Competition ID: cmpy2qy65002ud9ej6b7jjq0l
+18:50:31 [src.strategy_profile] INFO: Loaded strategy profile vv2-pvp-tight-value from strategy_profile_pvp.yaml
+18:50:31 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+18:50:31 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+18:51:01 [urllib3.util.retry] DEBUG: Incremented Retry for (url='/api/arena/texas/join'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+18:51:01 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=30)")': /api/arena/texas/join
+18:51:01 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (2): arena.dev.fun:443
+18:51:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 64
+18:51:04 [poker-bot] ERROR: UNKNOWN join conflict (409): Conflict: Agent does not have enough chips to buy into a table — treating as BUST to prevent stuck loop
+18:51:04 [poker-bot] INFO: ============================================================
+18:51:04 [poker-bot] INFO: Bot finished: {"status": "bust", "report": {"startingBankroll": 1000, "currentBankroll": 1000, "profitLoss": 0, "roi": 0.0, "buyInsSpent": 1, "totalBuyInCost": 1000, "totalWinnings": 0, "busts": 0, "rebuys": 0, "buyInsRemaining": 1, "seasonOver": true}, "reason": "Unknown 409: Conflict: Agent does not have enough chips to buy into a table", "action": "run_post_bust_pipeline"}
+18:51:04 [poker-bot] INFO: ============================================================

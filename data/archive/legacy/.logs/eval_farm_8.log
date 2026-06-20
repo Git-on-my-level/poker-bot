@@ -1,0 +1,200 @@
+20:48:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:07 [poker-bot] INFO: Status: phase=panel_acting status=running hands=343/500 bb100=12.1
+20:48:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:09 [poker-bot] INFO: Status: phase=waiting_user status=running hands=343/500 bb100=12.1
+20:48:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:10 [poker-bot] DEBUG: DEBUG submit: table=cmq49794gmd5ijeokjzsy2dok action=call amount=None msg='that checked to me could be thin value or air' reason='calling: checked back looks polarized'
+20:48:10 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:19 [poker-bot] INFO: Action submitted: table=cmq49794gmd5ijeokjzsy2dok action=call amount=None conf=0.35
+20:48:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:19 [poker-bot] INFO: Status: phase=waiting_user status=running hands=343/500 bb100=12.1
+20:48:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:19 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.55 rel_str=MEDIUM ehs=0.547
+20:48:19 [poker-bot] DEBUG: DEBUG submit: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None msg='checking back this dry board for pot control' reason='check behind: no folds from worse flop'
+20:48:19 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:20 [poker-bot] INFO: Action submitted: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None conf=0.55
+20:48:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:20 [poker-bot] INFO: Status: phase=waiting_user status=running hands=343/500 bb100=12.1
+20:48:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:21 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.55 rel_str=MEDIUM ehs=0.330
+20:48:21 [poker-bot] DEBUG: DEBUG submit: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None msg='dry board, keeping it small' reason='check behind: no folds from worse turn'
+20:48:21 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:21 [poker-bot] INFO: Action submitted: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None conf=0.55
+20:48:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:21 [poker-bot] INFO: Status: phase=panel_acting status=running hands=343/500 bb100=12.1
+20:48:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:23 [poker-bot] INFO: Status: phase=waiting_user status=running hands=343/500 bb100=12.1
+20:48:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:23 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.048 bluff_triggered=False
+20:48:23 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.75 rel_str=WEAK ehs=0.170
+20:48:23 [poker-bot] DEBUG: DEBUG submit: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None msg='checking river, keeping my options open' reason='checking: pot control on static'
+20:48:23 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:28 [poker-bot] INFO: Action submitted: table=cmq49794gmd5ijeokjzsy2dok action=check amount=None conf=0.75
+20:48:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:29 [poker-bot] INFO: Status: phase=waiting_user status=running hands=344/500 bb100=11.2
+20:48:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:29 [poker-bot] DEBUG: DEBUG submit: table=cmq49828wmhdmjeokslg696m5 action=call amount=None msg='getting the right price in this small pot' reason='call: right price in tiny pot'
+20:48:29 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:29 [poker-bot] INFO: Action submitted: table=cmq49828wmhdmjeokslg696m5 action=call amount=None conf=0.35
+20:48:29 [poker-bot] INFO: Progress: 344/500 hands, 11.2 bb/100
+20:48:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:30 [poker-bot] INFO: Status: phase=waiting_user status=running hands=344/500 bb100=11.2
+20:48:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.85 rel_str=STRONG ehs=0.803
+20:48:30 [src.decision_engine] DEBUG: Bet sizing adjusted 20 -> 21
+20:48:30 [poker-bot] DEBUG: DEBUG submit: table=cmq49828wmhdmjeokslg696m5 action=bet amount=21 msg='bumping it up on a ragged board' reason='popping it: their checked back is mid-strength'
+20:48:30 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:30 [poker-bot] INFO: Action submitted: table=cmq49828wmhdmjeokslg696m5 action=bet amount=21 conf=0.85
+20:48:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:30 [poker-bot] INFO: Status: phase=waiting_user status=running hands=344/500 bb100=11.2
+20:48:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=all_in conf=0.85 rel_str=STRONG ehs=0.795
+20:48:30 [poker-bot] DEBUG: DEBUG submit: table=cmq49828wmhdmjeokslg696m5 action=all-in amount=175 msg="going all-in, they can't call with most of their range" reason="ripping it: static, I'm ahead here"
+20:48:30 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:31 [poker-bot] INFO: Action submitted: table=cmq49828wmhdmjeokslg696m5 action=all-in amount=175 conf=0.85
+20:48:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:31 [poker-bot] INFO: Status: phase=panel_acting status=running hands=345/500 bb100=31.3
+20:48:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:33 [poker-bot] INFO: Status: phase=waiting_user status=running hands=345/500 bb100=31.3
+20:48:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:33 [poker-bot] DEBUG: DEBUG submit: table=cmq4984i4mhlojeokwhufatwl action=call amount=None msg='not convinced by that checked back, making the call' reason='call: marginal spot, getting odds'
+20:48:33 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:39 [poker-bot] INFO: Action submitted: table=cmq4984i4mhlojeokwhufatwl action=call amount=None conf=0.35
+20:48:39 [poker-bot] INFO: Progress: 345/500 hands, 31.3 bb/100
+20:48:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:39 [poker-bot] INFO: Status: phase=waiting_user status=running hands=345/500 bb100=31.3
+20:48:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:39 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.60 rel_str=MEDIUM ehs=0.280
+20:48:39 [poker-bot] DEBUG: DEBUG submit: table=cmq4984i4mhlojeokwhufatwl action=bet amount=13 msg="raising — that checked to me doesn't scare me" reason='popping it: their checked to me is mid-strength'
+20:48:39 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:39 [poker-bot] INFO: Action submitted: table=cmq4984i4mhlojeokwhufatwl action=bet amount=13 conf=0.60
+20:48:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:53 [poker-bot] INFO: Status: phase=waiting_user status=running hands=345/500 bb100=31.3
+20:48:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:48:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:53 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=WEAK bluff_base_prob=0.048 bluff_triggered=False
+20:48:53 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.50 rel_str=WEAK ehs=0.150
+20:48:53 [src.decision_engine] DEBUG: Bet sizing adjusted 21 -> 56
+20:48:53 [poker-bot] DEBUG: DEBUG submit: table=cmq4984i4mhlojeokwhufatwl action=bet amount=56 msg='raising to deny equity on this uncoordinated board' reason='raise: thin the field on the turn'
+20:48:53 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:48:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:48:53 [poker-bot] INFO: Action submitted: table=cmq4984i4mhlojeokwhufatwl action=bet amount=56 conf=0.50
+20:48:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:48:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:48:53 [poker-bot] INFO: Status: phase=waiting_user status=running hands=345/500 bb100=31.3
+20:48:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:08 [src.decision_engine] INFO: Jam-or-fold: SPR 0.9, EHS 0.90, threshold 0.52 -> all_in (JAM: EHS 0.90 >= 0.52 (SPR 0.9))
+20:49:08 [poker-bot] DEBUG: DEBUG submit: table=cmq4984i4mhlojeokwhufatwl action=all-in amount=127 msg='shoving — the ragged board favors my range' reason='ripping it: ragged, could go either way'
+20:49:08 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:18 [poker-bot] INFO: Action submitted: table=cmq4984i4mhlojeokwhufatwl action=all-in amount=127 conf=1.00
+20:49:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:18 [poker-bot] INFO: Status: phase=panel_acting status=running hands=345/500 bb100=31.3
+20:49:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:20 [poker-bot] INFO: Status: phase=waiting_user status=running hands=346/500 bb100=11.6
+20:49:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:20 [poker-bot] DEBUG: DEBUG submit: table=cmq4995ikmotojeokaim7fdmj action=call amount=None msg='calling preflop — their range is wide enough' reason='calling: marginal spot vs polarized range'
+20:49:20 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:26 [poker-bot] INFO: Action submitted: table=cmq4995ikmotojeokaim7fdmj action=call amount=None conf=0.35
+20:49:26 [poker-bot] INFO: Progress: 346/500 hands, 11.6 bb/100
+20:49:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:26 [poker-bot] INFO: Status: phase=waiting_user status=running hands=346/500 bb100=11.6
+20:49:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:27 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.080 bluff_triggered=True
+20:49:27 [src.postflop] INFO: V10-DBG: TAKING BLUFF ACTION (AIR hand, checked-to)
+20:49:27 [src.decision_engine] INFO: V10-DBG: postflop returned action=raise conf=0.70 rel_str=AIR ehs=0.200
+20:49:27 [src.decision_engine] DEBUG: Bet sizing adjusted 3 -> 14
+20:49:27 [poker-bot] DEBUG: DEBUG submit: table=cmq4995ikmotojeokaim7fdmj action=bet amount=14 msg='raising for value — too many worse hands call' reason='popping it: their tapped the table is mid-strength'
+20:49:27 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:28 [poker-bot] INFO: Action submitted: table=cmq4995ikmotojeokaim7fdmj action=bet amount=14 conf=0.70
+20:49:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:29 [poker-bot] INFO: Status: phase=waiting_user status=running hands=346/500 bb100=11.6
+20:49:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:29 [src.postflop] INFO: V10-DBG: street=turn num_players=2 is_wet=True strength=AIR bluff_base_prob=0.048 bluff_triggered=False
+20:49:29 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.127
+20:49:29 [poker-bot] DEBUG: DEBUG submit: table=cmq4995ikmotojeokaim7fdmj action=check amount=None msg='tapping the table turn, see what they do' reason='checking: pot control on brick'
+20:49:29 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:30 [poker-bot] INFO: Action submitted: table=cmq4995ikmotojeokaim7fdmj action=check amount=None conf=0.90
+20:49:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:30 [poker-bot] INFO: Status: phase=waiting_user status=running hands=346/500 bb100=11.6
+20:49:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:30 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.048 bluff_triggered=False
+20:49:30 [src.decision_engine] INFO: V10-DBG: postflop returned action=check conf=0.90 rel_str=AIR ehs=0.016
+20:49:30 [poker-bot] DEBUG: DEBUG submit: table=cmq4995ikmotojeokaim7fdmj action=check amount=None msg='checking river, keeping my options open' reason='check: decent pot is fine, no need to inflate'
+20:49:30 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:30 [poker-bot] INFO: Action submitted: table=cmq4995ikmotojeokaim7fdmj action=check amount=None conf=0.90
+20:49:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:31 [poker-bot] INFO: Status: phase=waiting_user status=running hands=347/500 bb100=8.9
+20:49:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:31 [poker-bot] DEBUG: DEBUG submit: table=cmq499ekzmwstjeokww8dc4a1 action=raise amount=4 msg='raising the small pot — applying maximum pressure' reason='raise: charge draws on static'
+20:49:31 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+20:49:31 [poker-bot] INFO: Action submitted: table=cmq499ekzmwstjeokww8dc4a1 action=raise amount=4 conf=0.73
+20:49:31 [poker-bot] INFO: Progress: 347/500 hands, 8.9 bb/100
+20:49:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:31 [poker-bot] INFO: Status: phase=waiting_user status=running hands=348/500 bb100=9.3
+20:49:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:32 [poker-bot] DEBUG: DEBUG submit: table=cmq499f7nmwu4jeok3lupwt7c action=call amount=None msg='not raising — calling to control the tiny pot' reason='calling: checked back looks polarized'
+20:49:32 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+20:49:52 [urllib3.util.retry] DEBUG: Incremented Retry for (url='/api/arena/texas/action'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+20:49:52 [urllib3.connectionpool] WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='arena.dev.fun', port=443): Read timed out. (read timeout=20)")': /api/arena/texas/action
+20:49:52 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (24): arena.dev.fun:443
+20:49:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 409 39
+20:49:52 [poker-bot] WARNING: Conflict on table cmq499f7nmwu4jeok3lupwt7c: Conflict: It is not this agent's turn — will re-poll
+20:49:52 [poker-bot] INFO: Conflict on table cmq499f7nmwu4jeok3lupwt7c — re-polling pending actions
+20:49:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+20:49:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 13
+20:49:52 [poker-bot] INFO: Progress: 348/500 hands, 9.3 bb/100
+20:49:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+20:49:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=seed_poker_eval_s1 HTTP/1.1" 200 None
+20:49:52 [poker-bot] INFO: Status: phase=panel_acting status=running hands=348/500 bb100=9.3
+20:49:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status

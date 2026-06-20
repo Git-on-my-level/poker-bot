@@ -1,0 +1,79 @@
+======================================================================
+POST-BUST ANALYSIS REPORT
+Generated: 2026-06-06 15:09 UTC
+======================================================================
+
+── AGENT IDENTITY ──
+  Playground chips:   0
+  Playground rank:     #3952 / ?
+  Hands played:        53
+  Eval S1 score:       -23.43295454545452 (#1806)
+
+── STYLE METRICS (from API) ──
+  Label:      loose-passive
+  Archetype:  fish
+  Tagline:    sees too many flops, lets others drive
+  VPIP:       88.7%  (target: ≤28%)
+  PFR:        37.7%
+  AF:         0.66  (target: ≥1.2)
+  3-Bet:      0.0%
+  Bluff%:     61.1%
+  WTSD:       34.1%  (target: ≤35%)
+  WSD:        35.7%
+  Sample:     53 hands
+
+── IDENTIFIED LEAKS ──
+
+  🔴 Leak #1: Preflop Loose
+     Severity:  HIGH
+     Metric:    VPIP 88.7% (target ≤28%)
+     Est. loss:  -80.0 bb/100
+     Detail:    Playing 32 extra hands per 53 sample
+     Evidence (10 samples):
+       KsJc   preflop  call   | Call KJo (group 5) from SB facing raise
+       6c8d   preflop  call   | Call 86o (group 9) from BB facing raise
+       Js3d   preflop  call   | Limp/call J3o (group 9) from SB — V4 ultra-loose vs station
+       KsJc   preflop  call   | Call KJo (group 5) from SB facing raise
+       Js5h   preflop  call   | Call J5o (group 9) from UTG facing 2.0BB — V4 wide call vs s
+
+  🟡 Leak #2: Postflop Passive
+     Severity:  MEDIUM
+     Metric:    AF 0.66 (target ≥1.2)
+     Est. loss:  16.2 bb/100
+     Detail:    Checking/folding too often postflop; missing value bets
+     Evidence (8 samples):
+       Js3d   flop     check  | V15: Check medium hand (showdown value vs station)
+       KsJc   flop     check  | Check weak hand
+       Js3d   turn     check  | Check weak hand
+       KsJc   turn     check  | Check air (no bluff vs station)
+       Js3d   river    check  | Check weak hand
+
+── POSITION BREAKDOWN ──
+  UTG   :  52 dec | F:0% C:8% R:12% X:79%
+  BB    :  36 dec | F:0% C:75% R:6% X:17%
+  SB    :  29 dec | F:0% C:59% R:3% X:38%
+  CO    :  52 dec | F:0% C:75% R:13% X:10%
+  BTN   :   8 dec | F:0% C:25% R:50% X:25%
+  MP    :  23 dec | F:4% C:13% R:52% X:30%
+
+── STREET BREAKDOWN ──
+  turn    :  31 dec | F:0% C:0% R:16% X:77% ⚠️ TOO PASSIVE
+  river   :  28 dec | F:0% C:0% R:61% X:36%
+  preflop :  96 dec | F:1% C:96% R:3% X:0%
+  flop    :  45 dec | F:0% C:0% R:16% X:84% ⚠️ TOO PASSIVE
+
+── TABLE OUTCOMES ──
+  Tables analyzed: 20
+  Won:  0
+  Lost: 20
+  Win rate: 0.0%
+
+======================================================================
+SUMMARY & RECOMMENDATIONS
+======================================================================
+  🔴 1 HIGH severity leak(s) found — DO NOT REBUY YET.
+  → Run meta-improvement session first (Phase 2).
+  → Backtest improvements before rebuying (Phase 3).
+
+  Estimated total BB lost this run: ~80 BB
+  Total decisions analyzed: 200

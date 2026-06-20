@@ -1,0 +1,16 @@
+22:06:33 [poker-bot] INFO: ============================================================
+22:06:33 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+22:06:33 [poker-bot] INFO: Mode: playground
+22:06:33 [poker-bot] INFO: ============================================================
+22:06:33 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+22:06:33 [poker-bot] WARNING: Introspection returned status 404
+22:06:33 [poker-bot] INFO: State loaded: 0 hands completed
+22:06:34 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+22:06:34 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+22:06:34 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+22:06:34 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+22:06:34 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=1002, hands=547, chipState=locked_in_play
+22:06:34 [poker-bot] INFO: State file synced — entering main loop
+22:06:34 [poker-bot] INFO: Bankroll protection active: start=1002, stop-loss=60%, cooldown=300s
+22:06:34 [poker-bot] WARNING: ALREADY SEATED (Conflict: max_concurrent_tables) — checking for active table before entering stuck-chip mode
+22:09:20 [poker-bot] INFO: Action submitted: table=cmqec6uxi770mbrl1xbbl9dz6 action=fold amount=None conf=0.64

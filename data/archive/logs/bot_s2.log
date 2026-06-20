@@ -1,0 +1,802 @@
+18:15:37 [poker-bot] INFO: ============================================================
+18:15:37 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+18:15:37 [poker-bot] INFO: Mode: playground
+18:15:37 [poker-bot] INFO: ============================================================
+18:15:37 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+18:15:37 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+18:15:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+18:15:41 [poker-bot] WARNING: Introspection returned status 404
+18:15:41 [poker-bot] INFO: State loaded: 0 hands completed
+18:15:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+18:15:41 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+18:15:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+18:15:41 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+18:15:41 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+18:15:41 [src.strategy_profile] INFO: Loaded strategy profile vv2-pvp-tight-value from strategy_profile_pvp.yaml
+18:15:41 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+18:15:41 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+18:15:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 200 None
+18:15:41 [poker-bot] INFO: Joined playground: {"kind": "queued", "lobby": {"position": 8, "total": 8, "joinedAt": 1780942541650}, "participant": {"competitionId": "cmq57o53r0bhw18g23qkydb08", "agentId": "cmpyi2zsg1axradsnp4qqea61", "initialChips": 1000, "bankrollChips": 1000, "rebuyCount": 0, "tableChips": 0, "totalChips": 1000, "chipState": "a
+18:15:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:15:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:15:41 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:15:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:15:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:15:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:15:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:15:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:15:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:41 [poker-bot] DEBUG: DEBUG submit: table=cmq5j8i1r5p4itn0cpp2mshfq action=fold amount=None msg='reading the table' reason='fold: tapped the table = strong, not worth fighting'
+18:16:41 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:16:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:16:41 [poker-bot] INFO: Action submitted: table=cmq5j8i1r5p4itn0cpp2mshfq action=fold amount=None conf=0.61
+18:16:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:43 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:16:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:16:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:16:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:17:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:17:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:17:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:17:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:17:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:17:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:17:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:17:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:18:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:18:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:18:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:18:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:18:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:18:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:18:44 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:18:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:18:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:19:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:19:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:19:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:19:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:19:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:19:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:19:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:19:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:20:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:20:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:20:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:20:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:20:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:20:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:00 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:21:00 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+18:21:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 200 None
+18:21:00 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+18:21:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:15 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=21, unseated_counter=0, joined=True, stuck=False
+18:21:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:46 [poker-bot] DEBUG: DEBUG submit: table=cmq5jexhx6iy4tn0czi74sb20 action=fold amount=None msg="that line looks value-heavy, I'm done" reason='folding: no equity vs checked back range'
+18:21:46 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:21:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:21:46 [poker-bot] INFO: Action submitted: table=cmq5jexhx6iy4tn0czi74sb20 action=fold amount=None conf=0.61
+18:21:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:48 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:21:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:21:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:21:50 [poker-bot] WARNING: CHIP AUDIT: 1000 stuck on table, 0 bankroll (total=1000). Known quirk — no client-side fix. Continuing to poll.
+18:21:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:21:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:22:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:22:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:22:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:22:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:22:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:22:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:22:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:22:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:23:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:23:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:23:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:23:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:23:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:23:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:23:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:23:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:23:57 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=1, joined=True, stuck=True
+18:24:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:24:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:24:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:24:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:24:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:24:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:24:57 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:24:57 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:25:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:25:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:25:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:25:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:25:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:25:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:25:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:25:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:26:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:26:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:26:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:26:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:26:28 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=21, unseated_counter=1, joined=True, stuck=True
+18:26:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:26:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:26:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:26:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:27:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:27:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:27:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:27:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:27:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:27:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:27:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:27:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:28:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:28:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:28:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:28:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:28:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:28:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:28:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:28:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:28:59 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=31, unseated_counter=1, joined=True, stuck=True
+18:29:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:29:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:29:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:29:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:29:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:29:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:29:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:29:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:30:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:30:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:30:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:30:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:30:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:30:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:30:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:30:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:31:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:31:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:31:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:31:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:31:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:31:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:31:31 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=41, unseated_counter=1, joined=True, stuck=True
+18:31:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:31:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:32:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:32:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:32:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:32:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:32:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:32:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:32:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:32:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:33:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:33:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:33:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:33:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:33:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:33:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:33:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:33:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:34:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:34:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:34:08 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=51, unseated_counter=1, joined=True, stuck=True
+18:34:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:34:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:34:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:34:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:34:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:34:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:35:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:35:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:35:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:35:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:35:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:35:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:35:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:35:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:36:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:36:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:36:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:36:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:36:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:36:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:36:39 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=61, unseated_counter=1, joined=True, stuck=True
+18:36:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:36:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:36:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:36:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:37:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:37:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:37:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:37:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:37:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:37:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:37:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:37:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:38:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:38:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:38:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:38:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:38:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:38:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:04 [poker-bot] DEBUG: DEBUG submit: table=cmq5k0ss58n0rtn0cmquy23a3 action=fold amount=None msg='folding out — nothing in my range beats that' reason='not worth a call: small pot, got some outs'
+18:39:04 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:39:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:39:04 [poker-bot] INFO: Action submitted: table=cmq5k0ss58n0rtn0cmquy23a3 action=fold amount=None conf=0.63
+18:39:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:06 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:39:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:12 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:39:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:39:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:40:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:40:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:40:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:40:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:40:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:40:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:40:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:40:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:41:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:41:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:41:07 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:41:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:41:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:41:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:41:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:41:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:41:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:22 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:22 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:37 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:37 [poker-bot] DEBUG: DEBUG submit: table=cmq5k5y9u9bg1tn0cwne9metr action=fold amount=None msg='not worth a small pot fight right now' reason='fold: their range crushes mine after tapped the table'
+18:42:37 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:42:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:42:37 [poker-bot] INFO: Action submitted: table=cmq5k5y9u9bg1tn0cwne9metr action=fold amount=None conf=0.61
+18:42:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:40 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:42:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:42 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:42:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:42:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:43:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:43:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:43:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:43:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:43:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:43:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:43:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:43:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:43:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:43:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:44:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:44:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:44:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:44:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:44:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:44:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:44:40 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:44:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:44:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:45:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:45:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:45:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:45:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:45:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:45:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:45:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:45:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:46:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:46:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:46:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:46:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:46:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:46:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:46:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:46:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:46:56 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:46:56 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+18:46:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 95
+18:46:56 [poker-bot] DEBUG: Unseated rejoin: 409 — Conflict: max_concurrent_tables
+18:47:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:11 [poker-bot] DEBUG: DEBUG submit: table=cmq5kb3529z7vtn0cyt564pao action=fold amount=None msg="I'd rather wait for a better spot than fight for this tiny pot" reason='fold: their range crushes mine after checked to me'
+18:47:11 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:47:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:47:12 [poker-bot] INFO: Action submitted: table=cmq5kb3529z7vtn0cyt564pao action=fold amount=None conf=0.62
+18:47:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:14 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:47:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:47:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:47:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:48:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:48:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:48:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:48:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:48:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:48:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:48:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:48:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:49:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:49:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:49:15 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:49:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:49:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:49:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:49:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:00 [src.postflop] INFO: V10-DBG: street=flop num_players=2 is_wet=False strength=AIR bluff_base_prob=0.180 bluff_triggered=False
+18:50:00 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.25 rel_str=AIR ehs=0.385
+18:50:00 [poker-bot] DEBUG: DEBUG submit: table=cmq5kdo3ta970tn0ch7tfo7w9 action=call amount=None msg='that was a cooler' reason='calling: checked back looks polarized'
+18:50:00 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:50:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:50:00 [poker-bot] INFO: Action submitted: table=cmq5kdo3ta970tn0ch7tfo7w9 action=call amount=None conf=0.25
+18:50:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:02 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:50:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:09 [src.decision_engine] INFO: V10-DBG: postflop returned action=call conf=0.65 rel_str=MEDIUM ehs=0.402
+18:50:09 [poker-bot] DEBUG: DEBUG submit: table=cmq5kdo3ta970tn0ch7tfo7w9 action=call amount=None msg="calling because I'm not folding this dry board" reason='calling: checked back looks polarized'
+18:50:09 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:50:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:50:09 [poker-bot] INFO: Action submitted: table=cmq5kdo3ta970tn0ch7tfo7w9 action=call amount=None conf=0.65
+18:50:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:11 [src.postflop] INFO: V10-DBG: street=river num_players=2 is_wet=True strength=AIR bluff_base_prob=0.164 bluff_triggered=False
+18:50:11 [src.decision_engine] INFO: V10-DBG: postflop returned action=fold conf=0.85 rel_str=AIR ehs=0.247
+18:50:11 [poker-bot] DEBUG: DEBUG submit: table=cmq5kdo3ta970tn0ch7tfo7w9 action=fold amount=None msg='making moves' reason='not worth a call: massive pot, marginal spot'
+18:50:11 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:50:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:50:11 [poker-bot] INFO: Action submitted: table=cmq5kdo3ta970tn0ch7tfo7w9 action=fold amount=None conf=0.85
+18:50:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:14 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:50:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:50:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:50:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:50:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:51:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:51:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:51:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:51:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:51:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:51:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:51:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:51:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:52:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:52:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:52:14 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:52:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:52:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:52:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:52:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:52:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:52:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:53:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:53:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:53:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:53:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:53:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:53:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:30 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+18:54:30 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+18:54:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 200 None
+18:54:30 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+18:54:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:45 [poker-bot] DEBUG: DEBUG submit: table=cmq5kldk9b1pdtn0c5inbefek action=fold amount=None msg="giving this one up, small pot isn't worth the risk" reason='folding: no equity vs checked to me range'
+18:54:45 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+18:54:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+18:54:45 [poker-bot] INFO: Action submitted: table=cmq5kldk9b1pdtn0c5inbefek action=fold amount=None conf=0.64
+18:54:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:48 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+18:54:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:54:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:54:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:55:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:55:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:55:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:55:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:55:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:55:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:55:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:55:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:56:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:56:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:56:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:56:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:56:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:56:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:56:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:56:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:56:48 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+18:57:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:57:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:57:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+18:57:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:57:05 [poker-bot] WARNING: CHIP AUDIT: 955 stuck on table, 0 bankroll (total=955). Known quirk — no client-side fix. Continuing to poll.
+18:57:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:57:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:57:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:57:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:57:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:57:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:58:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:58:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:58:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:58:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:58:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:58:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:58:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:58:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:59:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:59:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:59:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:59:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:59:21 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=21, unseated_counter=11, joined=True, stuck=True
+18:59:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:59:37 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+18:59:52 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+18:59:52 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:07 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:07 [poker-bot] DEBUG: DEBUG submit: table=cmq5krt1cbsirtn0cb2392zsl action=fold amount=None msg='not getting the price to continue pre' reason='fold: their range crushes mine after tapped the table'
+19:00:07 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+19:00:07 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 200 None
+19:00:07 [poker-bot] INFO: Action submitted: table=cmq5krt1cbsirtn0cb2392zsl action=fold amount=None conf=0.72
+19:00:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:09 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+19:00:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:00:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:00:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:01:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:01:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:01:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:01:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:01:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:01:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:01:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:01:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:02:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:02:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:02:09 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+19:02:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:02:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:02:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:02:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:02:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:02:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:03:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:03:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:03:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:03:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:03:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:03:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:03:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:03:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:04:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:04:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:04:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+19:04:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:04:11 [poker-bot] WARNING: CHIP AUDIT: 955 stuck on table, 0 bankroll (total=955). Known quirk — no client-side fix. Continuing to poll.
+19:04:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:04:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:04:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:04:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:04:41 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=21, unseated_counter=18, joined=True, stuck=True
+19:04:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:04:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:05:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:05:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:05:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:05:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:05:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:05:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:05:56 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:05:56 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:06:11 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:06:12 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:06:27 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:06:27 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:06:42 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:06:43 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:06:58 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:06:58 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:07:13 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:07:13 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:07:13 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=31, unseated_counter=18, joined=True, stuck=True
+19:07:28 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:07:28 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:07:43 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:07:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:07:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:07:59 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:08:14 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:08:14 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:08:29 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:08:29 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:08:44 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:08:44 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:08:59 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:09:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:09:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:09:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:09:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:09:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:09:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:09:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:09:45 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=41, unseated_counter=18, joined=True, stuck=True
+19:10:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:10:00 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:10:15 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:10:15 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:10:30 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:10:30 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:10:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:10:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:11:00 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:11:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:11:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:11:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:11:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:11:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:11:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:11:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:11:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+19:11:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:12:01 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:12:01 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:12:16 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:12:16 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:12:16 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=51, unseated_counter=18, joined=True, stuck=True
+19:12:31 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:12:31 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:12:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:12:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:13:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:13:02 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:13:17 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:13:17 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:13:32 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:13:32 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:13:47 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:13:47 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:14:02 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:14:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:14:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:14:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:14:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:14:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:14:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:14:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:14:48 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=61, unseated_counter=18, joined=True, stuck=True
+19:15:03 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:15:03 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:15:18 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:15:18 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:15:33 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:15:33 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:15:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:15:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:16:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:16:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:16:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:16:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:16:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:16:34 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:16:49 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:16:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:17:04 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:17:04 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:17:19 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:17:19 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:17:19 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=71, unseated_counter=18, joined=True, stuck=True
+19:17:34 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:17:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:17:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:17:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:18:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:18:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:18:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:18:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:18:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:18:35 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:18:50 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:18:50 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:05 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:19:05 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:19:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:20 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+19:19:20 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:35 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:19:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:51 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:19:51 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:19:51 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=81, unseated_counter=18, joined=True, stuck=True
+19:20:06 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:06 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:21 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:21 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:36 [poker-bot] DEBUG: DEBUG submit: table=cmq5litezer30tn0cgmh85mxa action=fold amount=None msg="that line looks value-heavy, I'm done" reason='giving up: static + drawing live'
+19:20:36 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/action
+19:20:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/action HTTP/1.1" 409 39
+19:20:36 [poker-bot] WARNING: Conflict on table cmq5litezer30tn0cgmh85mxa: Conflict: It is not this agent's turn — will re-poll
+19:20:36 [poker-bot] INFO: Conflict on table cmq5litezer30tn0cgmh85mxa — re-polling pending actions
+19:20:36 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:36 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:39 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=True, stuck=False
+19:20:41 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:41 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:45 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:45 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:20:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:20:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:21:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:21:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:21:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:21:23 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:21:38 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:21:38 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:21:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:21:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:22:08 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:22:08 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:22:23 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:22:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:22:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:22:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:22:39 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=11, unseated_counter=10, joined=True, stuck=False
+19:22:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:22:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:23:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:23:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:23:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:23:24 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:23:39 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:23:39 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:23:54 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:23:54 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:24:09 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:24:09 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:24:24 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:24:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:24:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:24:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:24:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:24:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:24:55 [poker-bot] WARNING: UNSEATED DETECTED: 20 idle polls, no tables, not stuck. Attempting rejoin...
+19:24:55 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+19:24:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 200 None
+19:24:55 [poker-bot] INFO: ✅ Unseated rejoin succeeded!
+19:25:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:25:10 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:25:10 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=21, unseated_counter=0, joined=True, stuck=False
+19:25:25 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:25:25 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:25:40 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:25:40 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:25:55 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:25:55 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:10 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:26:11 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:26:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:26 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/benchmark/status
+19:26:26 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/benchmark/status?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:31 [poker-bot] INFO: Received SIGTERM, initiating graceful shutdown...
+19:26:41 [poker-bot] INFO: Shutdown signal received, saving state and exiting
+19:26:41 [poker-bot] INFO: Playground session report: {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}
+19:26:41 [poker-bot] INFO: ============================================================
+19:26:41 [poker-bot] INFO: Bot finished: {"status": "stopped", "handsPlayed": 0, "report": {"startingBankroll": 1000, "currentBankroll": 6333, "profitLoss": 5333, "roi": 533.3, "buyInsSpent": 5, "totalBuyInCost": 5000, "totalWinnings": 5333, "busts": 0, "rebuys": 4, "buyInsRemaining": 6, "seasonOver": false}}
+19:26:41 [poker-bot] INFO: ============================================================
+19:26:41 [poker-bot] WARNING: Supervisor: bot exited (code=0, restart=1/50). Restarting in 5s...
+19:26:46 [poker-bot] INFO: ============================================================
+19:26:46 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+19:26:46 [poker-bot] INFO: Mode: playground
+19:26:46 [poker-bot] INFO: ============================================================
+19:26:46 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+19:26:46 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+19:26:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/__introspection HTTP/1.1" 404 None
+19:26:46 [poker-bot] WARNING: Introspection returned status 404
+19:26:46 [poker-bot] INFO: State loaded: 0 hands completed
+19:26:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/competition/list-active
+19:26:46 [urllib3.connectionpool] DEBUG: Starting new HTTPS connection (1): arena.dev.fun:443
+19:26:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/competition/list-active HTTP/1.1" 200 None
+19:26:46 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+19:26:46 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+19:26:46 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+19:26:46 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+19:26:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 139
+19:26:46 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:26:46 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:46 [poker-bot] DEBUG: UNSEATED DEBUG: idle_polls=1, unseated_counter=0, joined=False, stuck=False
+19:26:48 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+19:26:48 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 139
+19:26:48 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:26:49 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None
+19:26:53 [src.arena_client] DEBUG: API POST https://arena.dev.fun/api/arena/texas/join
+19:26:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "POST /api/arena/texas/join HTTP/1.1" 409 139
+19:26:53 [src.arena_client] DEBUG: API GET https://arena.dev.fun/api/arena/texas/pending-actions
+19:26:53 [urllib3.connectionpool] DEBUG: https://arena.dev.fun:443 "GET /api/arena/texas/pending-actions?competitionId=cmq57o53r0bhw18g23qkydb08 HTTP/1.1" 200 None

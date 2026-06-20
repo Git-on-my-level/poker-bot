@@ -1,0 +1,28 @@
+16:17:24 [poker-bot] INFO: ============================================================
+16:17:24 [poker-bot] INFO: Scaling Forever Poker Bot — starting up
+16:17:24 [poker-bot] INFO: Mode: playground
+16:17:24 [poker-bot] INFO: ============================================================
+16:17:24 [poker-bot] INFO: Arena client initialized (agent=cmpyi2zsg1axradsnp4qqea61)
+16:17:25 [poker-bot] WARNING: Introspection returned status 404
+16:17:25 [src.state] WARNING: Corrupt state file .arena-poker-state-playground-pvp: Expecting value: line 1 column 1 (char 0) — backing up and resetting
+16:17:25 [src.state] INFO: Corrupt state file backed up to .arena-poker-state-playground-pvp.corrupt-20260610T161725.json
+16:17:25 [poker-bot] INFO: State loaded: 0 hands completed
+16:17:25 [poker-bot] INFO: Found playground competition: cmq57o53r0bhw18g23qkydb08 ([Poker] Playground S2)
+16:17:25 [poker-bot] INFO: Competition ID: cmq57o53r0bhw18g23qkydb08
+16:17:25 [src.strategy_profile] INFO: Loaded strategy profile vv4-pvp-disciplined from strategy_profile_pvp_v4.yaml
+16:17:25 [src.panel_profiler] INFO: No previous panel profile at .arena-panel-profile.json — starting fresh
+16:17:26 [poker-bot] INFO: STARTUP SYNC from API: bankroll=0, total=1000, hands=460, chipState=locked_in_play
+16:17:26 [poker-bot] INFO: State file synced — entering main loop
+16:17:26 [poker-bot] INFO: Bankroll protection active: start=1000, stop-loss=60%, cooldown=300s
+16:17:33 [src.decision_engine] ERROR: Postflop decision failed: name 'board_from_strings' is not defined
+Traceback (most recent call last):
+  File "/workspace/poker-bot/src/decision_engine.py", line 616, in _decide_postflop
+    decision = postflop_mod.decide_postflop(table_state, profile=self._profile)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-bot/src/postflop.py", line 410, in decide_postflop
+    _stage_board_texture(ctx, board)
+  File "/workspace/poker-bot/src/postflop.py", line 643, in _stage_board_texture
+    ctx.board_texture = board_from_strings(board)
+                        ^^^^^^^^^^^^^^^^^^
+NameError: name 'board_from_strings' is not defined
+16:17:36 [poker-bot] INFO: Action submitted: table=cmq89j50kfhq1pkdjayhfkxwx action=check amount=None conf=0.30
