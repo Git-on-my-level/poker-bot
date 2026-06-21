@@ -24,7 +24,7 @@ decision_engine:
   semibluff_bluff_mult_min: 1.1
   semibluff_threshold_no_bet: 0.52
   value_width_modulation: 0.2
-description: 'PVP-V4: Disciplined aggressive (VPIP~27%, WTSD~28%, bluff~24%, 3bet~7%)'
+description: 'PVP-V4: Disciplined aggressive (VPIP~24% heuristic / ~28% LLM, AF target~2.0, bluff~10% HU, 3bet~7%). pvp_mode=true activates PVP postflop adjustments.'
 equity:
   air_to_weak_threshold: 0.38
   all_in_threshold: 0.8
@@ -120,7 +120,7 @@ postflop:
   bluff:
     base_prob_heads_up: 0.1
     base_prob_multiway: 0.05
-    river_boost: 1.2
+    river_boost: 1.3
     scare_card_freq: 0.28
     wet_modifier: 0.75
   call_equity_mult_draw: 0.56
@@ -139,7 +139,7 @@ postflop:
     multiplier: 2.5
   committed_ratio: 0.55
   flop:
-    bluff: 0.15
+    bluff: 0.18
     cbet_dry: 0.75
     cbet_wet: 0.54
     generic: 0.5
@@ -167,7 +167,9 @@ postflop:
     min_bet_floor: 0.25
     oop_bluff_mult: 0.8
     oop_value_mult: 0.88
-  postflop_bluff_prob: 0.17
+  # NOTE: postflop_bluff_prob is DEAD — actual bluff freq comes from bluff.base_prob_heads_up above.
+  # Kept for backward compat with self_improver.py which reads it for diagnostics only.
+  postflop_bluff_prob: 0.10  # should match base_prob_heads_up
   postflop_committed_ratio: 0.55
   postflop_spr_shove_strong: 1.0
   river:
@@ -234,7 +236,7 @@ postflop:
   tiny_bet_fraction: 0.28
   turn:
     blocking: 0.3
-    bluff: 0.29
+    bluff: 0.32
     generic: 0.55
     value_base: 0.6
     value_strength_scale: 0.3
@@ -269,7 +271,7 @@ preflop:
   vpip_target_rock: 0.26
   vpip_target_station: 0.34
   vpip_target_tag: 0.24
-pvp_mode: false
+pvp_mode: true
 spr:
   committed_strength: 0.5
   committed_strength_high: 0.85
@@ -285,4 +287,6 @@ spr:
   spr_uncommitted_strength: 0.79
   uncommitted_strength: 0.79
 version: v4-pvp-disciplined
+# Top-level vpip_target used by LLM decision bridge only (llm_decision_bridge.py).
+# Heuristic mode uses preflop.vpip_target_{tag,station,rock} above.
 vpip_target: 0.28
