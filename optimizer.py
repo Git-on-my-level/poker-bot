@@ -68,9 +68,26 @@ PARAM_FLOORS = {
     "decision_engine.bluff_boost_max_strength":    0.30,   # don't kill boost entirely
     "postflop.bluff.river_boost":                 0.8,    # keep some river mult
     "equity.call_threshold":                      0.45,   # don't call with garbage
+
+    # ── V20 FREEZE NOTE (Jun 21): Bluff base params are FROZEN via FROZEN_PARAMS
+    # set below until the V20 code fix has been benchmarked in live play.
+    # Root cause: these params ONLY affect the checked-to branch in postflop.py.
+    # 7 consecutive bumps over 4 days moved realized bluffPct from 0.030 → 0.030.
+    # The actual lever is code (V20), not YAML config. Unfreeze after 500+ hands
+    # of live V20 data show the new bluffPct baseline.
     "equity.call_threshold_facing":               0.55,   # vs bets, need real hand
     "postflop.committed_ratio":                   0.40,   # death-spiral guard
     "postflop.postflop_committed_ratio":          0.40,
+}
+
+# V20 FREEZE: All 5 bluff base params — YAML tuning cannot fix bluffPct.
+# The issue is structural (code path missing in _action_facing_bet), not config.
+FROZEN_PARAMS = {
+    "postflop.bluff.base_prob_heads_up",
+    "postflop.bluff.river_boost",
+    "postflop.bluff.wet_modifier",
+    "postflop.flop.bluff",
+    "postflop.turn.bluff",
 }
 
 # ── Mapping: which stat → which YAML params to tune ──
@@ -514,6 +531,11 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True) -> bool:
     applied = False
     
     for param_path, step_size, step_dir in params:
+        # V20 FREEZE: Skip frozen params (bluff base params — code fix needed, not YAML)
+        if param_path in FROZEN_PARAMS:
+            log_msg(f"  ❄️ FROZEN: {param_path} — V20 code fix pending, YAML tuning is no-op")
+            continue
+
         current = get_nested(profile, param_path)
         if current is None:
             continue

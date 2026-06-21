@@ -1333,6 +1333,27 @@ def _action_facing_bet(
     if strength == RelativeStrength.WEAK:
         # PVP MODE: Aggressive calling with weak hands
         if _is_pvp_mode(ctx._profile):
+            # V20: BLUFF-RAISE PATH FACING A BET (structural fix for 3% bluffPct)
+            # Root cause: bluff_triggered only worked in _action_checked_to.
+            # ~90% of bluff opportunities are facing a bet, not checked-to.
+            # Guards: PVP only (smart bots fold), heads-up, SPR>3 (not committed),
+            # bet_frac<=0.60 (fold equity), semi-bluff preferred.
+            if ctx.bluff_triggered and num_players <= 2 and _can_bet(allowed_actions):
+                if ctx.spr > 3.0:
+                    _bet_frac_fb = to_call / pot if pot > 0 else 1.0
+                    if _bet_frac_fb <= 0.60:
+                        if has_strong_draw or has_combo_draw:
+                            logger.info("V20: SEMI-BLUFF RAISE (WEAK+draw, facing bet) spr=%.1f bet_frac=%.2f",
+                                        ctx.spr, _bet_frac_fb)
+                            return ("raise", 0, 0.60,
+                                    "V20: Semi-bluff raise with weak hand + draw facing bet (PVP fold equity)")
+                        # Pure bluff-raise on flop/turn only (river has no improvement potential)
+                        if street in ("flop", "turn") and equity >= 0.22:
+                            logger.info("V20: BLUFF-RAISE (WEAK+blocker, facing bet) spr=%.1f bet_frac=%.2f",
+                                        ctx.spr, _bet_frac_fb)
+                            return ("raise", 0, 0.50,
+                                    "V20: Bluff-raise weak hand facing bet (PVP fold equity + blocker)")
+
             # River: fold only to big bets (small bets = showdown value)
             if street == "river":
                 if to_call > 0:
@@ -1479,6 +1500,20 @@ def _action_facing_bet(
     if strength == RelativeStrength.AIR:
         # === PVP MODE: Call light on flop/turn (not as loose as EVAL but still liberal) ===
         if _is_pvp_mode(ctx._profile):
+            # V20: BLUFF-RAISE PATH FACING A BET (AIR — semi-bluff only)
+            # Tighter than WEAK: air has no made-hand backup, so pure bluff-raise
+            # facing a bet is too risky. Semi-bluff with draws only.
+            # Guards: PVP, heads-up, SPR>3, bet_frac<=0.50 (tighter), draw required.
+            if ctx.bluff_triggered and num_players <= 2 and _can_bet(allowed_actions):
+                if ctx.spr > 3.0:
+                    _bet_frac_fb = to_call / pot if pot > 0 else 1.0
+                    if _bet_frac_fb <= 0.50:
+                        if has_strong_draw or has_combo_draw:
+                            logger.info("V20: SEMI-BLUFF RAISE (AIR+draw, facing bet) spr=%.1f bet_frac=%.2f",
+                                        ctx.spr, _bet_frac_fb)
+                            return ("raise", 0, 0.55,
+                                    "V20: Semi-bluff raise with air + draw facing bet (PVP fold equity)")
+
             # River: fold air facing any bet (draws dead)
             if street == "river":
                 if to_call > 0:
