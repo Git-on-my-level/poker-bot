@@ -506,8 +506,9 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True) -> bool:
         key = (c["param"], c["new_value"])
         recent_tunes[key] = c.get("ts", "")
     
-    # Keep old param-name-only check for backward compat with existing state files
-    recent_params = {c["param"] for c in state.get("changes", [])[-5:]}
+    # V8 FIX (Jun 20): recent_params set removed — was only used by the
+    # legacy name-only dedup that caused the 5-lever deadlock. The V5
+    # (param, value) identity dict above is the sole dedup mechanism now.
     
     profile = load_yaml()
     applied = False
@@ -550,9 +551,11 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True) -> bool:
                     f"recently (at {recent_tunes[tune_key]})")
             continue
 
-        # Legacy: skip if param was recently changed (to any value)
-        if param_path in recent_params and not dry_run:
-            continue
+        # V8 FIX (Jun 20): Removed legacy param-name-only dedup that caused
+        # deadlock when all levers for a stat (e.g. 5 bluffPct params) were
+        # in the last-5-changes window. The V5 (param, value) identity check
+        # above is strictly better — it allows stepping to NEW values while
+        # preventing exact repeats.
 
         old_val = current
         if not dry_run:
