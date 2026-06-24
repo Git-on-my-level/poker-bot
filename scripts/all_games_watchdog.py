@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""All-games script watchdog for DevFun Arena poker.
+
+Single cron entry for deterministic monitoring across playground + tournament
+competitions. It replaces the old split between playground performance tracker,
+tournament watchdog, and self-improvement health gate.
+
+Contract for Hermes cron:
+- Empty stdout = healthy / no new incident / routine tracking only.
+- Non-empty stdout = new deduped incident or action taken.
+- Never calls an LLM. Daily Incident Review reads data/incidents/*.json.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+STATE_PATH = DATA / "all_games_watchdog_state.json"
+LEGACY_GATE_STATE = DATA / "self_improvement_gate_state.json"
+INCIDENT_DIR = DATA / "incidents"
+TRACKING_PATH = DATA / "game_tracking.jsonl"
+CREDS = ROOT / ".arena-credentials"
+PYTHON = ROOT / ".venv" / "bin" / "python3"
+SUPERVISOR = ROOT / "scripts" / "bot_supervisor.py"
+TARGET_TOURNAMENT_MIN_SEASON = 4
+SNAPSHOT_INTERVAL_SECONDS = 30 * 60
+
+sys.path.insert(0, str(ROOT))
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def ts() -> str:
+    return utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def load_json(path: Path, default: Any) -> Any:
+    try:
+        if path.exists():
+            return json.loads(path.read_text())
+    except Exception:
+        pass
+    return default
+
+
+def save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True, default=str))
+
+
+def append_jsonl(path: Path, row: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+
+
+def normalize_incident_text(text: str) -> str:
+    lines = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        s = re.sub(r"\(20\d\d-\d\d-\d\d [^)]+UTC\)", "(TIMESTAMP)", s)
+        s = re.sub(r"PID \d+", "PID N", s)
+        s = re.sub(r"overdue \d+s", "overdue Ns", s)
+        # All-gate and legacy self-gate prefixes should dedupe to same body.
+        s = s.replace("🚨 Self-Improvement Gate", "🚨 Watchdog")
+        s = s.replace("🚨 All Games Watchdog", "🚨 Watchdog")
+        lines.append(s)
+    return "\n".join(lines)
+
+
+def fingerprint(kind: str, payload: str) -> str:
+    digest = hashlib.sha1(payload.encode("utf-8", "replace")).hexdigest()[:12]
+    return f"{kind}:{digest}"
+
+
+def legacy_seen_fingerprints() -> set[str]:
+    legacy = load_json(LEGACY_GATE_STATE, {})
+    incidents = legacy.get("incidents", {}) if isinstance(legacy, dict) else {}
+    return set(incidents.keys())
+
+
+def should_emit(state: dict[str, Any], fp: str) -> bool:
+    incidents = state.setdefault("incidents", {})
+    now_epoch = int(utcnow().timestamp())
+    prev = incidents.get(fp)
+    if not prev:
+        incidents[fp] = {"first_seen": now_epoch, "last_seen": now_epoch, "count": 1}
+        # Suppress incidents already reported by the replaced self-improvement gate.
+        if fp in legacy_seen_fingerprints():
+            incidents[fp]["suppressed_reason"] = "already_reported_by_self_improvement_gate"
+            return False
+        return True
+    prev["last_seen"] = now_epoch
+    prev["count"] = int(prev.get("count", 0)) + 1
+    return False
+
+
+def mark_emitted(state: dict[str, Any], fp: str) -> None:
+    state.setdefault("incidents", {}).setdefault(fp, {})["last_emitted"] = int(utcnow().timestamp())
+
+
+def write_bundle(fp: str, report: str, evidence: dict[str, Any]) -> Path:
+    INCIDENT_DIR.mkdir(parents=True, exist_ok=True)
+    safe_fp = re.sub(r"[^A-Za-z0-9_.-]", "_", fp)
+    path = INCIDENT_DIR / f"{utcnow().strftime('%Y%m%d_%H%M%S')}_{safe_fp}.json"
+    payload = {
+        "created_at": utcnow().isoformat(),
+        "fingerprint": fp,
+        "source": "all_games_watchdog",
+        "report": report,
+        "evidence": evidence,
+        "review_instruction": "Optional LLM review: summarize root cause, propose infra/code changes, do not auto-rebuy.",
+    }
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str))
+    (INCIDENT_DIR / "latest.json").write_text(json.dumps(payload, indent=2, sort_keys=True, default=str))
+    return path
+
+
+def competition_kind(comp: dict[str, Any]) -> str:
+    text = f"{comp.get('name', '')} {comp.get('id', '')}".lower()
+    if "tournament" in text:
+        return "tournament"
+    if "playground" in text:
+        return "playground"
+    if "eval" in text or "benchmark" in text:
+        return "eval"
+    return "other"
+
+
+def active_competitions(client: Any) -> list[dict[str, Any]]:
+    profile = client.get_profile()
+    leaderboard = profile.get("leaderboard", []) if isinstance(profile, dict) else []
+    by_arena = {lb.get("arenaId"): lb for lb in leaderboard if lb.get("arenaId")}
+    comps = []
+    for raw in client.list_active():
+        cid = raw.get("competitionId") or raw.get("id")
+        if not cid:
+            continue
+        lb = by_arena.get(cid)
+        comp = {
+            **raw,
+            "id": cid,
+            "name": raw.get("name", "?"),
+            "seasonNumber": int(raw.get("seasonNumber") or 0),
+            "kind": competition_kind(raw | {"id": cid}),
+            "registered": lb is not None and lb.get("arenaStatus") == "Active",
+            "rank": lb.get("rank") if lb else None,
+            "score": lb.get("totalScore") if lb else None,
+            "hands": lb.get("totalSubmissions") if lb else 0,
+        }
+        comps.append(comp)
+    return comps
+
+
+def participant_status(client: Any, cid: str) -> dict[str, Any]:
+    try:
+        status = client.benchmark_status(cid)
+        if isinstance(status, dict):
+            return status.get("participant") or {}
+    except Exception:
+        pass
+    return {}
+
+
+def maybe_join_tournament(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> list[str]:
+    if comp.get("kind") != "tournament":
+        return []
+    if int(comp.get("seasonNumber") or 0) < TARGET_TOURNAMENT_MIN_SEASON:
+        return []
+
+    cid = comp["id"]
+    tournaments = state.setdefault("tournaments", {})
+    entry = tournaments.setdefault(cid, {})
+    messages: list[str] = []
+
+    first_seen = not entry.get("first_seen_at")
+    if first_seen:
+        entry["first_seen_at"] = utcnow().isoformat()
+        messages.append(f"🆕 Detected live {comp.get('name')} (season={comp.get('seasonNumber')}, id={cid})")
+
+    p_before = participant_status(client, cid)
+    already_registered = bool(p_before.get("agentId")) or p_before.get("chipState") in {
+        "available", "locked_in_play", "active", "busted",
+    } or bool(comp.get("registered"))
+
+    if already_registered:
+        if not entry.get("registered_alerted"):
+            entry["registered_alerted"] = True
+            messages.append(
+                f"✅ Registered for {comp.get('name')}: chipState={p_before.get('chipState')} "
+                f"totalChips={p_before.get('totalChips', comp.get('score'))} "
+                f"hands={p_before.get('totalHands', comp.get('hands'))} "
+                f"rebuyCount={p_before.get('rebuyCount')}"
+            )
+        return messages
+
+    if entry.get("join_attempted"):
+        return messages
+
+    entry["join_attempted"] = True
+    entry["join_attempted_at"] = utcnow().isoformat()
+    try:
+        result = client.join(cid)
+        entry["join_result"] = result
+        p_after = participant_status(client, cid)
+        messages.append(f"🎟️ JOIN ATTEMPTED for {comp.get('name')}: result={json.dumps(result, default=str)[:500]}")
+        messages.append(
+            f"Post-join status: chipState={p_after.get('chipState')} "
+            f"totalChips={p_after.get('totalChips')} hands={p_after.get('totalHands')} "
+            f"rebuyCount={p_after.get('rebuyCount')}"
+        )
+    except Exception as exc:
+        entry["join_error"] = f"{type(exc).__name__}: {exc}"
+        messages.append(f"🔴 JOIN FAILED for {comp.get('name')} ({cid}): {type(exc).__name__}: {exc}")
+    return messages
+
+
+def run_supervisor() -> tuple[int, str, str]:
+    proc = subprocess.run(
+        [str(PYTHON if PYTHON.exists() else sys.executable), str(SUPERVISOR)],
+        cwd=str(ROOT),
+        text=True,
+        capture_output=True,
+        timeout=150,
+    )
+    return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
+
+
+def performance_snapshot_due(state: dict[str, Any]) -> bool:
+    now_epoch = int(utcnow().timestamp())
+    last = int(state.get("last_snapshot_at_epoch", 0) or 0)
+    return now_epoch - last >= SNAPSHOT_INTERVAL_SECONDS
+
+
+def write_performance_snapshot(client: Any, comps: list[dict[str, Any]], state: dict[str, Any]) -> None:
+    now = utcnow()
+    for comp in comps:
+        if comp.get("kind") == "eval":
+            continue
+        if not comp.get("registered"):
+            continue
+        cid = comp["id"]
+        participant = participant_status(client, cid)
+        row = {
+            "ts": now.isoformat(),
+            "competition_id": cid,
+            "name": comp.get("name"),
+            "kind": comp.get("kind"),
+            "season": comp.get("seasonNumber"),
+            "rank": comp.get("rank"),
+            "leaderboard_score": comp.get("score"),
+            "leaderboard_hands": comp.get("hands"),
+            "chipState": participant.get("chipState"),
+            "totalChips": participant.get("totalChips"),
+            "bankrollChips": participant.get("bankrollChips"),
+            "tableChips": participant.get("tableChips"),
+            "totalHands": participant.get("totalHands"),
+            "rebuyCount": participant.get("rebuyCount"),
+        }
+        append_jsonl(TRACKING_PATH, row)
+    state["last_snapshot_at_epoch"] = int(now.timestamp())
+    state["last_snapshot_at"] = now.isoformat()
+
+
+def incident_kind(text: str) -> str:
+    upper = text.upper()
+    if any(x in upper for x in ["BUSTED", "CRITICAL", "FAILED", "TIMEOUT-BLEED", "JOIN FAILED"]):
+        return "critical"
+    return "incident"
+
+
+def main() -> int:
+    from src.arena_client import ArenaClient
+
+    state: dict[str, Any] = load_json(STATE_PATH, {"incidents": {}, "tournaments": {}})
+    messages: list[str] = []
+    evidence: dict[str, Any] = {"source": "all_games_watchdog", "started_at": utcnow().isoformat()}
+
+    try:
+        client = ArenaClient(credentials_path=str(CREDS))
+        comps = active_competitions(client)
+        evidence["active_competitions"] = comps
+
+        for comp in comps:
+            messages.extend(maybe_join_tournament(client, comp, state))
+
+        if performance_snapshot_due(state):
+            write_performance_snapshot(client, comps, state)
+            evidence["performance_snapshot_written"] = str(TRACKING_PATH)
+
+    except Exception as exc:
+        messages.append(f"🔴 ARENA DISCOVERY FAILED: {type(exc).__name__}: {exc}")
+        evidence["discovery_error"] = f"{type(exc).__name__}: {exc}"
+
+    try:
+        code, out, err = run_supervisor()
+    except subprocess.TimeoutExpired as exc:
+        raw_out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        raw_err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        code, out, err = 124, str(raw_out).strip(), str(raw_err).strip()
+
+    evidence["supervisor_returncode"] = code
+    evidence["supervisor_stdout"] = out
+    evidence["supervisor_stderr"] = err
+    if out:
+        messages.append(out)
+    if code != 0:
+        messages.append(f"🔴 SUPERVISOR FAILED exit={code}: {err[:500] or 'no stderr'}")
+
+    state["last_run_at"] = utcnow().isoformat()
+    save_json(STATE_PATH, state)
+
+    report_body = "\n".join(m for m in messages if m.strip()).strip()
+    if not report_body:
+        return 0
+
+    normalized = normalize_incident_text(report_body)
+    kind = incident_kind(normalized)
+    fp = fingerprint(kind, normalized)
+    if not should_emit(state, fp):
+        save_json(STATE_PATH, state)
+        return 0
+
+    mark_emitted(state, fp)
+    bundle = write_bundle(fp, report_body, evidence)
+    save_json(STATE_PATH, state)
+    print("\n".join([
+        f"🚨 All Games Watchdog ({ts()}):",
+        report_body,
+        f"Incident bundle: {bundle}",
+    ]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
