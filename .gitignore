@@ -24,6 +24,7 @@ data/bot.pid
 data/deploy.lock
 data/uptime.jsonl
 data/logs/
+data/*.log
 data/archive/
 data/incidents/
 data/*state*.json
