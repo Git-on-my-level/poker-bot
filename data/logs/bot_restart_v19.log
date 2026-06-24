@@ -1,6 +1,0 @@
-[supervisor] Starting at Thu Jun 18 21:51:31 UTC 2026
-[supervisor] Launch #1 at 21:51:31 UTC → /workspace/poker-bot/data/logs/bot_20260618_215131.log
-[supervisor] Bot PID=127096
-[supervisor] Bot exited (code=0). Restarting in 10s...
-[supervisor] Launch #2 at 16:12:00 UTC → /workspace/poker-bot/data/logs/bot_20260619_161200.log
-[supervisor] Bot PID=140477

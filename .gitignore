@@ -11,9 +11,47 @@ venv/
 # Environment / secrets
 .env
 .arena-credentials
+.arena-credentials.*
 
-# State files
-.arena-poker-state
+# Arena runtime state
+.arena-poker-state*
+.arena-panel-profile.json
+.rebuy_sentinel
+
+# Runtime / generated data
+data/pids/
+data/bot.pid
+data/deploy.lock
+data/uptime.jsonl
+data/logs/
+data/archive/
+data/incidents/
+data/*state*.json
+data/*watchdog*.json
+data/*tracking*.jsonl
+data/game_tracking.jsonl
+data/.loss-tracking.json
+data/arena_monitor_log.jsonl
+data/arena_opportunity_monitor_*.json
+data/arena_opportunity_monitor_*.jsonl
+data/arena_opportunity_monitor_*.md
+data/arena_opportunity_monitor_*.txt
+data/bust_report_latest.md
+data/bust_report_*.md
+data/retrospective_*.json
+data/self_improve.log
+data/optimizations.jsonl
+
+# Generated hand histories / reports
+hand_logs/*.jsonl
+reports/
+.arena-monitor-reports/
+.logs/
+.playground-tracking*
+.pvp-improvements.jsonl
+
+# Local Hermes metadata accidentally created inside repo
+.hermes/
 
 # IDE
 .idea/

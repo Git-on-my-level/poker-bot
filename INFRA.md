@@ -1,135 +1,98 @@
 # Poker Bot Infrastructure Guide
 
-> **For future agents** — read this first before touching anything.
+> **For future agents** — read this first before touching monitoring, cron jobs, or bot process supervision.
 
-## Directory Layout
+## Current architecture
 
-```
-/workspace/poker-bot/
-├── src/                          # Source code (NEVER edit without deploy.sh)
-│   ├── main.py                   # Entry point
-│   ├── decision_engine.py        # Core logic
-│   ├── preflop.py                # Preflop strategy (V18 ranges)
-│   ├── postflop.py               # Postflop strategy (V18 aggression)
-│   └── arena_client.py           # API client
-│
-├── data/                         # RUNTIME DATA (the only dir that changes)
-│   ├── bot.pid                   # PID of running bot (written by deploy.sh)
-│   ├── deploy.lock               # flock lock (prevents concurrent deploys)
-│   ├── deploy-audit.log          # Every deploy logged here (append-only)
-│   ├── watchdog.log              # Watchdog output
-│   │
-│   ├── logs/                     # ACTIVE logs (current session only!)
-│   │   ├── bot_current.log       # Symlink → latest log file
-│   │   └── bot_YYYYMMDD_HHMMSS.log  # Per-deploy log files
-│   │
-│   └── archive/                  # OLD data (safe to ignore, don't delete)
-│       ├── logs/                 # Previous session logs (11+ files)
-│       ├── states/               # Old state files (20+ files)
-│       └── creds/                # Extra credential copies (12 files)
-│
-├── .arena-credentials            # LIVE credentials (ONLY copy that matters)
-├── .arena-poker-state-playground-pvp  # LIVE state file (ONLY copy)
-│
-├── strategy_profile.yaml         # Original/default profile (don't use)
-├── strategy_profile_pvp.yaml     # V2 tight profile (BACKUP — don't use)
-├── strategy_profile_pvp_v3.yaml  # ✅ ACTIVE profile (V3 aggressive = V18 code)
-│
-├── deploy.sh                     # ✅ USE THIS to start/restart bot
-├── bot-status.sh                 # Quick health check
-├── bot-watchdog.sh               # Health monitor + auto-fix
-│
-└── INFRA.md                      # THIS FILE
-```
+The poker bot now uses one deterministic, script-only watchdog for live game infrastructure:
 
-## Rules for Future Agents
+| Component | Path / cron | Role |
+|---|---|---|
+| All-games watchdog | `scripts/all_games_watchdog.py` | Discovers active Arena poker competitions, handles tournament join-once guard, runs bot supervision, writes performance snapshots, emits deduped incidents. |
+| Hermes cron wrapper | `scripts/hermes_cron_all_games_watchdog.sh` | Versioned source for `~/.hermes/scripts/all_games_watchdog.sh`. |
+| Hermes cron job | `All Games Watchdog (5min)` | Runs every 5 minutes with `no_agent=true`; empty stdout means healthy/deduped. |
+| Bot supervisor module | `scripts/bot_supervisor.py` | Competition-aware process health + auto-restart for registered active PVP games. |
+| Incident review | `Daily Incident Review` cron | LLM postmortem only; reads `data/incidents/*.json` and returns `[SILENT]` if no recent incident bundles exist. |
 
-### 1. NEVER Start Bot Manually
+## Rules
+
+### 1. Do not resurrect legacy watchdogs
+
+Removed/superseded paths:
+
+- `bot-watchdog.sh`
+- `bot-supervisor.sh`
+- `scripts/health_check.sh`
+- `scripts/playground_monitor.py`
+- `scripts/tournament_watchdog.py`
+- `scripts/self_improvement_gate.py`
+
+If you need monitoring changes, edit `scripts/all_games_watchdog.py` and redeploy the wrapper:
 
 ```bash
-# ❌ WRONG — creates zombies, no PID file, no audit trail
-nohup python -m src.main --competition playground ... &
-
-# ❌ WRONG — background terminal process, no cleanup
-terminal(background=true, command="python -m src.main ...")
-
-# ✅ CORRECT — single process, PID file, syntax check, hand-wait
-./deploy.sh "reason for this deployment"
-```
-
-### 2. ALWAYS Use deploy.sh
-
-```bash
-# Before any code change:
 cd /workspace/poker-bot
-
-# Edit your files...
-# Then:
-./deploy.sh "V19: added river overbet fold"
-
-# deploy.sh will:
-#   1. Kill old bot gracefully (wait if in-hand)
-#   2. Syntax-check all .py files
-#   3. Start single clean instance
-#   4. Write PID file at data/bot.pid
-#   5. Log to data/deploy-audit.log
+cp scripts/hermes_cron_all_games_watchdog.sh ~/.hermes/scripts/all_games_watchdog.sh
+chmod +x ~/.hermes/scripts/all_games_watchdog.sh
 ```
 
-### 3. Check Status Before Panicking
+Then verify:
 
 ```bash
-./bot-status.sh
+bash ~/.hermes/scripts/all_games_watchdog.sh
 ```
 
-This reads `data/bot.pid` and `data/logs/bot_current.log` — it knows where everything is.
+Expected healthy/deduped output is empty stdout and exit code `0`.
 
-### 4. Run Watchdog Periodically
+### 2. Runtime files are not source code
 
-The watchdog is a Hermes cronjob (`bot-health-cron`). It runs every 30 min and:
+Runtime logs, state, incident bundles, hand histories, and generated reports are ignored by git. Do not `git add -f` them unless the user explicitly asks for a durable evidence fixture.
 
-- Detects zombie processes → kills extras
-- Detects dead bot → auto-restarts via deploy.sh
-- Detects stuck bot (>30 min no action) → warns but doesn't kill (may be queued)
+Important runtime locations:
 
-Manual run: `./bot-watchdog.sh` or `./bot-watchdog.sh --fix`
+| Path | Purpose |
+|---|---|
+| `data/logs/` | Bot/supervisor logs |
+| `data/incidents/` | Deduped incident bundles for LLM review |
+| `data/game_tracking.jsonl` | 30-minute all-games performance snapshots |
+| `data/all_games_watchdog_state.json` | Watchdog fingerprints/cadence state |
+| `.arena-poker-state-*` | Competition-specific bot state cache |
+| `hand_logs/*.jsonl` | Generated hand-history logs |
 
-### 5. One Bot, One Process, One Credential Set
+### 3. Competition identity is dynamic
 
-| Resource | Count | Location |
-|----------|-------|----------|
-| Bot processes | **1** | PID in `data/bot.pid` |
-| Credentials | **1** | `.arena-credentials` |
-| State file | **1** | `.arena-poker-state-playground-pvp` |
-| Strategy profile | **1 active** | `strategy_profile_pvp_v3.yaml` |
-| Log symlink | **1** | `data/logs/bot_current.log` |
+Do not hardcode one playground/tournament ID in monitoring. Use Arena API discovery:
 
-If you see more than 1 of anything → something is wrong.
+```text
+list-active -> agent/me leaderboard / benchmark_status -> per-competition supervision
+```
 
-### 6. Code Versions
+Canonical runtime state comes from each live bot process `--competition-id` and `--state-file`, not legacy `.arena-poker-state-playground-pvp`.
 
-| Component | Version | Key Changes |
-|-----------|---------|-------------|
-| preflop.py | V18 | UTG ~20%, MP ~25%, SB ~28% (widened from V3) |
-| postflop.py | V18 | MEDIUM raise on all streets, AIR c-bet bluffs in PVP, OOP donk-bet |
-| strategy_profile_pvp_v3.yaml | V3 | bluff 28%, c-bet 85% dry, name: vv3-pvp-aggressive |
+### 4. Auto-rebuy remains forbidden
 
-### 7. What Happened Here (History)
+Bust handling is still:
 
-- **June 6**: Started S2 Playground PVP with V2 tight profile → folded 100%
-- **June 8**: Deployed V16 (AF fix) + V3 (aggressive profile) → fold rate dropped to 44-64%
-- **June 9**: Monster all-in hand (+923 chips) brought us to 1,850
-- **June 9 early AM**: Deployed V18 (preflop widen + postflop AF boost) → chips hit 2,823
-- **June 9 mid-morning**: 3 zombie processes accumulated from manual/nohup starts → chaos
-- **June 9 now**: Cleaned up, built infra (deploy.sh v2 + watchdog + docs) → THIS IS THE FRESH START
+```text
+analyze -> improve -> backtest -> human rebuy decision
+```
+
+The watchdog may alert and write incident bundles, but it must not auto-rebuy.
+
+## Current cron map
+
+| Job | Keep? | Notes |
+|---|---|---|
+| All Games Watchdog (5min) | Yes | Script-only infra monitor, no LLM. |
+| Daily Incident Review | Yes | LLM postmortem only when incident bundles exist. |
+| Strategy Optimizer (6h) | Yes | Strategy tuning, separate from infra monitoring. |
+| Weekly Hand History Benchmark | Yes | Batch analytics. |
+| dev.fun Arena Daily Monitor | Audit periodically | Macro opportunity monitor; remove if All Games Watchdog fully supersedes it. |
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| Multiple bot processes | Manual/nohup starts | `./deploy.sh "cleanup"` kills all, starts 1 |
-| Bot stuck, no actions | Queue depth or disconnect | Check `./bot-status.sh`, wait or restart |
-| Fold rate >60% | Profile too tight or code regression | Check postflop.py thresholds |
-| AF <1.0 | MEDIUM hands calling instead of raising | Check V18 raise paths in postflop.py |
-| Chips dropping fast | Bad strategy or bad luck | Check action log for patterns |
-| `data/bot.pid` stale | Bot crashed without cleanup | `rm data/bot.pid && ./deploy.sh "restart"` |
-| Deploy fails "lock held" | Another deploy running | `rm data/deploy.lock` then retry |
+| Symptom | First check |
+|---|---|
+| No bot for active registered game | `python3 scripts/bot_supervisor.py` |
+| Watchdog alert spam | Check `data/all_games_watchdog_state.json` fingerprints and normalize incident text. |
+| Missing incident review | Check `data/incidents/` and Daily Incident Review cron status. |
+| Git status full of logs/state | `.gitignore` drift or someone force-added runtime files; untrack with `git rm --cached`. |
