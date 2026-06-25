@@ -777,8 +777,30 @@ def preflop_decision(
             if sklansky_group(hand) <= 6:
                 call_range = call_range | {hand}
 
+        # V23: Preflop raise-war / stack-off guard.
+        # Normal 3-bet ranges are not valid once the prior raise is absurdly
+        # large. S3 busted with AKo facing 1086BB; S4 lost 6.5k with 99 facing
+        # 3240BB. In these spots, only AA/KK continue; everything else folds.
+        facing_amt = raise_size_bb or 3.0
+        if facing_amt >= 100.0 and hand not in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.85,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — raise-war guard"),
+            )
+        if facing_amt >= 50.0 and group >= 3:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.80,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — raise-war guard"),
+            )
+
         if hand in threebet_range:
-            facing = raise_size_bb or 3.0
+            facing = facing_amt
             # T-WIDE: 3-bet sizing from profile (4-5x vs stations, they don't fold)
             threebet_mult = profile.preflop_threebet_multiplier(vs_station=True) if profile else THREEBET_MULTIPLIER
             size = round(facing * threebet_mult, 1)
@@ -831,6 +853,27 @@ def preflop_decision(
     elif pot_state == PotState.FACING_3BET:
         fourbet_range = FOURBET_RANGES[position]
         call_range = set(call_raise_ranges[position])
+        facing_3bet_amt = raise_size_bb or 9.0
+
+        # V23: Same raise-war guard for 3bet/4bet branches. The engine classifies
+        # repeated same-street raise wars as FACING_3BET, so the FACING_RAISE
+        # guard alone does not protect us.
+        if facing_3bet_amt >= 100.0 and hand not in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.85,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_3bet_amt:.1f}BB 3bet — raise-war guard"),
+            )
+        if facing_3bet_amt >= 50.0 and group >= 3:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.80,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_3bet_amt:.1f}BB 3bet — raise-war guard"),
+            )
 
         # Stack: short → only 4bet premium, tighten calls; deep → can call wider
         if stack_cat == "short":
@@ -861,7 +904,6 @@ def preflop_decision(
         # with any pair (set mine), suited hand (flush draw), or broadway
         has_set_value = (hi == lo)  # any pair
         has_draw_value = suited or (hi == 'A') or group <= 6
-        facing_3bet_amt = raise_size_bb or 9.0
         if has_set_value or has_draw_value:
             return PreflopDecision(
                 action=ActionType.CALL,

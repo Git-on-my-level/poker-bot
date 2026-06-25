@@ -28,7 +28,7 @@ from pathlib import Path
 
 # ── Paths ──
 BOT_DIR = Path(__file__).resolve().parent
-PROFILE_PATH = BOT_DIR / "strategy_profile_pvp_v4.yaml"
+PROFILE_PATH = BOT_DIR / "strategy_profile_pvp.yaml"
 OPT_LOG = BOT_DIR / "data" / "optimizations.jsonl"
 OPT_STATE = BOT_DIR / "data" / "optimizer_state.json"
 
@@ -89,6 +89,41 @@ FROZEN_PARAMS = {
     "postflop.flop.bluff",
     "postflop.turn.bluff",
 }
+
+# ── V25: Risk-bounded bluff policy controller ─────────────────────────────
+# Bluffing is not safely optimizable via global scalar probabilities. The
+# historical failure mode was uncontrolled aggression/stack risk; the current
+# failure mode is deadlock because the old global bluff params are correctly
+# frozen. These defaults tune *opportunity gates* instead: small, auditable
+# frequencies for narrowly guarded bluff spots.
+DEFAULT_BLUFF_POLICY = {
+    "enabled": True,
+    "targets": {
+        "total_bluff_pct": [0.10, 0.16, 0.22],
+        "safe_semibluff_pct": [0.06, 0.10, 0.14],
+        "pure_bluff_pct": [0.01, 0.03, 0.05],
+    },
+    "risk_caps": {
+        "max_stack_at_risk_per_bluff": 0.25,
+        "max_total_stack_at_risk_per_100_hands": 0.35,
+        "no_bluff_if_stack_multiple_ge": 6.0,
+        "no_bluff_if_facing_bet_frac_gt": 0.60,
+        "no_bluff_if_spr_lt": 3.0,
+        "no_river_pure_bluff": True,
+    },
+    "opportunity_gates": {
+        "weak_draw_facing_bet_freq": 0.10,
+        "weak_blocker_flop_freq": 0.05,
+        "air_draw_facing_bet_freq": 0.04,
+    },
+}
+
+BLUFF_POLICY_LEVERS = [
+    # First lever is intentionally the safest: semi-bluff draws facing small bets.
+    ("optimizer.bluff_policy.opportunity_gates.weak_draw_facing_bet_freq", 0.01, +1),
+    ("optimizer.bluff_policy.opportunity_gates.weak_blocker_flop_freq", 0.01, +1),
+    ("optimizer.bluff_policy.opportunity_gates.air_draw_facing_bet_freq", 0.005, +1),
+]
 
 # ── Mapping: which stat → which YAML params to tune ──
 # Each entry: (yaml_path, step_size, direction)
@@ -186,6 +221,62 @@ def set_nested(obj, path: str, value):
             cur[k] = {}
         cur = cur[k]
     cur[keys[-1]] = value
+
+
+def ensure_bluff_policy(profile: dict) -> dict:
+    """Ensure optimizer.bluff_policy exists with conservative V25 defaults."""
+    policy = get_nested(profile, "optimizer.bluff_policy")
+    if not isinstance(policy, dict):
+        set_nested(profile, "optimizer.bluff_policy", json.loads(json.dumps(DEFAULT_BLUFF_POLICY)))
+        created = get_nested(profile, "optimizer.bluff_policy")
+        return created if isinstance(created, dict) else {}
+
+    def _merge_defaults(cur: dict, defaults: dict):
+        for key, value in defaults.items():
+            if isinstance(value, dict):
+                cur.setdefault(key, {})
+                if isinstance(cur[key], dict):
+                    _merge_defaults(cur[key], value)
+                else:
+                    cur[key] = json.loads(json.dumps(value))
+            else:
+                cur.setdefault(key, value)
+
+    _merge_defaults(policy, DEFAULT_BLUFF_POLICY)
+    return policy
+
+
+def _recent_chip_drawdown_blocks_bluff_increase(state: dict, chips_now: float) -> bool:
+    """Block bluff increases during recent material drawdown."""
+    last_chips = state.get("last_chips", 0) or 0
+    if last_chips <= 0 or chips_now <= 0:
+        return False
+    return chips_now < last_chips * 0.95
+
+
+def _bluff_policy_risk_block_reason(direction: str, stats: dict | None, state: dict, chips_now: float) -> str | None:
+    """Return reason to refuse a bluff-policy tune, or None when allowed."""
+    if direction != "low":
+        return None
+    if stats:
+        wtsd = stats.get("wtsd")
+        if isinstance(wtsd, (int, float)) and wtsd > TARGET_RANGES["wtsd"][2]:
+            return f"WTSD {wtsd:.3f} is high; fix call-down leak before adding bluffs"
+        wsd = stats.get("wsd")
+        if isinstance(wsd, (int, float)) and wsd < 0.25:
+            return f"WSD {wsd:.3f} is critically low; refuse extra bluff risk"
+        max_risk = stats.get("maxStackRiskedByBluffPct")
+        if isinstance(max_risk, (int, float)) and max_risk > DEFAULT_BLUFF_POLICY["risk_caps"]["max_stack_at_risk_per_bluff"]:
+            return f"max bluff stack risk {max_risk:.3f} exceeds cap"
+        total_risk = stats.get("stackRiskedByBluffsPct")
+        if isinstance(total_risk, (int, float)):
+            sample_size = stats.get("_sample_size") or 0
+            normalized_total_risk = (total_risk / sample_size * 100.0) if sample_size > 0 else total_risk
+            if normalized_total_risk > DEFAULT_BLUFF_POLICY["risk_caps"]["max_total_stack_at_risk_per_100_hands"]:
+                return f"aggregate bluff stack risk {normalized_total_risk:.3f}/100h exceeds cap"
+    if _recent_chip_drawdown_blocks_bluff_increase(state, chips_now):
+        return f"recent chip drawdown {state.get('last_chips')}→{chips_now}; refuse extra bluff risk"
+    return None
 
 
 def get_api_stats():
@@ -287,6 +378,11 @@ def compute_local_stats() -> dict | None:
     aggressive_count = 0     # bet + raise + all-in
     passive_count = 0        # call + check
     bluff_aggressive = 0     # aggressive actions with low confidence (bluff proxy)
+    safe_semibluff_aggressive = 0
+    pure_bluff_aggressive = 0
+    thin_value_aggressive = 0
+    total_stack_risked_by_bluffs = 0.0
+    max_stack_risked_by_bluff = 0.0
     total_aggressive = 0      # total aggressive actions (for bluff% denom)
     total_decisions = 0
     total_preflop_decisions = 0  # for 3-bet denominator
@@ -341,17 +437,32 @@ def compute_local_stats() -> dict | None:
                         #      (the engine's own bluff label)
                         #   3) is_bluff flag == True (when populated)
                         is_bluff_action = False
+                        reason_text = d.get("reasoning", "") or ""
+                        reason_lower = reason_text.lower()
                         if conf < 0.50:
                             is_bluff_action = True
-                        if not is_bluff_action:
-                            reason_text = d.get("reasoning", "") or ""
-                            if "bluff" in reason_text.lower():
-                                is_bluff_action = True
+                        if not is_bluff_action and "bluff" in reason_lower:
+                            is_bluff_action = True
                         if not is_bluff_action:
                             if d.get("is_bluff") is True:
                                 is_bluff_action = True
                         if is_bluff_action:
                             bluff_aggressive += 1
+                            # V25 bucket split: the optimizer must tune safe
+                            # bluff opportunities, not global bluff scalars.
+                            if "pure" in reason_lower or " air" in f" {reason_lower}":
+                                pure_bluff_aggressive += 1
+                            elif any(token in reason_lower for token in ("semi", "draw", "weak", "blocker", "v20")):
+                                safe_semibluff_aggressive += 1
+
+                            stack = d.get("my_stack") or d.get("stack") or 0
+                            risk = d.get("to_call") or d.get("amount") or d.get("bet_amount") or 0
+                            if isinstance(stack, (int, float)) and isinstance(risk, (int, float)) and stack > 0 and risk > 0:
+                                risk_frac = min(1.0, float(risk) / float(stack))
+                                total_stack_risked_by_bluffs += risk_frac
+                                max_stack_risked_by_bluff = max(max_stack_risked_by_bluff, risk_frac)
+                        elif street in ("flop", "turn", "river") and conf < 0.75:
+                            thin_value_aggressive += 1
                     elif action in ("call", "check"):
                         passive_count += 1
         except OSError:
@@ -422,6 +533,11 @@ def compute_local_stats() -> dict | None:
         "threeBetPct": threeBetPct,
         "af": af,
         "bluffPct": bluffPct,
+        "safeSemiBluffRaisePct": round(safe_semibluff_aggressive / total_aggressive, 4) if total_aggressive > 0 else 0.0,
+        "pureBluffRaisePct": round(pure_bluff_aggressive / total_aggressive, 4) if total_aggressive > 0 else 0.0,
+        "thinValueAggressionPct": round(thin_value_aggressive / total_aggressive, 4) if total_aggressive > 0 else 0.0,
+        "stackRiskedByBluffsPct": round(total_stack_risked_by_bluffs, 4),
+        "maxStackRiskedByBluffPct": round(max_stack_risked_by_bluff, 4),
         "wtsd": wtsd,
         "wsd": wsd,
         "_sample_source": "local_v4",
@@ -498,7 +614,72 @@ def diagnose(stats: dict) -> list:
     return issues
 
 
-def apply_fix(stat_name: str, direction: str, dry_run: bool = True) -> bool:
+def apply_bluff_policy_fix(direction: str, dry_run: bool = True, stats: dict | None = None) -> bool:
+    """Tune risk-bounded bluff opportunity gates instead of frozen globals."""
+    profile = load_yaml()
+    policy = ensure_bluff_policy(profile)
+    if policy.get("enabled", True) is False:
+        log_msg("  BLUFF_POLICY_BLOCK: optimizer.bluff_policy.enabled=false")
+        return False
+
+    state = load_optimizer_state()
+    chips_now = get_chip_count()
+    block_reason = _bluff_policy_risk_block_reason(direction, stats, state, chips_now)
+    if block_reason:
+        log_msg(f"  BLUFF_POLICY_BLOCK: {block_reason}")
+        return False
+
+    for param_path, step_size, step_dir in BLUFF_POLICY_LEVERS:
+        current = get_nested(profile, param_path)
+        if current is None:
+            continue
+
+        if direction == "high":
+            adj = -step_dir * step_size
+        else:
+            adj = step_dir * step_size
+        new_val = round(current + adj, 3)
+        new_val = max(0.0, min(0.25, new_val))
+        if abs(new_val - current) < 0.001:
+            continue
+
+        recent_tunes = {
+            (c.get("param"), c.get("new_value")): c.get("ts", "")
+            for c in state.get("changes", [])
+        }
+        tune_key = (param_path, new_val)
+        if tune_key in recent_tunes and not dry_run:
+            log_msg(f"  SKIP: {param_path} already tuned to {new_val} recently (at {recent_tunes[tune_key]})")
+            continue
+
+        if not dry_run:
+            set_nested(profile, param_path, new_val)
+            save_yaml(profile)
+            state["changes"].append({
+                "ts": datetime.now(timezone.utc).isoformat(),
+                "param": param_path,
+                "old_value": current,
+                "new_value": new_val,
+                "stat_fixed": "bluffPct",
+                "chips_at_change": chips_now,
+                "policy": "risk_bounded_bluff_policy_v25",
+                "expected_direction": direction,
+            })
+            state["changes"] = state["changes"][-20:]
+            state["last_chips"] = chips_now
+            save_optimizer_state(state)
+
+        log_msg(
+            f"  TUNED: {param_path}: {current} → {new_val} (Δ={adj:+.3f}) "
+            f"[risk-bounded bluff policy; old global bluff params remain frozen]"
+        )
+        return True
+
+    log_msg("  BLUFF_POLICY_BLOCK: no available opportunity gate to tune")
+    return False
+
+
+def apply_fix(stat_name: str, direction: str, dry_run: bool = True, stats: dict | None = None) -> bool:
     """
     Apply ONE incremental fix for the given out-of-range stat.
     
@@ -509,6 +690,9 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True) -> bool:
     fixes after state file reset or rotation. Also checks idempotency
     (skip if YAML value already matches intended target).
     """
+    if stat_name == "bluffPct":
+        return apply_bluff_policy_fix(direction, dry_run=dry_run, stats=stats)
+
     params = STAT_TO_PARAMS.get(stat_name, [])
     if not params:
         log_msg(f"  No tunable params for {stat_name}")
@@ -753,7 +937,7 @@ def main():
     log_msg(f"Fixing worst issue: {worst_stat} (severity={worst_sev:.2f})")
 
     if args.fix:
-        applied = apply_fix(worst_stat, worst_dir, dry_run=False)
+        applied = apply_fix(worst_stat, worst_dir, dry_run=False, stats=stats)
         if applied:
             log_msg("✅ OPTIMIZATION APPLIED — will verify next run")
             return 2
@@ -761,7 +945,7 @@ def main():
             log_msg("❌ No applicable fix found")
             return 1
     else:
-        applied = apply_fix(worst_stat, worst_dir, dry_run=True)
+        applied = apply_fix(worst_stat, worst_dir, dry_run=True, stats=stats)
         if applied:
             log_msg("[DRY RUN] Would apply above change")
         return 0

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from src.state import DEFAULT_STATE, PokerState
+from src.state import DEFAULT_STATE, PokerState, BankrollTracker
 
 
 @pytest.fixture
@@ -20,6 +20,27 @@ def tmp_state_path(tmp_path):
 def ps(tmp_state_path):
     """PokerState instance pointed at a temp file."""
     return PokerState(state_path=tmp_state_path)
+
+
+class TestBankrollTrackerApiSync:
+    def test_locked_in_play_total_chips_is_not_season_over(self, ps):
+        tracker = BankrollTracker(ps)
+        tracker.initialize(bankroll=1000, buy_in_amount=1000)
+        tracker.record_buy_in(1000)
+
+        tracker.sync_from_api({
+            "bankrollChips": 0,
+            "tableChips": 5084,
+            "totalChips": 5084,
+            "totalHands": 329,
+            "chipState": "locked_in_play",
+        }, live_table_ids=[])
+
+        assert tracker.can_rebuy()
+        assert not tracker.is_season_over()
+        state = ps.load()
+        assert state["status"] == "active"
+        assert state["bankroll"] == 5084
 
 
 # ---------------------------------------------------------------------------

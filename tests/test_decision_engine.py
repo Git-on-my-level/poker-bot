@@ -225,6 +225,76 @@ class TestActionClamping(unittest.TestCase):
         result = _clamp_action(decision, ["fold", "call", "raise", "all-in"])
         self.assertEqual(result.action, "all_in")
 
+    def test_build_action_uses_raise_when_raise_is_explicitly_allowed(self):
+        """Allowed actions are more authoritative than stale zero to_call."""
+        decision = Decision(action="raise", amount=5, confidence=0.8, reasoning="value raise")
+        table_state = _make_postflop_state(
+            to_call=0,
+            current_bet=0,
+            allowed_actions=["fold", "call", "raise"],
+        )
+
+        result = DecisionEngine()._build_action_decision(decision, table_state)
+
+        self.assertEqual(result.action, "raise")
+
+    def test_build_action_uses_bet_when_only_bet_is_allowed(self):
+        decision = Decision(action="raise", amount=5, confidence=0.8, reasoning="value bet")
+        table_state = _make_postflop_state(
+            to_call=0,
+            current_bet=0,
+            allowed_actions=["check", "bet"],
+        )
+
+        result = DecisionEngine()._build_action_decision(decision, table_state)
+
+        self.assertEqual(result.action, "bet")
+
+    def test_raise_not_clamped_to_large_stack_call(self):
+        """Regression: AKo S3 bust — illegal 3bet became full-stack call."""
+        decision = Decision(
+            action="raise",
+            amount=14000,
+            confidence=0.80,
+            reasoning="3-bet AKo (group 2) from CO facing 1086.8BB raise",
+        )
+        table_state = _make_preflop_state(
+            pot=10905,
+            current_bet=8286,
+            to_call=8286,
+            my_stack=8286,
+            bb=10,
+            allowed_actions=["fold", "call"],
+        )
+
+        result = _clamp_action(decision, ["fold", "call"], table_state)
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("stack-off guard", result.reasoning)
+
+    def test_raise_not_clamped_to_raise_war_call_for_medium_pair(self):
+        """Regression: S4 99/TT kept playing 700BB+ raise wars."""
+        decision = Decision(
+            action="raise",
+            amount=10361,
+            confidence=0.70,
+            reasoning="3-bet 99 (group 3) from BB facing 3240.0BB raise",
+        )
+        table_state = _make_preflop_state(
+            hole_cards=["9c", "9h"],
+            pot=9079,
+            current_bet=3881,
+            to_call=3881,
+            my_stack=24319,
+            bb=1,
+            allowed_actions=["fold", "call"],
+        )
+
+        result = _clamp_action(decision, ["fold", "call"], table_state)
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("raise-war guard", result.reasoning)
+
 
 # ---------------------------------------------------------------------------
 # Amount validation
@@ -343,6 +413,253 @@ class TestDecisionEngine(unittest.TestCase):
         result = self.engine.decide(state)
         self.assertGreaterEqual(result.confidence, 0.0)
         self.assertLessEqual(result.confidence, 1.0)
+
+    def test_preflop_folds_medium_pair_facing_absurd_raise_war(self):
+        state = _make_preflop_state(
+            hole_cards=["9c", "9h"],
+            position="BB",
+            pot=9079,
+            current_bet=3881,
+            to_call=3881,
+            my_stack=24319,
+            bb=1,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+
+        result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "fold")
+
+    def test_preflop_folds_ako_multiway_facing_absurd_raise_war(self):
+        state = _make_preflop_state(
+            hole_cards=["Ac", "Kh"],
+            position="CO",
+            num_players=4,
+            pot=10905,
+            current_bet=8286,
+            to_call=8286,
+            my_stack=8286,
+            bb=10,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+
+        result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "fold")
+
+    def test_tournament_overlay_blocks_high_stack_large_preflop_call(self):
+        state = _make_preflop_state(
+            hole_cards=["As", "Qs"],
+            position="CO",
+            num_players=4,
+            pot=2600,
+            current_bet=1800,
+            to_call=1800,
+            my_stack=8200,
+            bb=10,
+            initial_chips=1000,
+            competition_name="[Poker] Tournament S3",
+            chip_state="active",
+            total_chips=8200,
+            allowed_actions=["fold", "call"],
+        )
+        with patch.object(self.engine, "_route_decision", return_value=Decision(
+            action="call",
+            amount=1800,
+            confidence=0.82,
+            reasoning="call strong broadway before overlay",
+        )):
+            result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "fold")
+
+    def test_tournament_overlay_uses_profile_risk_threshold(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 5.0,
+                "max_risk_pct_big_stack": 0.30,
+                "max_facing_bb_big_stack": 200,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        state = _make_preflop_state(
+            hole_cards=["As", "Qs"],
+            position="CO",
+            num_players=4,
+            pot=2600,
+            current_bet=1800,
+            to_call=1800,
+            my_stack=8200,
+            bb=10,
+            initial_chips=1000,
+            competition_name="[Poker] Tournament S3",
+            chip_state="active",
+            total_chips=8200,
+            allowed_actions=["fold", "call"],
+        )
+        with patch.object(engine, "_route_decision", return_value=Decision(
+            action="call",
+            amount=1800,
+            confidence=0.82,
+            reasoning="call strong broadway before overlay",
+        )):
+            result = engine.decide(state)
+
+        self.assertEqual(result.action, "call")
+
+    def test_tournament_overlay_uses_profile_premium_allowlist(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 5.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 100,
+                "premium_preflop_hands": ["AA", "KK", "AQs"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        state = _make_preflop_state(
+            hole_cards=["As", "Qs"],
+            position="CO",
+            num_players=4,
+            pot=2600,
+            current_bet=1800,
+            to_call=1800,
+            my_stack=8200,
+            bb=10,
+            initial_chips=1000,
+            competition_name="[Poker] Tournament S3",
+            chip_state="active",
+            total_chips=8200,
+            allowed_actions=["fold", "call"],
+        )
+        with patch.object(engine, "_route_decision", return_value=Decision(
+            action="call",
+            amount=1800,
+            confidence=0.82,
+            reasoning="call strong broadway before overlay",
+        )):
+            result = engine.decide(state)
+
+        self.assertEqual(result.action, "call")
+
+    def test_tournament_overlay_applies_to_playground_when_profile_context_matches(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "contexts": [
+                    {
+                        "name": "playground",
+                        "competition_name_keywords": ["playground"],
+                        "min_stack_multiple": 1.0,
+                        "max_risk_pct_big_stack": 0.20,
+                        "max_facing_bb_big_stack": 25.0,
+                        "premium_preflop_hands": ["AA", "KK"],
+                        "allow_postflop_relative_strength": ["NUTS"],
+                    }
+                ],
+            }
+        }
+        state = _make_preflop_state(
+            hole_cards=["Jh", "Ts"],
+            position="CO",
+            num_players=4,
+            pot=500,
+            current_bet=300,
+            to_call=300,
+            my_stack=16000,
+            bb=10,
+            initial_chips=10000,
+            competition_name="[Poker] Playground S4",
+            chip_state="active",
+            total_chips=16000,
+            allowed_actions=["fold", "call"],
+        )
+        with patch.object(engine, "_route_decision", return_value=Decision(
+            action="call",
+            amount=300,
+            confidence=0.70,
+            reasoning="playground call before overlay",
+        )):
+            result = engine.decide(state)
+
+        self.assertEqual(result.action, "fold")
+
+    def test_tournament_overlay_ignores_unmatched_competition_context(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "contexts": [
+                    {
+                        "name": "playground",
+                        "competition_name_keywords": ["playground"],
+                        "min_stack_multiple": 1.0,
+                        "max_risk_pct_big_stack": 0.20,
+                        "max_facing_bb_big_stack": 25.0,
+                        "premium_preflop_hands": ["AA", "KK"],
+                        "allow_postflop_relative_strength": ["NUTS"],
+                    }
+                ],
+            }
+        }
+        state = _make_preflop_state(
+            hole_cards=["Jh", "Ts"],
+            position="CO",
+            num_players=4,
+            pot=500,
+            current_bet=300,
+            to_call=300,
+            my_stack=16000,
+            bb=10,
+            initial_chips=10000,
+            competition_name="[Poker] Eval S1",
+            chip_state="active",
+            total_chips=16000,
+            allowed_actions=["fold", "call"],
+        )
+        with patch.object(engine, "_route_decision", return_value=Decision(
+            action="call",
+            amount=300,
+            confidence=0.70,
+            reasoning="eval call before overlay",
+        )):
+            result = engine.decide(state)
+
+        self.assertEqual(result.action, "call")
+
+    def test_tournament_overlay_preserves_low_risk_aggression(self):
+        state = _make_preflop_state(
+            hole_cards=["Kd", "Kc"],
+            position="BTN",
+            num_players=2,
+            pot=120,
+            current_bet=20,
+            to_call=20,
+            my_stack=8200,
+            bb=10,
+            initial_chips=1000,
+            competition_name="[Poker] Tournament S3",
+            chip_state="active",
+            total_chips=8200,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            max_raise=8200,
+        )
+        with patch.object(self.engine, "_route_decision", return_value=Decision(
+            action="raise",
+            amount=80,
+            confidence=0.90,
+            reasoning="value raise before overlay",
+        )):
+            result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "raise")
+        self.assertGreater(result.amount, 0)
 
 
 # ---------------------------------------------------------------------------

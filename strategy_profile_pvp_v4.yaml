@@ -24,7 +24,8 @@ decision_engine:
   semibluff_bluff_mult_min: 1.1
   semibluff_threshold_no_bet: 0.52
   value_width_modulation: 0.2
-description: 'PVP-V4: Disciplined aggressive (VPIP~24% heuristic / ~28% LLM, AF target~2.0, bluff~10% HU, 3bet~7%). pvp_mode=true activates PVP postflop adjustments.'
+description: 'PVP-V4: Disciplined aggressive (VPIP~24% heuristic / ~28% LLM, AF target~2.0,
+  bluff~10% HU, 3bet~7%). pvp_mode=true activates PVP postflop adjustments.'
 equity:
   air_to_weak_threshold: 0.38
   all_in_threshold: 0.8
@@ -73,6 +74,33 @@ opponent_type_modifiers:
     ROCK: 0.97
     TAG: 1.0
     UNKNOWN: 1.0
+optimizer:
+  bluff_policy:
+    enabled: true
+    mode: risk_bounded_same_tournament_profile
+    targets:
+      total_bluff_pct:
+      - 0.1
+      - 0.16
+      - 0.22
+      safe_semibluff_pct:
+      - 0.06
+      - 0.1
+      - 0.14
+      pure_bluff_pct:
+      - 0.01
+      - 0.03
+      - 0.05
+    risk_caps:
+      max_stack_at_risk_per_bluff: 0.25
+      max_total_stack_at_risk_per_100_hands: 0.35
+      no_bluff_if_spr_lt: 3.0
+      no_bluff_if_facing_bet_frac_gt: 0.6
+      no_river_pure_bluff: true
+    opportunity_gates:
+      weak_draw_facing_bet_freq: 0.11
+      weak_blocker_flop_freq: 0.05
+      air_draw_facing_bet_freq: 0.04
 panel_exploits:
   LAG:
     call_down_lighter: false
@@ -167,9 +195,7 @@ postflop:
     min_bet_floor: 0.25
     oop_bluff_mult: 0.8
     oop_value_mult: 0.88
-  # NOTE: postflop_bluff_prob is DEAD — actual bluff freq comes from bluff.base_prob_heads_up above.
-  # Kept for backward compat with self_improver.py which reads it for diagnostics only.
-  postflop_bluff_prob: 0.10  # should match base_prob_heads_up
+  postflop_bluff_prob: 0.1
   postflop_committed_ratio: 0.55
   postflop_spr_shove_strong: 1.0
   river:
@@ -287,6 +313,4 @@ spr:
   spr_uncommitted_strength: 0.79
   uncommitted_strength: 0.79
 version: v4-pvp-disciplined
-# Top-level vpip_target used by LLM decision bridge only (llm_decision_bridge.py).
-# Heuristic mode uses preflop.vpip_target_{tag,station,rock} above.
 vpip_target: 0.28

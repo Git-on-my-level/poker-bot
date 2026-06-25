@@ -11,12 +11,37 @@ decision_engine:
   never_bluff_strength_factor: 0.25
   raise_base_fraction: 0.55
   raise_strength_scale: 0.55
-  raise_threshold_facing: 0.60
+  raise_threshold_facing: 0.6
   raise_threshold_no_bet: 0.49
   semibluff_bluff_mult_min: 1.0
   semibluff_threshold_no_bet: 0.58
   value_width_modulation: 0.18
 description: 'PVP-V2: Tight preflop (VPIP~32%), value-heavy postflop, minimal bluffing'
+tournament_risk_overlay:
+  enabled: true
+  contexts:
+  - name: tournament
+    competition_name_keywords:
+    - tournament
+    min_stack_multiple: 6.0
+    max_risk_pct_big_stack: 0.2
+    max_facing_bb_big_stack: 25.0
+    premium_preflop_hands:
+    - AA
+    - KK
+    allow_postflop_relative_strength:
+    - NUTS
+  - name: playground
+    competition_name_keywords:
+    - playground
+    min_stack_multiple: 1.0
+    max_risk_pct_big_stack: 0.2
+    max_facing_bb_big_stack: 25.0
+    premium_preflop_hands:
+    - AA
+    - KK
+    allow_postflop_relative_strength:
+    - NUTS
 equity:
   air_to_weak_threshold: 0.45
   all_in_threshold: 0.82
@@ -87,9 +112,9 @@ postflop:
   call_equity_mult_weak_draw: 0.45
   cbet_freq:
     dry: 0.75
-    dry_board_no_advantage: 0.60
-    dry_board_range_advantage: 0.80
-    wet: 0.50
+    dry_board_no_advantage: 0.6
+    dry_board_range_advantage: 0.8
+    wet: 0.5
     wet_board: 0.45
   check_raise:
     enabled: true
@@ -207,3 +232,31 @@ spr:
   uncommitted_strength: 0.82
 version: v2-pvp-tight-value
 vpip_target: 0.32
+optimizer:
+  bluff_policy:
+    enabled: true
+    mode: risk_bounded_same_tournament_profile
+    targets:
+      total_bluff_pct:
+      - 0.1
+      - 0.16
+      - 0.22
+      safe_semibluff_pct:
+      - 0.06
+      - 0.1
+      - 0.14
+      pure_bluff_pct:
+      - 0.01
+      - 0.03
+      - 0.05
+    risk_caps:
+      max_stack_at_risk_per_bluff: 0.25
+      max_total_stack_at_risk_per_100_hands: 0.35
+      no_bluff_if_spr_lt: 3.0
+      no_bluff_if_facing_bet_frac_gt: 0.6
+      no_river_pure_bluff: true
+      no_bluff_if_stack_multiple_ge: 6.0
+    opportunity_gates:
+      weak_draw_facing_bet_freq: 0.12
+      weak_blocker_flop_freq: 0.05
+      air_draw_facing_bet_freq: 0.04

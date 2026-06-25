@@ -270,9 +270,15 @@ class BankrollTracker:
         self._state = poker_state
 
     def _pg(self) -> dict[str, Any]:
-        """Return the playground sub-dict from current state."""
+        """Return the playground sub-dict from current state.
+        Always merges with DEFAULT_STATE['playground'] to ensure all keys exist,
+        preventing KeyErrors when state files are created externally (e.g. by supervisor)."""
         data = self._state.load()
-        return data.get("playground", DEFAULT_STATE["playground"])
+        pg = data.get("playground", {})
+        # Merge: defaults first, then actual values override
+        merged = DEFAULT_STATE["playground"].copy()
+        merged.update(pg)
+        return merged
 
     def _update(self, **kwargs: Any) -> dict[str, Any]:
         """Update playground sub-dict fields atomically."""
@@ -337,9 +343,15 @@ class BankrollTracker:
     # -- Queries --
 
     def can_rebuy(self) -> bool:
-        """Check if bankroll covers another buy-in."""
+        """Check if we still have playable chips or bankroll for another buy-in."""
         pg = self._pg()
-        buy_in = pg["buyInAmount"]
+        api_total = float(pg.get("_apiTotalChips", 0) or 0)
+        chip_state = pg.get("_apiChipState", "")
+        # During active play Arena reports bankrollChips=0 because all chips are
+        # locked on tables. totalChips/chipState are the real liveness signal.
+        if api_total > 0 and chip_state != "busted":
+            return True
+        buy_in = pg.get("buyInAmount", 0)
         if buy_in <= 0:
             # If we don't know the buy-in amount, assume we can if bankroll > 0
             return pg["currentBankroll"] > 0
@@ -353,8 +365,12 @@ class BankrollTracker:
         positives before the first join.
         """
         pg = self._pg()
+        # Explicit flag only wins when API does not show active chips.
         if pg["seasonOver"]:
-            return True
+            api_total = float(pg.get("_apiTotalChips", 0) or 0)
+            chip_state = pg.get("_apiChipState", "")
+            if api_total <= 0 or chip_state == "busted":
+                return True
         # Don't declare season over if we've never joined
         if pg["startingBankroll"] == 0.0 and pg["buyInsSpent"] == 0:
             return False
@@ -448,6 +464,9 @@ class BankrollTracker:
         pg["activeTableIds"] = new_tables
         pg["_apiTotalChips"] = api_total
         pg["_apiTotalHands"] = api_hands
+        pg["_apiChipState"] = chip_state
+        if api_total > 0 and chip_state != "busted":
+            pg["seasonOver"] = False
 
         # 4. ── UNIFIED TOP-LEVEL SYNC (eliminates split-brain) ──
         # Top-level fields are legacy / used by cron jobs and external monitors.

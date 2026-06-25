@@ -22,6 +22,7 @@ Covers 15+ canonical spots:
 """
 
 import random
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -38,6 +39,7 @@ from src.postflop import (
     _stage_spr,
     _stage_relative_strength,
     _validate_action,
+    _action_facing_bet,
 )
 from src.hand_eval import HandTier, RankCategory
 from src.board_texture import Wetness
@@ -74,6 +76,162 @@ def _decide(**kwargs):
 # ============================================================================
 # Stage-level unit tests
 # ============================================================================
+
+class TestPvpPotOddsGate:
+    def _ctx(self, strength, equity, raw_needed, adjusted_needed, draws=None):
+        ctx = PipelineContext()
+        ctx.relative_strength = strength
+        ctx.hand_equity = equity
+        ctx.equity_needed = raw_needed
+        ctx.adjusted_equity_needed = adjusted_needed
+        ctx.draws = draws or {}
+        ctx.spr = 12.0
+        ctx._profile = SimpleNamespace(pvp_mode=True, version="pvp-test")
+        ctx._table_state = {"my_stack": 5000, "pot": 100, "to_call": 25}
+        return ctx
+
+    def _facing_bet(self, ctx, pot, to_call, street):
+        return _action_facing_bet(
+            ctx=ctx,
+            pot=pot,
+            to_call=to_call,
+            my_stack=5000,
+            num_players=2,
+            street=street,
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=5000,
+            bb=10,
+        )
+
+    def test_pvp_air_flop_folds_when_equity_below_raw_pot_odds(self):
+        # Regression for tbl 7145: As4s called 54 into 144 with 20.0% equity
+        # while raw pot odds required 27.3%. Adjusted/implied odds must not
+        # override the hard call profitability gate in PVP.
+        ctx = self._ctx(
+            RelativeStrength.AIR,
+            equity=0.20,
+            raw_needed=54 / (144 + 54),
+            adjusted_needed=0.16,
+            draws={},
+        )
+
+        action, amount, _confidence, reasoning = self._facing_bet(ctx, 144, 54, "flop")
+
+        assert action == "fold"
+        assert amount == 0
+        assert "raw pot odds" in reasoning
+
+    def test_pvp_weak_turn_draw_folds_when_equity_below_raw_pot_odds(self):
+        # Regression for same hand: after semi-bluffing turn, it called 458 into
+        # 1362 with 23.7% equity while raw pot odds required 25.2%.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.2367,
+            raw_needed=458 / (1362 + 458),
+            adjusted_needed=0.19,
+            draws={"flush_draw": True, "straight_draw": False, "combo_draw": False},
+        )
+
+        action, amount, _confidence, reasoning = self._facing_bet(ctx, 1362, 458, "turn")
+
+        assert action == "fold"
+        assert amount == 0
+        assert "raw pot odds" in reasoning
+
+
+class TestBluffPolicyOpportunityGates:
+    def _profile(self, weak_draw=0.10, weak_blocker=0.05, air_draw=0.04):
+        data = {
+            "optimizer": {
+                "bluff_policy": {
+                    "enabled": True,
+                    "risk_caps": {
+                        "no_bluff_if_spr_lt": 3.0,
+                        "no_bluff_if_facing_bet_frac_gt": 0.60,
+                        "no_river_pure_bluff": True,
+                    },
+                    "opportunity_gates": {
+                        "weak_draw_facing_bet_freq": weak_draw,
+                        "weak_blocker_flop_freq": weak_blocker,
+                        "air_draw_facing_bet_freq": air_draw,
+                    },
+                }
+            }
+        }
+
+        class Profile:
+            pvp_mode = True
+            version = "pvp-test"
+
+            def get(self, path, default=None):
+                cur = data
+                for key in path.split("."):
+                    if not isinstance(cur, dict):
+                        return default
+                    cur = cur.get(key)
+                    if cur is None:
+                        return default
+                return cur
+
+        return Profile()
+
+    def test_weak_draw_facing_bet_policy_gate_can_semibluff_without_global_bluff_trigger(self):
+        ctx = PipelineContext(
+            hand_equity=0.32,
+            adjusted_equity_needed=0.25,
+            equity_needed=0.25,
+            relative_strength=RelativeStrength.WEAK,
+            draws={"flush_draw": True, "straight_draw": False, "combo_draw": False},
+            spr=8.0,
+            commitment=Commitment.NOT_COMMITTED,
+            bluff_triggered=False,
+            _profile=self._profile(weak_draw=0.20),
+        )
+
+        with patch("src.postflop.random.random", return_value=0.05):
+            action, _amount, _confidence, reasoning = _action_facing_bet(
+                ctx, pot=100, to_call=20, my_stack=1000, num_players=2,
+                street="flop", allowed_actions=["fold", "call", "raise"],
+                is_ip=True, is_wet=False, is_dry=True, is_paired=False,
+                is_preflop_raiser=False, bluff_prob=0.0, min_raise=20,
+                max_raise=1000, bb=10,
+            )
+
+        assert action == "raise"
+        assert "policy-gated" in reasoning
+
+    def test_policy_gate_respects_facing_bet_fraction_cap(self):
+        ctx = PipelineContext(
+            hand_equity=0.32,
+            adjusted_equity_needed=0.25,
+            equity_needed=0.25,
+            relative_strength=RelativeStrength.WEAK,
+            draws={"flush_draw": True, "straight_draw": False, "combo_draw": False},
+            spr=8.0,
+            commitment=Commitment.NOT_COMMITTED,
+            bluff_triggered=False,
+            _profile=self._profile(weak_draw=0.20),
+        )
+
+        with patch("src.postflop.random.random", return_value=0.05):
+            action, _amount, _confidence, reasoning = _action_facing_bet(
+                ctx, pot=100, to_call=80, my_stack=1000, num_players=2,
+                street="flop", allowed_actions=["fold", "call", "raise"],
+                is_ip=True, is_wet=False, is_dry=True, is_paired=False,
+                is_preflop_raiser=False, bluff_prob=0.0, min_raise=20,
+                max_raise=1000, bb=10,
+            )
+
+        assert action != "raise"
+        assert "policy-gated" not in reasoning
+
 
 class TestPotOddsStage:
     def test_facing_bet(self):

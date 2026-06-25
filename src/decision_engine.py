@@ -215,7 +215,11 @@ def _fast_fallback(table_state: Dict[str, Any], allowed_actions: List[str]) -> D
 # Action clamping
 # ---------------------------------------------------------------------------
 
-def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
+def _clamp_action(
+    decision: Decision,
+    allowed_actions: List[str],
+    table_state: Optional[Dict[str, Any]] = None,
+) -> Decision:
     """Clamp the decision's action to one that is legal.
 
     If the chosen action is not in allowed_actions, downgrades:
@@ -273,8 +277,38 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
                 shove_call_pct = tc_clamp / (ms_clamp + tc_clamp)
                 is_facing_shove = shove_call_pct >= 0.85
         
-        # Try call first (often legal when facing a bet)
+        # Try call first (often legal when facing a bet), but never turn an
+        # illegal raise into a catastrophic stack-off. This is the V23 fix for:
+        # - S3 bust: AKo raise intent clamped to 8,286-chip all-in call
+        # - S4 drawdown: 99/TT kept continuing 700BB–3000BB preflop raise wars
         if "call" in allowed_lower:
+            table_state_for_clamp = table_state or getattr(decision, '_table_state', None)
+            if table_state_for_clamp:
+                tc_clamp = float(table_state_for_clamp.get("to_call",
+                                table_state_for_clamp.get("current_bet", 0)) or 0)
+                ms_clamp = float(table_state_for_clamp.get("my_stack",
+                                table_state_for_clamp.get("stack", 0)) or 0)
+                bb_clamp = float(table_state_for_clamp.get("bb", 0) or 0)
+                call_pct = tc_clamp / (ms_clamp + tc_clamp) if (ms_clamp + tc_clamp) > 0 else 0.0
+                facing_bb = tc_clamp / bb_clamp if bb_clamp > 0 and tc_clamp > 0 else 0.0
+                is_preflop_3bet = "3-bet" in decision.reasoning or "3bet" in decision.reasoning.lower()
+
+                if "fold" in allowed_lower and is_preflop_3bet:
+                    if call_pct >= 0.25:
+                        return replace(
+                            decision, action="fold", amount=0, confidence=0.80,
+                            reasoning=(decision.reasoning +
+                                       f" [stack-off guard: raise illegal, fold instead of "
+                                       f"calling {call_pct:.0%} of stack]"),
+                        )
+                    if facing_bb >= 100.0:
+                        return replace(
+                            decision, action="fold", amount=0, confidence=0.75,
+                            reasoning=(decision.reasoning +
+                                       f" [raise-war guard: raise illegal, fold instead of "
+                                       f"calling vs {facing_bb:.1f}BB raise]"),
+                        )
+
             to_call = decision.amount  # rough: use the amount as the call size
             
             # V5 FIX: When facing a shove, apply MUCH harsher confidence penalty
@@ -327,20 +361,173 @@ def _clamp_action(decision: Decision, allowed_actions: List[str]) -> Decision:
                         reasoning=decision.reasoning + " [clamped: call->fold]")
 
     if action_lower == "check":
-        # V4: BB check option that can't check → call (don't fold!)
-        # This happens when there are limpers and BB "check" isn't legal
-        if "call" in allowed_lower:
-            return replace(decision, action="call", amount=decision.amount or 0,
-                            confidence=decision.confidence * 0.8,
-                            reasoning=decision.reasoning + " [clamped: check->call]")
+        # V22 safety: if we chose a free check but the API says check is illegal,
+        # we are facing a bet. Do NOT convert a zero-cost check into a paid call;
+        # that silently creates blind calls under state/allowed-action mismatch.
         if "fold" in allowed_lower:
             return replace(decision, action="fold", confidence=0.3,
                             reasoning=decision.reasoning + " [clamped: check->fold]")
+        if "call" in allowed_lower:
+            return replace(decision, action="call", amount=decision.amount or 0,
+                            confidence=decision.confidence * 0.8,
+                            reasoning=decision.reasoning + " [clamped: check->call, no fold available]")
 
     # Unknown action: fold
     logger.warning("Unknown action %r, falling back to fold", decision.action)
     return Decision(action="fold", confidence=0.3,
                     reasoning=f"unknown action {decision.action}, fallback fold")
+
+
+# ---------------------------------------------------------------------------
+# Tournament risk overlay
+# ---------------------------------------------------------------------------
+
+def _competition_context_text(table_state: Dict[str, Any]) -> str:
+    """Competition metadata collapsed into a case-insensitive match string."""
+    parts = [
+        table_state.get("competition_name", ""),
+        table_state.get("arenaName", ""),
+        table_state.get("competition_type", ""),
+        table_state.get("mode", ""),
+        table_state.get("competition_id", ""),
+        table_state.get("competitionId", ""),
+    ]
+    return " ".join(str(p).lower() for p in parts if p)
+
+
+def _profile_section(profile: Optional[Any], section: str) -> Dict[str, Any]:
+    """Read a top-level section from either StrategyProfile or a test dict."""
+    if profile is None:
+        return {}
+    if isinstance(profile, dict):
+        value = profile.get(section, {})
+    elif hasattr(profile, "get"):
+        value = profile.get(section, {})
+    else:
+        value = {}
+    return value if isinstance(value, dict) else {}
+
+
+def _resolve_risk_overlay_config(
+    table_state: Dict[str, Any],
+    profile: Optional[Any],
+) -> Optional[Dict[str, Any]]:
+    """Return the matching overlay config for this competition, or None.
+
+    Backward compatible default: if no explicit contexts are configured, the
+    overlay applies only to competitions whose metadata contains "tournament".
+    With `contexts`, each context can target tournament/playground/eval/etc and
+    override thresholds independently.
+    """
+    overlay_cfg = _profile_section(profile, "tournament_risk_overlay")
+    if overlay_cfg.get("enabled", True) is False:
+        return None
+
+    ctx_text = _competition_context_text(table_state)
+    contexts = overlay_cfg.get("contexts")
+    if isinstance(contexts, list) and contexts:
+        for ctx in contexts:
+            if not isinstance(ctx, dict) or ctx.get("enabled", True) is False:
+                continue
+            keywords = ctx.get("competition_name_keywords", [])
+            if isinstance(keywords, str):
+                keywords = [keywords]
+            if any(str(k).lower() in ctx_text for k in keywords):
+                merged = dict(overlay_cfg)
+                merged.update(ctx)
+                merged.pop("contexts", None)
+                return merged
+        return None
+
+    if "tournament" not in ctx_text:
+        return None
+    return overlay_cfg
+
+
+def _hole_notation_from_state(table_state: Dict[str, Any]) -> str:
+    cards = table_state.get("hole_cards") or table_state.get("holeCards") or []
+    if len(cards) < 2:
+        return ""
+    r1, r2 = str(cards[0])[0], str(cards[1])[0]
+    order = "23456789TJQKA"
+    if order.index(r1) < order.index(r2):
+        r1, r2 = r2, r1
+    if r1 == r2:
+        return r1 + r2
+    suited = len(str(cards[0])) > 1 and len(str(cards[1])) > 1 and str(cards[0])[1] == str(cards[1])[1]
+    return r1 + r2 + ("s" if suited else "o")
+
+
+def _apply_tournament_risk_overlay(
+    decision: Decision,
+    table_state: Dict[str, Any],
+    allowed_actions: List[str],
+    profile: Optional[Any] = None,
+) -> Decision:
+    """V24: preserve tournament alpha while preventing ruin-risk stack-offs.
+
+    The S3 run grew 1000 -> 8286 chips, then died when a single preflop raise-war
+    risked the whole stack. This overlay intentionally does NOT tighten ordinary
+    low-risk aggression; it only blocks large stack commitments in tournament
+    contexts when we have already accumulated a large stack.
+    """
+    overlay_cfg = _resolve_risk_overlay_config(table_state, profile)
+    if overlay_cfg is None:
+        return decision
+    min_stack_multiple = float(overlay_cfg.get("min_stack_multiple", 5.0))
+    max_risk_pct = float(overlay_cfg.get("max_risk_pct_big_stack", 0.20))
+    max_facing_bb = float(overlay_cfg.get("max_facing_bb_big_stack", 100.0))
+    premium_hands = {str(h).upper() for h in overlay_cfg.get("premium_preflop_hands", ["AA", "KK"])}
+    postflop_allow = {
+        str(s).upper()
+        for s in overlay_cfg.get("allow_postflop_relative_strength", ["NUTS"])
+    }
+
+    action = decision.action.lower().replace("-", "_")
+    if action in {"fold", "check"}:
+        return decision
+
+    allowed_lower = {_normalize_to_internal(a) for a in allowed_actions}
+    if "fold" not in allowed_lower:
+        return decision
+
+    stack = float(table_state.get("my_stack", table_state.get("stack", 0)) or 0)
+    total = float(table_state.get("total_chips", table_state.get("totalChips", stack)) or stack)
+    initial = float(table_state.get("initial_chips", table_state.get("initialChips", 0)) or 0)
+    to_call = float(table_state.get("to_call", table_state.get("current_bet", 0)) or 0)
+    bb = float(table_state.get("bb", 0) or 0)
+    num_players = int(table_state.get("num_players", table_state.get("playerCount", 2)) or 2)
+
+    stack_multiple = (total / initial) if initial > 0 else 1.0
+    if stack_multiple < min_stack_multiple:
+        return decision
+
+    risk_amount = 0.0
+    if action == "call":
+        risk_amount = to_call if to_call > 0 else float(decision.amount or 0)
+    elif action in {"raise", "bet", "all_in"}:
+        risk_amount = float(decision.amount or 0)
+    risk_pct = risk_amount / max(stack, 1.0)
+    facing_bb = to_call / bb if bb > 0 and to_call > 0 else 0.0
+
+    if risk_pct < max_risk_pct and facing_bb < max_facing_bb:
+        return decision
+
+    street = str(table_state.get("street", "")).lower()
+    hand = _hole_notation_from_state(table_state)
+    preflop_premium = street == "preflop" and hand.upper() in premium_hands
+    postflop_nutted = (decision.relative_strength or "").upper() in postflop_allow
+    if preflop_premium or postflop_nutted:
+        return decision
+
+    reason = (
+        f"tournament risk overlay: fold instead of {action}; "
+        f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} "
+        f"facing_bb={facing_bb:.1f} players={num_players} hand={hand or '?'}"
+    )
+    logger.warning("RISK_OVERLAY_BLOCK %s", reason)
+    return replace(decision, action="fold", amount=0, confidence=max(decision.confidence, 0.80),
+                   reasoning=f"{decision.reasoning} [{reason}]")
 
 
 # ---------------------------------------------------------------------------
@@ -493,8 +680,8 @@ class DecisionEngine:
 
         # Extract allowed actions
         if allowed_actions is None:
-            allowed_actions = table_state.get("allowed_actions",
-                                              ["fold", "check", "call", "raise", "all-in"])
+            allowed_actions = table_state.get("allowed_actions") or ["fold", "check", "call", "raise", "all-in"]
+        allowed_actions = list(allowed_actions)
 
         # --- Deadline safety check (uses profile for threshold) ---
         deadline_safety = self._profile.get("decision_engine.deadline_safety_seconds",
@@ -504,8 +691,9 @@ class DecisionEngine:
             logger.warning("Deadline pressure: %.1fs remaining, using fast fallback",
                            seconds_left)
             decision = _fast_fallback(table_state, allowed_actions)
-            decision = _clamp_action(decision, allowed_actions)
+            decision = _clamp_action(decision, allowed_actions, table_state)
             decision = _validate_amount(decision, table_state)
+            decision = _apply_tournament_risk_overlay(decision, table_state, allowed_actions, self._profile)
             log_decision_from_decision(table_state, decision)
             return self._build_action_decision(decision, table_state)
 
@@ -514,7 +702,7 @@ class DecisionEngine:
         decision = self._route_decision(table_state, street, opponent_id)
 
         # --- Clamp to legal actions ---
-        decision = _clamp_action(decision, allowed_actions)
+        decision = _clamp_action(decision, allowed_actions, table_state)
 
         # --- Validate amount ---
         decision = _validate_amount(decision, table_state)
@@ -522,6 +710,9 @@ class DecisionEngine:
         # --- If raise, get precise sizing from bet_sizing ---
         if decision.action.lower().replace("-", "_") in ("raise", "bet"):
             decision = self._apply_bet_sizing(decision, table_state)
+
+        # --- V24 tournament risk overlay: preserve alpha, cap ruin risk ---
+        decision = _apply_tournament_risk_overlay(decision, table_state, allowed_actions, self._profile)
 
         log_decision_from_decision(table_state, decision)
         return self._build_action_decision(decision, table_state)
@@ -1060,14 +1251,25 @@ class DecisionEngine:
         """
         api_action = _normalize_to_api(decision.action)
 
-        # V10 CRITICAL FIX: When no prior bet exists (checked to us), the API
-        # requires "bet" not "raise". Our internal code uses "raise" uniformly.
-        # Without this, we get: API error 400 "Cannot raise before a bet exists"
+        # V26: Trust allowed_actions over potentially stale to_call/current_bet.
+        # Live Arena can report to_call=0 while allowed_actions already says the
+        # legal aggressive verb is "raise"; converting that to "bet" causes
+        # 400 "Cannot bet after a wager already exists" and retry noise.
         if api_action == "raise":
-            to_call = float(table_state.get("to_call",
-                             table_state.get("current_bet", 0)))
-            if to_call == 0:
+            allowed_lower = {
+                str(a).lower().replace("-", "_")
+                for a in table_state.get("allowed_actions", [])
+            }
+            if "raise" in allowed_lower:
+                api_action = "raise"
+            elif "bet" in allowed_lower:
                 api_action = "bet"
+            else:
+                # Backward-compatible fallback when allowed_actions is absent.
+                to_call = float(table_state.get("to_call",
+                                 table_state.get("current_bet", 0)))
+                if to_call == 0:
+                    api_action = "bet"
 
         # Lazy imports to avoid circular dependency
         from src import chat  # lazy import

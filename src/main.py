@@ -58,11 +58,12 @@ PLAYGROUND_S1_COMPETITION_ID = "playground-s1"
 EVAL_POLL_INTERVAL = 1.5     # seconds between benchmark_status polls
 PLAYGROUND_POLL_INTERVAL = 2.0  # seconds between pending_actions polls (base)
 IDLE_BACKOFF_BASE = 2.0         # starting backoff when no tables
-IDLE_BACKOFF_MAX = 15.0         # cap for idle backoff
+IDLE_BACKOFF_MAX = 5.0          # cap for idle backoff (was 15 — too long for 20s action clocks)
 HEARTBEAT_INTERVAL = 20      # submit heartbeat every N actions
 
-# Deadline safety margin: stop trying to act if less than this many seconds remain
-ACTION_DEADLINE_MARGIN = 1.5
+# Deadline safety margin: stop trying to act if less than this many seconds remain.
+# Lowered from 1.5 → 0.5: on a 20s action clock, a rushed action beats a timeout fold.
+ACTION_DEADLINE_MARGIN = 0.5
 
 # Circuit breaker thresholds
 # Tuned for arena.dev.fun's consistent latency (P99 ~25s, frequent timeouts).
@@ -1123,9 +1124,10 @@ def _run_eval_loop(
                                 deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
                             seconds_left = (deadline_dt - now).total_seconds()
                         if seconds_left < ACTION_DEADLINE_MARGIN:
-                            logger.warning("Table %s deadline too close (%.1fs), skipping",
-                                           table_id, seconds_left)
-                            continue
+                            logger.debug(
+                                "Table %s deadline tight (%.1fs) — acting immediately",
+                                table_id, seconds_left)
+                        # Do NOT skip — attempt the action regardless.
                     except (ValueError, TypeError) as e:
                         logger.debug("Silent error in deadline parsing: %s", e)
 
@@ -1292,9 +1294,31 @@ def _run_playground_loop(
     _br_drawdown_warn_frac = 0.50
     _br_bust_backoff_min = 5.0
 
+    # V24 tournament risk overlay metadata. Resolved once at startup and
+    # refreshed participant totals from benchmark_status syncs.
+    _competition_name = ""
+    _competition_season = None
+    _competition_type = ""
+    _participant_status = {}
+    try:
+        for _comp in client.list_active():
+            _cid = _comp.get("competitionId", _comp.get("id", ""))
+            if _cid == competition_id:
+                _competition_name = _comp.get("name", "")
+                _competition_season = _comp.get("seasonNumber")
+                _competition_type = _comp.get("type", _comp.get("competitionType", ""))
+                break
+        logger.info(
+            "Competition metadata: id=%s name=%r season=%s type=%r",
+            competition_id, _competition_name, _competition_season, _competition_type,
+        )
+    except Exception as _meta_err:
+        logger.warning("Competition metadata lookup failed: %s", _meta_err)
+
     try:
         startup_sync = client.benchmark_status(competition_id)
         ssp = (startup_sync.get("participant") or {}) if isinstance(startup_sync, dict) else {}
+        _participant_status = dict(ssp)
         if ssp:
             logger.info(
                 "STARTUP SYNC from API: bankroll=%s, total=%s, hands=%s, chipState=%s",
@@ -1495,6 +1519,8 @@ def _run_playground_loop(
                 try:
                     sync_part = client.benchmark_status(competition_id)
                     sp = (sync_part.get("participant", {}) if isinstance(sync_part, dict) else {})
+                    if sp:
+                        _participant_status = dict(sp)
                     bankroll_tracker.sync_from_api(sp, live_table_ids=[])
 
                     # Detect stuck-chip recovery: server released the chips
@@ -1539,6 +1565,8 @@ def _run_playground_loop(
                 try:
                     _br_api = client.benchmark_status(competition_id)
                     _br_p = (_br_api.get("participant") or {}) if isinstance(_br_api, dict) else {}
+                    if _br_p:
+                        _participant_status = dict(_br_p)
                     _br_now = float(_br_p.get("totalChips", 0) or 0)
                     _br_state = _br_p.get("chipState", "")
 
@@ -1681,6 +1709,17 @@ def _run_playground_loop(
 
         for table_data in tables:
             table_state = _extract_table_state(table_data, agent_id=client.agent_id)
+            table_state.update({
+                "competition_id": competition_id,
+                "competition_name": _competition_name,
+                "competition_season": _competition_season,
+                "competition_type": _competition_type,
+                "initial_chips": _participant_status.get("initialChips"),
+                "total_chips": _participant_status.get("totalChips", table_state.get("my_stack")),
+                "chip_state": _participant_status.get("chipState"),
+                "rebuy_count": _participant_status.get("rebuyCount"),
+                "total_hands": _participant_status.get("totalHands"),
+            })
             table_id = table_state.get("table_id", "")
             if not table_id:
                 continue
@@ -1701,9 +1740,19 @@ def _run_playground_loop(
                             deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
                         seconds_left = (deadline_dt - now).total_seconds()
                     if seconds_left < ACTION_DEADLINE_MARGIN:
-                        logger.warning("Table %s deadline too close (%.1fs), skipping",
-                                       table_id, seconds_left)
-                        continue
+                        if seconds_left < -30:
+                            # Deadline passed >30s ago — table is likely stale/stuck.
+                            # Still attempt the action; server will reject if truly expired.
+                            logger.warning(
+                                "Table %s deadline expired (%.1fs ago) — attempting action anyway",
+                                table_id, seconds_left)
+                        else:
+                            # Deadline very close but not deeply expired — act fast.
+                            logger.debug(
+                                "Table %s deadline tight (%.1fs) — acting immediately",
+                                table_id, seconds_left)
+                    # Do NOT skip — attempt the action regardless. A rushed fold/call
+                    # is better than a timeout, and the server may still accept it.
                 except (ValueError, TypeError) as e:
                     logger.debug("Silent error in playground deadline parsing: %s", e)
 

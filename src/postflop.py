@@ -194,6 +194,62 @@ def _can_shove(allowed_actions: list) -> bool:
     return "all_in" in allowed_lower or "all-in" in allowed_lower
 
 
+def _profile_get(profile, path: str, default=None):
+    """Read a dotted StrategyProfile/dict path without coupling tests to implementation."""
+    if profile is None:
+        return default
+    if hasattr(profile, "get"):
+        try:
+            return profile.get(path, default)
+        except TypeError:
+            pass
+    if isinstance(profile, dict):
+        cur = profile
+        for key in path.split("."):
+            if not isinstance(cur, dict):
+                return default
+            cur = cur.get(key)
+            if cur is None:
+                return default
+        return cur
+    return default
+
+
+def _bluff_policy_gate_triggered(ctx: PipelineContext, gate_name: str, pot: float, to_call: float, street: str) -> bool:
+    """Risk-bounded extra bluff opportunity gate.
+
+    Competition-agnostic on purpose: Playground is where we test the same
+    tournament profile, not a separate risk overlay. This only adds tiny-frequency
+    bluff attempts when the spot itself is low-risk (SPR/facing-bet caps).
+    """
+    profile = ctx._profile
+    if _profile_get(profile, "optimizer.bluff_policy.enabled", True) is False:
+        return False
+
+    gate = float(_profile_get(profile, f"optimizer.bluff_policy.opportunity_gates.{gate_name}", 0.0) or 0.0)
+    if gate <= 0:
+        return False
+
+    spr_min = float(_profile_get(profile, "optimizer.bluff_policy.risk_caps.no_bluff_if_spr_lt", 3.0) or 0.0)
+    if ctx.spr < spr_min:
+        return False
+
+    max_bet_frac = float(_profile_get(
+        profile,
+        "optimizer.bluff_policy.risk_caps.no_bluff_if_facing_bet_frac_gt",
+        0.60,
+    ) or 1.0)
+    bet_frac = to_call / pot if pot > 0 and to_call > 0 else 0.0
+    if bet_frac > max_bet_frac:
+        return False
+
+    no_river_pure = bool(_profile_get(profile, "optimizer.bluff_policy.risk_caps.no_river_pure_bluff", True))
+    if no_river_pure and street == "river" and gate_name in {"weak_blocker_flop_freq", "air_draw_facing_bet_freq"}:
+        return False
+
+    return random.random() < min(max(gate, 0.0), 0.30)
+
+
 # ---------------------------------------------------------------------------
 # Pipeline context — accumulates analysis results
 # ---------------------------------------------------------------------------
@@ -425,7 +481,7 @@ def decide_postflop(
     _stage_spr(ctx, my_stack, pot)
 
     # --- Pipeline stage 5: Relative strength ---
-    _stage_relative_strength(ctx, num_players)
+    _stage_relative_strength(ctx, num_players, hole_cards=hole_cards, board=board)
 
     # --- Computed flags ---
     ctx.is_preflop_raiser = is_preflop_raiser
@@ -474,6 +530,122 @@ def decide_postflop(
 
 
 # ---------------------------------------------------------------------------
+
+
+def _fast_hand_check(hole_cards: list, board: list, street: str = "flop") -> bool:
+    """V21: Ultra-fast hand evaluation for deadline fallback.
+    Returns True if we have at least a pair, draw, or two overcards.
+    Prevents calling off chips with KQ on paired boards under time pressure.
+    """
+    if not hole_cards or len(hole_cards) < 2:
+        return False
+
+    # Preflop (no board) — always "have something" (any two cards can win preflop)
+    if not board or len(board) < 3:
+        return True
+
+    rank_map = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8,
+                "9": 9, "T": 10, "J": 11, "Q": 12, "K": 13, "A": 14}
+
+    hole_ranks = []
+    hole_suits = []
+    for c in hole_cards:
+        r = c[:-1] if len(c) > 1 else c
+        hole_ranks.append(rank_map.get(r, 0))
+        hole_suits.append(c[-1])
+
+    board_ranks = []
+    board_suits = []
+    for c in board:
+        r = c[:-1] if len(c) > 1 else c
+        board_ranks.append(rank_map.get(r, 0))
+        board_suits.append(c[-1])
+
+    # Check for pair: hole card matches board card
+    for hr in hole_ranks:
+        if hr in board_ranks:
+            return True  # At least one pair
+
+    # Check for pocket pair
+    if hole_ranks[0] == hole_ranks[1]:
+        return True
+
+    # Check for flush draw (2 hole + 2+ board of same suit)
+    for suit in hole_suits:
+        suit_count = sum(1 for bs in board_suits if bs == suit)
+        if suit_count >= 2:
+            return True  # Flush draw
+
+    # Check for straight draw — our hole cards must participate
+    # AND we must not be on the river (draws are dead on river)
+    if street != "river":
+        all_cards = sorted(set(hole_ranks + board_ranks))
+        for window_start in range(len(all_cards) - 2):
+            window = all_cards[window_start:window_start + 5]
+            if len(window) < 3:
+                continue
+            span = window[-1] - window[0]
+            if span <= 4:  # 3+ cards within a 5-rank span = straight possible
+                # At least one of our hole cards must be in this window
+                if any(hr in window for hr in hole_ranks):
+                    return True
+
+    # Two overcards (both hole cards higher than all board cards)
+    # BUT: if board is paired, overcards are weaker (board-pair trap)
+    max_board = max(board_ranks) if board_ranks else 0
+    if hole_ranks[0] > max_board and hole_ranks[1] > max_board:
+        # V21: Don't count overcards as "having something" on paired boards
+        # — our overcard is just a kicker, not a real draw
+        if not _is_board_paired_trap(hole_cards, board):
+            return True  # Two overcards — has equity on unpaired board
+
+    return False  # No pair, no draw, no overcards — pure trash
+
+
+def _is_board_paired_trap(hole_cards: list, board: list) -> bool:
+    """V21: Detect if our apparent "made hand" is actually a board-pair trap.
+
+    Returns True when:
+    - Board has a pair (two+ cards of same rank)
+    - Our hole cards do NOT contain the paired rank
+    - Our "hand" is just playing the board pair + kicker
+
+    Example: KQ on 7-T-7-9-T → we have "two pair" TT77K, but it's entirely
+    from the board. Anyone with A, T, 7, or pocket pair beats us.
+    This should be classified much weaker than a normal two pair.
+    """
+    if not board or len(board) < 3:
+        return False
+
+    rank_map = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8,
+                "9": 9, "T": 10, "J": 11, "Q": 12, "K": 13, "A": 14}
+
+    # Count board ranks
+    from collections import Counter
+    board_rank_counts = Counter()
+    for c in board:
+        r = c[:-1] if len(c) > 1 else c
+        board_rank_counts[rank_map.get(r, 0)] += 1
+
+    # Find paired ranks on board
+    paired_ranks = {r for r, count in board_rank_counts.items() if count >= 2}
+    if not paired_ranks:
+        return False
+
+    # Get our hole card ranks
+    hole_ranks = set()
+    for c in hole_cards:
+        r = c[:-1] if len(c) > 1 else c
+        hole_ranks.add(rank_map.get(r, 0))
+
+    # If we DON'T hold any of the paired ranks, our "pair" is from the board
+    if not hole_ranks & paired_ranks:
+        return True
+
+    return False
+
+
+# ---------------------------------------------------------------------------
 # Quick fallback under deadline pressure
 # ---------------------------------------------------------------------------
 
@@ -518,21 +690,19 @@ def _quick_fallback(
                 return Decision(action="fold", confidence=0.6,
                                 reasoning="deadline fallback: fold (insufficient equity)")
 
-    # No equity info — basic safe decision
+    # No equity info — let the Arena timeout handle it (V22).
+    # The old code ran a crude 30-sim MC that made bad calls under deadline pressure.
+    # The Arena's timeout default (fold to bet, check when checked to) is strictly
+    # safer: a timeout fold costs 0 chips. A crude-MC "call" with wrong equity costs chips.
+    # This path almost never fires (pipeline finishes in time), and when it does fire
+    # (API latency spikes, process restarts), letting the Arena fold us is the safe play.
     if to_call == 0:
         if "check" in allowed_lower:
-            return Decision(action="check", confidence=0.4,
-                            reasoning="deadline fallback: check (no equity)")
-    else:
-        my_stack = float(table_state.get("my_stack", 1000))
-        bb = float(table_state.get("bb", 10))
-        # Call if it's cheap (< 5% of stack or < 2 BB)
-        if "call" in allowed_lower and (to_call < my_stack * 0.05 or to_call < bb * 2):
-            return Decision(action="call", amount=int(to_call), confidence=0.4,
-                            reasoning="deadline fallback: call (cheap)")
-        if "fold" in allowed_lower:
-            return Decision(action="fold", confidence=0.5,
-                            reasoning="deadline fallback: fold")
+            return Decision(action="check", confidence=0.3,
+                            reasoning="deadline: check (no equity data, safe default)")
+    if "fold" in allowed_lower:
+        return Decision(action="fold", confidence=0.5,
+                        reasoning="deadline: fold (no equity data, safer than blind call)")
 
     # Ultimate fallback
     if "check" in allowed_lower:
@@ -707,7 +877,8 @@ def _stage_spr(ctx: PipelineContext, my_stack: float, pot: float) -> None:
     ctx.commitment = spr_commitment_threshold(ctx.spr, ctx.hand_score, profile=ctx._profile)
 
 
-def _stage_relative_strength(ctx: PipelineContext, num_players: int) -> None:
+def _stage_relative_strength(ctx: PipelineContext, num_players: int,
+                             hole_cards: list = None, board: list = None) -> None:
     """Stage 5: Determine relative hand strength.
 
     Uses hand_tier (which accounts for draws and board context) as the
@@ -776,6 +947,21 @@ def _stage_relative_strength(ctx: PipelineContext, num_players: int) -> None:
     air_to_weak_threshold = p.get("equity.air_to_weak_threshold", 0.40) if p else 0.40
     if equity >= air_to_weak_threshold and base_strength == RelativeStrength.AIR:
         base_strength = RelativeStrength.WEAK
+
+    # V21 (Jun 21): Board-paired trap detection
+    # When the board has a pair and our hole cards don't contain the paired rank,
+    # our apparent "made hand" (two pair, etc.) is actually just playing the board.
+    # Example: KQ on 7-T-7-9-T → "two pair" TT77K, but anyone with Ax/Tx/7x beats us.
+    # Downgrade strength by one tier to reflect reverse implied odds.
+    if _is_board_paired_trap(hole_cards, board):
+        if base_strength.value > RelativeStrength.WEAK.value:
+            old = base_strength
+            base_strength = RelativeStrength(base_strength.value - 1)
+            logger.debug(
+                "V21: Board-paired trap detected — downgrading %s → %s "
+                "(board pair without our hole card)",
+                old.name, base_strength.name,
+            )
 
     ctx.relative_strength = base_strength
 
@@ -1354,6 +1540,32 @@ def _action_facing_bet(
                             return ("raise", 0, 0.50,
                                     "V20: Bluff-raise weak hand facing bet (PVP fold equity + blocker)")
 
+            # V26: Controlled bluff-policy gates. These add narrowly bounded
+            # bluff attempts even when the global bluff trigger missed, but only
+            # in low-risk facing-bet spots and with the same tournament profile.
+            if num_players <= 2 and _can_bet(allowed_actions):
+                if has_strong_draw or has_combo_draw:
+                    if _bluff_policy_gate_triggered(ctx, "weak_draw_facing_bet_freq", pot, to_call, street):
+                        logger.info("V26: POLICY SEMI-BLUFF RAISE (WEAK+draw, facing bet) spr=%.1f", ctx.spr)
+                        return ("raise", 0, 0.58,
+                                "V26: policy-gated semi-bluff raise with weak hand + draw facing bet")
+                elif street in ("flop", "turn") and equity >= 0.22:
+                    if _bluff_policy_gate_triggered(ctx, "weak_blocker_flop_freq", pot, to_call, street):
+                        logger.info("V26: POLICY BLUFF RAISE (WEAK blocker, facing bet) spr=%.1f", ctx.spr)
+                        return ("raise", 0, 0.48,
+                                "V26: policy-gated bluff-raise weak hand facing bet")
+
+            # V22: Hard raw-pot-odds gate for PVP WEAK calls.
+            # Root cause tbl 7145: implied-odds/balance logic called with equity
+            # below the actual price, bloating the pot into a catastrophic loss.
+            # Semibluff raises above may still use fold equity; calls may not.
+            raw_eq_needed = ctx.equity_needed or eq_needed
+            if to_call > 0 and raw_eq_needed > 0 and equity < raw_eq_needed:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.70,
+                            f"V22: Fold weak hand below raw pot odds "
+                            f"(EHS {equity:.2f} < needed {raw_eq_needed:.2f})")
+
             # River: fold only to big bets (small bets = showdown value)
             if street == "river":
                 if to_call > 0:
@@ -1513,6 +1725,22 @@ def _action_facing_bet(
                                         ctx.spr, _bet_frac_fb)
                             return ("raise", 0, 0.55,
                                     "V20: Semi-bluff raise with air + draw facing bet (PVP fold equity)")
+
+            if num_players <= 2 and _can_bet(allowed_actions) and (has_strong_draw or has_combo_draw):
+                if _bluff_policy_gate_triggered(ctx, "air_draw_facing_bet_freq", pot, to_call, street):
+                    logger.info("V26: POLICY SEMI-BLUFF RAISE (AIR+draw, facing bet) spr=%.1f", ctx.spr)
+                    return ("raise", 0, 0.52,
+                            "V26: policy-gated semi-bluff raise with air + draw facing bet")
+
+            # V22: Hard raw-pot-odds gate for PVP AIR calls.
+            # No implied-odds/balance override when the immediate call is priced
+            # below raw pot odds. This specifically blocks the tbl 7145 As4s leak.
+            raw_eq_needed = ctx.equity_needed or eq_needed
+            if to_call > 0 and raw_eq_needed > 0 and equity < raw_eq_needed:
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.85,
+                            f"V22: Fold air below raw pot odds "
+                            f"(EHS {equity:.2f} < needed {raw_eq_needed:.2f})")
 
             # River: fold air facing any bet (draws dead)
             if street == "river":
@@ -1989,7 +2217,10 @@ def _bluff_probability(street: str, num_players: int, is_wet: bool,
     Returns:
         Bluff probability in [0.05, 1.0] range (floor at 5%).
     """
-    BLUFF_FLOOR = 0.05  # T3: Minimum 5% bluff — never go to zero
+    # V22: no universal bluff floor. Multiway, wet boards, and river air spots
+    # are exactly where the prior 5% floor leaks chips; keep the floor only for
+    # heads-up dry flop/turn spots where fold equity can exist.
+    BLUFF_FLOOR = 0.05
 
     if profile is not None:
         heads_up = num_players <= 2
@@ -1997,16 +2228,20 @@ def _bluff_probability(street: str, num_players: int, is_wet: bool,
             heads_up=heads_up, is_wet=is_wet,
             is_river=(street == "river"),
         )
-        # Multiway: zero bluffing — no fold equity
-        if num_players >= 3:
-            return max(BLUFF_FLOOR, 0.00)
+        # Multiway or wet: zero bluffing — no reliable fold equity.
+        if num_players >= 3 or is_wet:
+            return 0.00
 
         # T3: Apply opponent-type bluff modifier
         if opponent_type is not None:
             opp_mod = _get_opponent_bluff_modifier(opponent_type, profile)
             prob += opp_mod
 
-        # T3: Enforce bluff floor of 5%
+        # River: no bluff floor; river air has no cards to improve.
+        if street == "river":
+            return min(1.0, max(0.0, prob))
+
+        # T3: Enforce bluff floor only on heads-up dry flop/turn spots.
         return max(BLUFF_FLOOR, min(1.0, prob))
 
     # Fallback heuristic (station-adjusted, near-zero)
@@ -2014,9 +2249,11 @@ def _bluff_probability(street: str, num_players: int, is_wet: bool,
     street_mult = {"flop": 1.5, "turn": 0.8, "river": 0.2}
     base *= street_mult.get(street, 1.0)
     if num_players >= 3:
-        return max(BLUFF_FLOOR, 0.00)
+        return 0.00
     if is_wet:
-        return max(BLUFF_FLOOR, 0.00)
+        return 0.00
+    if street == "river":
+        return min(1.0, max(0.0, base))
     return max(BLUFF_FLOOR, min(1.0, base))
 
 
