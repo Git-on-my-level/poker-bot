@@ -84,20 +84,31 @@ def get_pid(comp_id: str) -> int | None:
 
 def find_bot_process(comp_id: str) -> int | None:
     """Find a running python src.main process for this competition.
-    Only matches python interpreters, not bash wrappers or terminal infra."""
+
+    Only match the actual Python interpreter process.  The detached launcher is
+    a `bash -c ... nohup python ... &` wrapper whose command line contains the
+    same competition id and `src.main`; matching by substring can persist the
+    wrapper PID instead of the bot PID and hide a dead bot later.
+    """
     try:
         result = subprocess.run(
-            ["ps", "aux"], capture_output=True, text=True, timeout=5
+            ["ps", "-eo", "pid=,comm=,args="], capture_output=True, text=True, timeout=5
         )
         for line in result.stdout.splitlines():
-            if comp_id in line and "src.main" in line and "python" in line.lower():
-                # Skip grep/pgrep/ps commands themselves
-                if "grep" in line or "pgrep" in line or " bot_supervisor" in line:
-                    continue
-                parts = line.split()
-                pid = int(parts[1])
-                if pid > 1:
-                    return pid
+            parts = line.strip().split(maxsplit=2)
+            if len(parts) < 3:
+                continue
+            pid_text, command, args = parts
+            command_lower = command.lower()
+            if "python" not in command_lower:
+                continue
+            if comp_id not in args or "src.main" not in args:
+                continue
+            if " bot_supervisor" in args:
+                continue
+            pid = int(pid_text)
+            if pid > 1:
+                return pid
         return None
     except Exception:
         return None
@@ -358,23 +369,27 @@ def start_bot(comp_id: str, comp_name: str) -> tuple[bool, int | None]:
         "--strategy-profile", PROFILE,
     ]
 
-    # Use nohup via shell for robust detachment. Must redirect ALL stdio
-    # (stdin/stdout/stderr) so subprocess.run doesn't block on inherited pipes.
-    import shlex
-    cmd_str = " ".join(shlex.quote(str(c)) for c in cmd)
-    full_cmd = (
-        f"cd {shlex.quote(str(PROJECT_ROOT))} && "
-        f"source .venv/bin/activate && "
-        f"nohup {cmd_str} > {shlex.quote(str(lf))} 2>&1 < /dev/null &"
-    )
-    subprocess.run(["bash", "-c", full_cmd], timeout=10,
-                   stdin=subprocess.DEVNULL,
-                   stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL)
+    # Start the Python bot directly in its own session.  The old `bash -c
+    # nohup ... &` wrapper left a long-lived bash parent whose command line
+    # looked like the bot and polluted PID tracking.
+    with open(lf, "w") as log_fh:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(PROJECT_ROOT),
+            stdin=subprocess.DEVNULL,
+            stdout=log_fh,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            close_fds=True,
+        )
 
     time.sleep(4)  # let it initialize
 
-    # Find the actual PID via pgrep (more reliable than $!)
+    if proc.poll() is None:
+        pid_file_for(comp_id).write_text(str(proc.pid))
+        return True, proc.pid
+
+    # Fallback for unusual launcher behavior; should normally be unnecessary.
     pid = find_bot_process(comp_id)
     if pid:
         pid_file_for(comp_id).write_text(str(pid))
