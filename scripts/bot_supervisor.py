@@ -172,6 +172,36 @@ def _save_loss_state(state: dict) -> None:
         pass
 
 
+def _bust_already_alerted(comp_id: str) -> bool:
+    """Return whether this persistent bust state has already been surfaced."""
+    state = _load_loss_state()
+    return bool(state.get("busted_alerts", {}).get(comp_id))
+
+
+def _mark_bust_alerted(comp_id: str) -> None:
+    state = _load_loss_state()
+    state.setdefault("busted_alerts", {})[comp_id] = int(time.time())
+    _save_loss_state(state)
+
+
+def _clear_bust_alert(comp_id: str) -> None:
+    state = _load_loss_state()
+    busted = state.get("busted_alerts")
+    if isinstance(busted, dict) and comp_id in busted:
+        busted.pop(comp_id, None)
+        _save_loss_state(state)
+
+
+def _material_loss_threshold(prev_stack: float) -> float:
+    """Alert only for losses material to the current bankroll.
+
+    The old fixed >50-chip threshold was calibrated to a 1k starting stack and
+    false-alarmed at 16k+ chips. Use 5% of current stack, with 50 chips as a
+    floor for early-season stacks.
+    """
+    return max(50.0, float(prev_stack or 0) * 0.05)
+
+
 def check_large_hand_losses(comp_id: str, client) -> list[str]:
     """V21: Detect single hands where we lost >15% of our stack.
     
@@ -239,8 +269,10 @@ def check_large_hand_losses(comp_id: str, client) -> list[str]:
             chip_delta = stack - prev_stack
         prev_stack = stack
         
-        # Only alert on significant losses (>50 chips, ~5% of starting stack)
-        if chip_delta < -50:
+        # Only alert on significant losses: at least 5% of the current stack
+        # (with a 50-chip floor near the 1k starting stack).
+        prior_stack = prev_stack - chip_delta
+        if chip_delta < -_material_loss_threshold(prior_stack):
             # Check if it was a board-paired trap
             is_trap = False
             if board and len(board) >= 3:
@@ -403,10 +435,12 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
             # already busted. Do not spawn a zombie process that immediately
             # loops; surface this as a rebuy/manual-review state instead.
             if score is not None and score <= 0 and hands > 10:
-                alerts.append(
-                    f"💀 BUSTED: {cname} — {score} chips after {hands} hands; "
-                    "not auto-restarting without rebuy"
-                )
+                if not _bust_already_alerted(cid):
+                    alerts.append(
+                        f"💀 BUSTED: {cname} — {score} chips after {hands} hands; "
+                        "not auto-restarting without rebuy"
+                    )
+                    _mark_bust_alerted(cid)
                 continue
             if do_heal:
                 ok, pid = start_bot(cid, cname)
@@ -433,9 +467,13 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
         # ── Check 3: Bust detection ──
         # For PVP competitions, totalScore = chip count. 0 chips + hands played = bust.
         if score is not None and score <= 0 and hands > 10:
-            alerts.append(
-                f"💀 BUSTED: {cname} — {score} chips after {hands} hands"
-            )
+            if not _bust_already_alerted(cid):
+                alerts.append(
+                    f"💀 BUSTED: {cname} — {score} chips after {hands} hands"
+                )
+                _mark_bust_alerted(cid)
+        else:
+            _clear_bust_alert(cid)
 
         # ── Check 4: Large single-hand loss detection (V21) ──
         # Catches the CLASS of bugs: bot hemorrhaging chips from bad decisions.
