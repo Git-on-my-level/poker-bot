@@ -13,14 +13,30 @@ venv/
 .arena-credentials
 .arena-credentials.*
 
-# Arena runtime state
+# Arena/runtime state
 .arena-poker-state*
 .arena-panel-profile.json
 .rebuy_sentinel
+/*.pid
+/.last_*_pid
+/.iteration-*.json
+/.iteration-*.jsonl
+/.parallel-*.json
+/.resource-*.json
+/.resource-*.jsonl
+/.profile-performance.json
+/.profile-selector-state.json
+/.pipeline-log.txt
+/.promotions.log
+/.playground-meta-analysis.json
+/.playground-tracking*
+/.pvp-improvements.jsonl
+/.meta-improvements.jsonl
 
 # Runtime / generated data
-data/pids/
+data/*.pid
 data/bot.pid
+data/pids/
 data/deploy.lock
 data/uptime.jsonl
 data/logs/

@@ -45,7 +45,7 @@ Expected healthy/deduped output is empty stdout and exit code `0`.
 
 ### 2. Runtime files are not source code
 
-Runtime logs, state, incident bundles, hand histories, and generated reports are ignored by git. Do not `git add -f` them unless the user explicitly asks for a durable evidence fixture.
+Runtime logs, state, pid files, incident bundles, hand histories, and generated reports are ignored by git. Do not `git add -f` them unless the user explicitly asks for a durable evidence fixture. If a pid file is still tracked, remove it from the index and keep the ignore rule broad enough for future competition-specific pid names.
 
 Important runtime locations:
 
