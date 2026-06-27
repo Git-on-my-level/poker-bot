@@ -209,28 +209,13 @@ DEFAULTS: Dict[str, Any] = {
         "cbet_size_modifier": 0.7,                 # overridden by YAML config
     },
 
-    "tournament_risk_overlay": {
+    "risk_overlay": {
         "enabled": True,
-        "contexts": [
-            {
-                "name": "tournament",
-                "competition_name_keywords": ["tournament"],
-                "min_stack_multiple": 6.0,
-                "max_risk_pct_big_stack": 0.20,
-                "max_facing_bb_big_stack": 25.0,
-                "premium_preflop_hands": ["AA", "KK"],
-                "allow_postflop_relative_strength": ["NUTS"],
-            },
-            {
-                "name": "playground",
-                "competition_name_keywords": ["playground"],
-                "min_stack_multiple": 1.0,
-                "max_risk_pct_big_stack": 0.20,
-                "max_facing_bb_big_stack": 25.0,
-                "premium_preflop_hands": ["AA", "KK"],
-                "allow_postflop_relative_strength": ["NUTS"],
-            },
-        ],
+        "min_stack_multiple": 1.0,
+        "max_risk_pct_big_stack": 0.20,
+        "max_facing_bb_big_stack": 25.0,
+        "premium_preflop_hands": ["AA", "KK"],
+        "allow_postflop_relative_strength": ["NUTS"],
     },
 
     "panel_exploits": {

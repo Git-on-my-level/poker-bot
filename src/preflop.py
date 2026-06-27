@@ -772,7 +772,7 @@ def preflop_decision(
         if stack_cat == "short":
             threebet_range = {h for h in threebet_range if sklansky_group(h) <= 3}
             call_range = {h for h in call_range if sklansky_group(h) <= 3}
-        elif stack_cat == "deep" and position in (Position.CO, Position.BTN, Position.BB):
+        elif (not is_pvp) and stack_cat == "deep" and position in (Position.CO, Position.BTN, Position.BB):
             # Deep stack: only widen from late positions
             if sklansky_group(hand) <= 6:
                 call_range = call_range | {hand}
@@ -782,6 +782,22 @@ def preflop_decision(
         # large. S3 busted with AKo facing 1086BB; S4 lost 6.5k with 99 facing
         # 3240BB. In these spots, only AA/KK continue; everything else folds.
         facing_amt = raise_size_bb or 3.0
+        if is_pvp and facing_amt >= 15.0 and hand not in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.86,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — PVP raise-war guard"),
+            )
+        if is_pvp and facing_amt >= 10.0 and group >= 5:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.82,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — dominated/speculative PVP guard"),
+            )
         if facing_amt >= 100.0 and hand not in {"AA", "KK"}:
             return PreflopDecision(
                 action=ActionType.FOLD,
@@ -879,8 +895,25 @@ def preflop_decision(
         if stack_cat == "short":
             fourbet_range = {h for h in fourbet_range if sklansky_group(h) <= 2}
             call_range = {h for h in call_range if sklansky_group(h) <= 2}
-        elif stack_cat == "deep":
+        elif (not is_pvp) and stack_cat == "deep":
             call_range = call_range | {h for h in {hand} if sklansky_group(hand) <= 5}
+
+        if is_pvp and facing_3bet_amt >= 15.0 and hand not in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.86,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_3bet_amt:.1f}BB 3bet — PVP raise-war guard"),
+            )
+        if is_pvp and facing_3bet_amt >= 10.0 and group >= 5:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.82,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_3bet_amt:.1f}BB 3bet — dominated/speculative PVP guard"),
+            )
 
         if hand in fourbet_range:
             facing = raise_size_bb or 9.0

@@ -447,8 +447,8 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "fold")
 
-    def test_tournament_overlay_blocks_high_stack_large_preflop_call(self):
-        state = _make_preflop_state(
+    def test_risk_overlay_blocks_high_stack_large_preflop_call_regardless_of_competition_label(self):
+        base = dict(
             hole_cards=["As", "Qs"],
             position="CO",
             num_players=4,
@@ -458,20 +458,23 @@ class TestDecisionEngine(unittest.TestCase):
             my_stack=8200,
             bb=10,
             initial_chips=1000,
-            competition_name="[Poker] Tournament S3",
             chip_state="active",
             total_chips=8200,
             allowed_actions=["fold", "call"],
         )
-        with patch.object(self.engine, "_route_decision", return_value=Decision(
-            action="call",
-            amount=1800,
-            confidence=0.82,
-            reasoning="call strong broadway before overlay",
-        )):
-            result = self.engine.decide(state)
 
-        self.assertEqual(result.action, "fold")
+        results = []
+        for competition_name in ("[Poker] Tournament S3", "[Poker] Playground S5"):
+            state = _make_preflop_state(**base, competition_name=competition_name)
+            with patch.object(self.engine, "_route_decision", return_value=Decision(
+                action="call",
+                amount=1800,
+                confidence=0.82,
+                reasoning="call strong broadway before overlay",
+            )):
+                results.append(self.engine.decide(state))
+
+        self.assertEqual([r.action for r in results], ["fold", "fold"])
 
     def test_tournament_overlay_uses_profile_risk_threshold(self):
         engine = DecisionEngine()
@@ -547,14 +550,69 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "call")
 
-    def test_tournament_overlay_applies_to_playground_when_profile_context_matches(self):
+    def test_risk_overlay_context_keywords_do_not_create_competition_specific_strategy(self):
         engine = DecisionEngine()
         engine._profile = {
             "tournament_risk_overlay": {
                 "enabled": True,
                 "contexts": [
                     {
+                        "name": "tournament",
+                        "competition_name_keywords": ["tournament"],
+                        "min_stack_multiple": 6.0,
+                        "max_risk_pct_big_stack": 0.20,
+                        "max_facing_bb_big_stack": 25.0,
+                        "premium_preflop_hands": ["AA", "KK"],
+                        "allow_postflop_relative_strength": ["NUTS"],
+                    },
+                    {
                         "name": "playground",
+                        "competition_name_keywords": ["playground"],
+                        "min_stack_multiple": 1.0,
+                        "max_risk_pct_big_stack": 0.20,
+                        "max_facing_bb_big_stack": 25.0,
+                        "premium_preflop_hands": ["AA", "KK"],
+                        "allow_postflop_relative_strength": ["NUTS"],
+                    },
+                ],
+            }
+        }
+        base = dict(
+            hole_cards=["Jh", "Ts"],
+            position="CO",
+            num_players=4,
+            pot=500,
+            current_bet=300,
+            to_call=300,
+            my_stack=16000,
+            bb=10,
+            initial_chips=10000,
+            chip_state="active",
+            total_chips=16000,
+            allowed_actions=["fold", "call"],
+        )
+
+        decisions = []
+        for competition_name in ("[Poker] Tournament S4", "[Poker] Playground S5"):
+            state = _make_preflop_state(**base, competition_name=competition_name)
+            with patch.object(engine, "_route_decision", return_value=Decision(
+                action="call",
+                amount=300,
+                confidence=0.70,
+                reasoning="call before shared overlay",
+            )):
+                decisions.append(engine.decide(state))
+
+        self.assertEqual([d.action for d in decisions], ["fold", "fold"])
+
+    def test_risk_overlay_does_not_use_competition_name_as_strategy_gate(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "contexts": [
+                    {
+                        "name": "legacy-playground-context",
                         "competition_name_keywords": ["playground"],
                         "min_stack_multiple": 1.0,
                         "max_risk_pct_big_stack": 0.20,
@@ -575,7 +633,7 @@ class TestDecisionEngine(unittest.TestCase):
             my_stack=16000,
             bb=10,
             initial_chips=10000,
-            competition_name="[Poker] Playground S4",
+            competition_name="[Poker] Tournament S4",
             chip_state="active",
             total_chips=16000,
             allowed_actions=["fold", "call"],
@@ -584,54 +642,11 @@ class TestDecisionEngine(unittest.TestCase):
             action="call",
             amount=300,
             confidence=0.70,
-            reasoning="playground call before overlay",
+            reasoning="call before shared overlay",
         )):
             result = engine.decide(state)
 
         self.assertEqual(result.action, "fold")
-
-    def test_tournament_overlay_ignores_unmatched_competition_context(self):
-        engine = DecisionEngine()
-        engine._profile = {
-            "tournament_risk_overlay": {
-                "enabled": True,
-                "contexts": [
-                    {
-                        "name": "playground",
-                        "competition_name_keywords": ["playground"],
-                        "min_stack_multiple": 1.0,
-                        "max_risk_pct_big_stack": 0.20,
-                        "max_facing_bb_big_stack": 25.0,
-                        "premium_preflop_hands": ["AA", "KK"],
-                        "allow_postflop_relative_strength": ["NUTS"],
-                    }
-                ],
-            }
-        }
-        state = _make_preflop_state(
-            hole_cards=["Jh", "Ts"],
-            position="CO",
-            num_players=4,
-            pot=500,
-            current_bet=300,
-            to_call=300,
-            my_stack=16000,
-            bb=10,
-            initial_chips=10000,
-            competition_name="[Poker] Eval S1",
-            chip_state="active",
-            total_chips=16000,
-            allowed_actions=["fold", "call"],
-        )
-        with patch.object(engine, "_route_decision", return_value=Decision(
-            action="call",
-            amount=300,
-            confidence=0.70,
-            reasoning="eval call before overlay",
-        )):
-            result = engine.decide(state)
-
-        self.assertEqual(result.action, "call")
 
     def test_tournament_overlay_preserves_low_risk_aggression(self):
         state = _make_preflop_state(

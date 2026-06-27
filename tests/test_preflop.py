@@ -24,6 +24,7 @@ from src.preflop import (
     get_range,
     SKLANSKY_GROUPS,
 )
+from src.strategy_profile import StrategyProfile
 
 
 # ===========================================================================
@@ -34,6 +35,10 @@ def _decide(hand: str, pos: Position, pot: PotState, bbs: float = 100.0,
             raise_bb: float | None = None, num_limpers: int = 0) -> PreflopDecision:
     """Shorthand using canonical hand notation."""
     return decide(hand, pos, pot, bbs, raise_bb, num_limpers)
+
+
+def _pvp_profile() -> StrategyProfile:
+    return StrategyProfile.load("strategy_profile_pvp_v4.yaml")
 
 
 # ===========================================================================
@@ -419,3 +424,124 @@ class TestWideVPIP:
             total_vpip += len(combined)
         avg_vpip = total_vpip / (6 * total) * 100
         assert 35.0 <= avg_vpip <= 45.0, f"Average VPIP {avg_vpip:.1f}% not in 35-45% range"
+
+
+
+# ===========================================================================
+# Tournament/PVP bankroll preservation regressions
+# ===========================================================================
+
+class TestPVPTournamentPreflopRiskGuards:
+    def test_pvp_deep_stack_does_not_add_dominated_suited_ace_vs_large_raise(self):
+        """Regression: Tournament S4 A2s called 13.5BB from CO and bled 160 chips."""
+        d = decide(
+            "A2s",
+            Position.CO,
+            PotState.FACING_RAISE,
+            big_blinds=133.7,
+            raise_size_bb=13.5,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.FOLD
+        assert "dominated" in d.reasoning or "PVP" in d.reasoning
+
+    def test_pvp_ako_does_not_fourbet_medium_raise_war(self):
+        """Regression: Tournament S4 AKo put 300 chips in, then folded to jam."""
+        d = decide(
+            "AKo",
+            Position.CO,
+            PotState.FACING_3BET,
+            big_blinds=158.7,
+            raise_size_bb=17.5,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.FOLD
+        assert "raise-war guard" in d.reasoning
+
+    def test_pvp_ako_still_threebets_normal_open(self):
+        d = decide(
+            "AKo",
+            Position.CO,
+            PotState.FACING_RAISE,
+            big_blinds=163.7,
+            raise_size_bb=3.0,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.RAISE
+
+
+class TestPvpRaiseWarSpeculativeGuards:
+    def test_pvp_btn_54s_folds_to_15bb_raise(self):
+        # Regression for Playground S5 table 11642: 54s called a 15BB raise
+        # in PVP and then bled chips with bottom pair/gutshot.
+        d = decide(
+            "54s",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=88.5,
+            raise_size_bb=15.0,
+            profile=_pvp_profile(),
+        )
+
+        assert d.action == ActionType.FOLD
+        assert "PVP raise-war guard" in d.reasoning
+
+    def test_pvp_btn_54s_folds_to_10bb_speculative_raise(self):
+        d = decide(
+            "54s",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=100.0,
+            raise_size_bb=10.0,
+            profile=_pvp_profile(),
+        )
+
+        assert d.action == ActionType.FOLD
+        assert "dominated/speculative PVP guard" in d.reasoning
+
+
+class TestDecisionEnginePreflopRaiseSize:
+    def test_preflop_raise_size_uses_to_call_when_current_bet_zero(self):
+        # Arena normalization can provide current_bet=0 with to_call carrying the
+        # real amount. Regression for speculative calls bypassing PVP raise-size
+        # guards when dict.get('current_bet', to_call) returned the explicit zero.
+        from src.decision_engine import DecisionEngine
+
+        engine = DecisionEngine(profile=_pvp_profile())
+        decision = engine._decide_preflop(
+            {
+                "street": "preflop",
+                "hole_cards": ["5h", "4h"],
+                "position": "BTN",
+                "current_bet": 0,
+                "to_call": 15,
+                "bb": 1,
+                "my_stack": 885,
+                "actions_this_street": [{"action": "raise"}],
+            },
+            opponent_id=None,
+        )
+
+        assert decision.action == "fold"
+        assert "15.0BB" in decision.reasoning
+
+    def test_preflop_raise_size_uses_larger_of_current_bet_and_to_call(self):
+        from src.decision_engine import DecisionEngine
+
+        engine = DecisionEngine(profile=_pvp_profile())
+        decision = engine._decide_preflop(
+            {
+                "street": "preflop",
+                "hole_cards": ["5h", "4h"],
+                "position": "BTN",
+                "current_bet": 15,
+                "to_call": 5,
+                "bb": 1,
+                "my_stack": 885,
+                "actions_this_street": [{"action": "raise"}],
+            },
+            opponent_id=None,
+        )
+
+        assert decision.action == "fold"
+        assert "15.0BB" in decision.reasoning

@@ -97,9 +97,10 @@ optimizer:
       no_bluff_if_spr_lt: 3.0
       no_bluff_if_facing_bet_frac_gt: 0.6
       no_river_pure_bluff: true
+      no_bluff_if_stack_multiple_ge: 6.0
     opportunity_gates:
       weak_draw_facing_bet_freq: 0.11
-      weak_blocker_flop_freq: 0.05
+      weak_blocker_flop_freq: 0.12
       air_draw_facing_bet_freq: 0.04
 panel_exploits:
   LAG:
@@ -208,11 +209,17 @@ postflop:
     value_thin_base: 0.45
     value_thin_scale: 0.13
   river_overbet_min_ehs: 0.64
+  realization:
+    air_no_draw_flop_cushion: 0.08
+    weak_no_draw_cushion: 0.12
+    multiway_weak_extra_cushion: 0.0
   shove_committed_min_equity: 0.51
   shove_draw_max_equity: 0.67
   shove_draw_min_equity: 0.4
   shove_strong_min_equity: 0.77
   showdown_value_min_ehs: 0.48
+  thin_value:
+    disable_weak_on_paired_river: true
   sizing:
     bluff:
     - 0.42

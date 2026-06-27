@@ -379,21 +379,8 @@ def _clamp_action(
 
 
 # ---------------------------------------------------------------------------
-# Tournament risk overlay
+# Shared risk overlay
 # ---------------------------------------------------------------------------
-
-def _competition_context_text(table_state: Dict[str, Any]) -> str:
-    """Competition metadata collapsed into a case-insensitive match string."""
-    parts = [
-        table_state.get("competition_name", ""),
-        table_state.get("arenaName", ""),
-        table_state.get("competition_type", ""),
-        table_state.get("mode", ""),
-        table_state.get("competition_id", ""),
-        table_state.get("competitionId", ""),
-    ]
-    return " ".join(str(p).lower() for p in parts if p)
-
 
 def _profile_section(profile: Optional[Any], section: str) -> Dict[str, Any]:
     """Read a top-level section from either StrategyProfile or a test dict."""
@@ -412,35 +399,49 @@ def _resolve_risk_overlay_config(
     table_state: Dict[str, Any],
     profile: Optional[Any],
 ) -> Optional[Dict[str, Any]]:
-    """Return the matching overlay config for this competition, or None.
+    """Return shared risk-overlay config independent of competition labels.
 
-    Backward compatible default: if no explicit contexts are configured, the
-    overlay applies only to competitions whose metadata contains "tournament".
-    With `contexts`, each context can target tournament/playground/eval/etc and
-    override thresholds independently.
+    Playground is the walk-forward test bed for the same strategy logic used in
+    tournament play.  Arena competition metadata may be logged and used for API
+    routing, but it must not select different strategy thresholds.  Older
+    profiles may still contain a ``contexts`` list that used
+    ``competition_name_keywords``; collapse those contexts into one conservative
+    shared config instead of matching on tournament/playground names.
     """
-    overlay_cfg = _profile_section(profile, "tournament_risk_overlay")
+    overlay_cfg = _profile_section(profile, "risk_overlay")
+    if not overlay_cfg:
+        # Backward-compatible read of old profile key; it is treated as the
+        # same shared strategy overlay, not a tournament-only mode switch.
+        overlay_cfg = _profile_section(profile, "tournament_risk_overlay")
     if overlay_cfg.get("enabled", True) is False:
         return None
 
-    ctx_text = _competition_context_text(table_state)
     contexts = overlay_cfg.get("contexts")
     if isinstance(contexts, list) and contexts:
-        for ctx in contexts:
-            if not isinstance(ctx, dict) or ctx.get("enabled", True) is False:
-                continue
-            keywords = ctx.get("competition_name_keywords", [])
-            if isinstance(keywords, str):
-                keywords = [keywords]
-            if any(str(k).lower() in ctx_text for k in keywords):
-                merged = dict(overlay_cfg)
-                merged.update(ctx)
-                merged.pop("contexts", None)
-                return merged
-        return None
+        enabled_contexts = [
+            ctx for ctx in contexts
+            if isinstance(ctx, dict) and ctx.get("enabled", True) is not False
+        ]
+        if not enabled_contexts:
+            return None
 
-    if "tournament" not in ctx_text:
-        return None
+        merged = dict(overlay_cfg)
+        merged.pop("contexts", None)
+        # Competition-specific keyword matching is intentionally ignored.  Use
+        # the strictest numeric thresholds so legacy profiles become one shared
+        # risk policy instead of a hidden mode fork.
+        for key in ("min_stack_multiple", "max_risk_pct_big_stack", "max_facing_bb_big_stack"):
+            vals = [float(ctx[key]) for ctx in enabled_contexts if key in ctx]
+            if vals:
+                merged[key] = min(vals)
+
+        for key in ("premium_preflop_hands", "allow_postflop_relative_strength"):
+            sets = [set(map(str, ctx[key])) for ctx in enabled_contexts if isinstance(ctx.get(key), list)]
+            if sets:
+                shared = set.intersection(*sets) if len(sets) > 1 else sets[0]
+                merged[key] = sorted(shared)
+        return merged
+
     return overlay_cfg
 
 
@@ -458,18 +459,17 @@ def _hole_notation_from_state(table_state: Dict[str, Any]) -> str:
     return r1 + r2 + ("s" if suited else "o")
 
 
-def _apply_tournament_risk_overlay(
+def _apply_risk_overlay(
     decision: Decision,
     table_state: Dict[str, Any],
     allowed_actions: List[str],
     profile: Optional[Any] = None,
 ) -> Decision:
-    """V24: preserve tournament alpha while preventing ruin-risk stack-offs.
+    """Preserve accumulated edge by capping large stack commitments.
 
-    The S3 run grew 1000 -> 8286 chips, then died when a single preflop raise-war
-    risked the whole stack. This overlay intentionally does NOT tighten ordinary
-    low-risk aggression; it only blocks large stack commitments in tournament
-    contexts when we have already accumulated a large stack.
+    This is shared strategy logic. It may use observable state (stack multiple,
+    risk %, facing size, hand class), but never Arena mode labels such as
+    Playground vs Tournament.
     """
     overlay_cfg = _resolve_risk_overlay_config(table_state, profile)
     if overlay_cfg is None:
@@ -521,7 +521,7 @@ def _apply_tournament_risk_overlay(
         return decision
 
     reason = (
-        f"tournament risk overlay: fold instead of {action}; "
+        f"risk overlay: fold instead of {action}; "
         f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} "
         f"facing_bb={facing_bb:.1f} players={num_players} hand={hand or '?'}"
     )
@@ -693,7 +693,7 @@ class DecisionEngine:
             decision = _fast_fallback(table_state, allowed_actions)
             decision = _clamp_action(decision, allowed_actions, table_state)
             decision = _validate_amount(decision, table_state)
-            decision = _apply_tournament_risk_overlay(decision, table_state, allowed_actions, self._profile)
+            decision = _apply_risk_overlay(decision, table_state, allowed_actions, self._profile)
             log_decision_from_decision(table_state, decision)
             return self._build_action_decision(decision, table_state)
 
@@ -711,8 +711,8 @@ class DecisionEngine:
         if decision.action.lower().replace("-", "_") in ("raise", "bet"):
             decision = self._apply_bet_sizing(decision, table_state)
 
-        # --- V24 tournament risk overlay: preserve alpha, cap ruin risk ---
-        decision = _apply_tournament_risk_overlay(decision, table_state, allowed_actions, self._profile)
+        # --- Shared risk overlay: preserve alpha, cap large stack commitments ---
+        decision = _apply_risk_overlay(decision, table_state, allowed_actions, self._profile)
 
         log_decision_from_decision(table_state, decision)
         return self._build_action_decision(decision, table_state)
@@ -761,10 +761,14 @@ class DecisionEngine:
                             table_state.get("stack", 1000)))
             big_blinds = my_stack / bb if bb > 0 else 100.0
 
-            # Calculate raise size we're facing
-            current_bet = float(table_state.get("current_bet",
-                            table_state.get("to_call", 0)))
-            raise_size_bb = (current_bet / bb) if bb > 0 and current_bet > 0 else None
+            # Calculate raise size we're facing. Arena-normalized states can
+            # carry an explicit current_bet=0 while to_call contains the real
+            # amount we must add; use the larger observed pressure so PVP
+            # raise-war/speculative guards do not get bypassed by a zero field.
+            current_bet = float(table_state.get("current_bet", 0) or 0)
+            to_call_amt = float(table_state.get("to_call", 0) or 0)
+            facing_amount = max(current_bet, to_call_amt)
+            raise_size_bb = (facing_amount / bb) if bb > 0 and facing_amount > 0 else None
 
             # Count limp callers
             num_limpers = table_state.get("num_limpers", 0)
@@ -992,14 +996,36 @@ class DecisionEngine:
                 jf_decision.jam_threshold, jf_decision.action,
                 jf_decision.reason,
             )
+
+            # Preserve absolute-monster metadata through the low-SPR shortcut so
+            # the shared risk overlay does not misclassify quads/straight flushes
+            # as unknown-strength all-ins. This is still observable-state logic,
+            # independent of Playground/Tournament labels.
+            rel_strength = None
+            hand_tier = None
+            try:
+                from src.hand_eval import HandEvaluator, RankCategory
+                hole_cards = table_state.get("hole_cards", [])
+                board = table_state.get("board", [])
+                hand_result = HandEvaluator().evaluate(hole_cards, board)
+                hand_tier = getattr(getattr(hand_result, "tier", None), "name", None)
+                if getattr(hand_result, "rank_category", None) in (
+                    RankCategory.STRAIGHT_FLUSH,
+                    RankCategory.QUADS,
+                ):
+                    rel_strength = "NUTS"
+            except Exception:
+                rel_strength = None
+                hand_tier = None
+
             return Decision(
                 action=jf_decision.action,
                 amount=jf_decision.amount,
                 confidence=jf_decision.confidence,
                 reasoning=jf_decision.reason,
                 hand_equity=round(jf_decision.effective_ehs, 4) if hasattr(jf_decision, 'effective_ehs') else None,
-                hand_tier=None,  # jam_fold doesn't compute tier
-                relative_strength=None,  # jam_fold doesn't classify strength
+                hand_tier=hand_tier,
+                relative_strength=rel_strength,
                 spr=round(jf_decision.spr, 2) if hasattr(jf_decision, 'spr') else None,
             )
         except RecursionError as e:
@@ -1073,10 +1099,9 @@ class DecisionEngine:
         we're facing an unopened pot, limpers, a raise, or a 3bet.
         """
         from src import preflop as preflop_mod  # lazy import
-        current_bet = float(table_state.get("current_bet",
-                        table_state.get("to_call", 0)))
-        to_call = float(table_state.get("to_call",
-                    table_state.get("current_bet", 0)))
+        current_bet = float(table_state.get("current_bet", 0) or 0)
+        raw_to_call = table_state.get("to_call", None)
+        to_call = float(current_bet if raw_to_call is None else (raw_to_call or 0))
         our_current_bet = float(table_state.get("our_current_bet", 0))
         bb = float(table_state.get("bb", 10))
 

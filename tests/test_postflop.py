@@ -40,6 +40,10 @@ from src.postflop import (
     _stage_relative_strength,
     _validate_action,
     _action_facing_bet,
+    _action_checked_to,
+    _compute_strategy_flags,
+    _equity_realization_cushion,
+    _thin_value_allowed,
 )
 from src.hand_eval import HandTier, RankCategory
 from src.board_texture import Wetness
@@ -144,6 +148,222 @@ class TestPvpPotOddsGate:
         assert action == "fold"
         assert amount == 0
         assert "raw pot odds" in reasoning
+
+    def test_pvp_weak_multiway_flop_no_draw_needs_realization_cushion(self):
+        # Regression for Tournament S4 tbl 1907: KcJc floated a six-way A94r
+        # flop for 36 into 91 with ~38% modeled equity, but no real draw. Raw
+        # pot odds alone were too optimistic for weak/no-draw multiway PVP pots.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.3833,
+            raw_needed=36 / (91 + 36),
+            adjusted_needed=0.20,
+            draws={},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=91,
+            to_call=36,
+            my_stack=1141,
+            num_players=6,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=72,
+            max_raise=1141,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "realization cushion" in reasoning
+
+    def test_pvp_weak_flop_real_draw_still_can_continue(self):
+        # The realization cushion should not kill legitimate robust-draw continues.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.3833,
+            raw_needed=36 / (91 + 36),
+            adjusted_needed=0.20,
+            draws={"flush_draw": True},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=91,
+            to_call=36,
+            my_stack=1141,
+            num_players=6,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=72,
+            max_raise=1141,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 36
+        assert "implied odds" in reasoning
+
+    def test_pvp_air_flop_no_draw_needs_realization_cushion(self):
+        # Regression shape for Tournament S4 tbl 3150: naked broadway air called
+        # a moderate flop bet with only a razor-thin raw-pot-odds edge.  In PVP,
+        # no-draw air under-realizes too much to justify the float.
+        ctx = self._ctx(
+            RelativeStrength.AIR,
+            equity=0.28,
+            raw_needed=32 / (87 + 32),
+            adjusted_needed=0.20,
+            draws={},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=87,
+            to_call=32,
+            my_stack=2000,
+            num_players=2,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=64,
+            max_raise=2000,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "no-draw air flop float" in reasoning
+        assert "realization cushion" in reasoning
+
+    def test_realization_cushion_is_policy_not_card_specific(self):
+        weak = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.39,
+            raw_needed=0.30,
+            adjusted_needed=0.20,
+            draws={},
+        )
+        assert _equity_realization_cushion(weak, "flop", pot=100, to_call=40, num_players=6) == 0.12
+
+        air = self._ctx(
+            RelativeStrength.AIR,
+            equity=0.28,
+            raw_needed=0.27,
+            adjusted_needed=0.20,
+            draws={},
+        )
+        assert _equity_realization_cushion(air, "flop", pot=87, to_call=32, num_players=2) == 0.08
+
+        draw = self._ctx(
+            RelativeStrength.AIR,
+            equity=0.28,
+            raw_needed=0.27,
+            adjusted_needed=0.20,
+            draws={"flush_draw": True},
+        )
+        assert _equity_realization_cushion(draw, "flop", pot=87, to_call=32, num_players=2) == 0.0
+
+    def test_pvp_air_flop_real_draw_still_can_continue(self):
+        # Do not convert the air guard into a blanket no-float rule: real draws
+        # can continue through the existing implied-odds path.
+        ctx = self._ctx(
+            RelativeStrength.AIR,
+            equity=0.28,
+            raw_needed=32 / (87 + 32),
+            adjusted_needed=0.20,
+            draws={"straight_draw": True},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=87,
+            to_call=32,
+            my_stack=2000,
+            num_players=2,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=64,
+            max_raise=2000,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 32
+        assert "draw + air" in reasoning
+
+    def test_paired_river_weak_showdown_value_checks_back(self):
+        # Paired rivers should realize weak showdown cheaply instead of reopening
+        # action: even decent modeled equity can be a bluff-catcher with reverse
+        # implied odds once trips/boats and better kickers can raise.
+        ctx = PipelineContext()
+        ctx.relative_strength = RelativeStrength.WEAK
+        ctx.hand_equity = 0.48
+        ctx.rank_category = RankCategory.PAIR
+        ctx.board_texture = SimpleNamespace(
+            wetness=Wetness.DRY,
+            paired=True,
+            has_flush_draw=False,
+            has_straight_draw=False,
+        )
+
+        _compute_strategy_flags(
+            ctx=ctx,
+            pot=110,
+            to_call=0,
+            my_stack=2061,
+            num_players=2,
+            street="river",
+            is_preflop_raiser=True,
+            position_str="BTN",
+        )
+
+        assert ctx.should_showdown_value is False
+        assert _thin_value_allowed(ctx, street="river", num_players=2, is_dry=True) is False
+        action, amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=110,
+            my_stack=2061,
+            num_players=2,
+            street="river",
+            allowed_actions=["check", "raise"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=True,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=2061,
+            bb=10,
+        )
+
+        assert action == "check"
+        assert amount == 0
+        assert "Check weak hand" in reasoning
 
 
 class TestBluffPolicyOpportunityGates:
@@ -496,6 +716,24 @@ class TestSpot9_ValueBetTopPairRiverCheckedTo:
         assert d.action == "raise"  # value bet
         assert d.amount > 0
 
+    def test_checks_weak_showdown_on_paired_river(self):
+        # Weak pair plus a board pair is a bluff-catcher, not a thin value bet:
+        # betting reopens action and invites raises from trips/boats/better pairs.
+        with patch("src.postflop.random.random", return_value=0.99):
+            d = _decide(
+                hole=["9h", "8h"],
+                board=["6c", "Qd", "9s", "As", "6h"],
+                pot=120,
+                bet=0,
+                street="river",
+                pos="BTN",
+                nplayers=2,
+                pfr=True,
+                allowed=["check", "raise"],
+            )
+        assert d.action == "check"
+        assert "Showdown value bet" not in d.reasoning
+
 
 class TestSpot10_NoBluffMultiwayWet:
     """Don't bluff into multiple opponents on wet boards."""
@@ -722,3 +960,69 @@ class TestOOPvsIP:
         # Both should produce valid decisions
         assert ip.action in ("fold", "check", "call", "raise", "all_in")
         assert oop.action in ("fold", "check", "call", "raise", "all_in")
+
+
+class TestFlushCompletedTrap:
+    def _relative_strength_for_flush_board(self, hole, board, equity=0.314):
+        ctx = PipelineContext()
+        ctx.hand_score = 0.0
+        ctx.hand_equity = equity
+        ctx.hand_tier = HandTier.MARGINAL
+        ctx.draws = {"flush_draw": False, "straight_draw": False, "combo_draw": False}
+        ctx._profile = SimpleNamespace(pvp_mode=True, version="pvp-test", get=lambda _p, d=None: d)
+        _stage_relative_strength(ctx, num_players=2, hole_cards=hole, board=board)
+        return ctx.relative_strength
+
+    def test_no_spade_two_pair_downgrades_on_four_spade_board(self):
+        # Regression for Playground S5 table 6959: JdQc on AsQsJs3sTd
+        # was value-raised for -259 chips despite no spade on a 4-spade board.
+        assert self._relative_strength_for_flush_board(
+            ["Jd", "Qc"],
+            ["As", "Qs", "Js", "3s", "Td"],
+        ) == RelativeStrength.WEAK
+
+    def test_flush_blocker_keeps_medium_strength_on_completed_flush_board(self):
+        assert self._relative_strength_for_flush_board(
+            ["Jd", "2s"],
+            ["As", "Qs", "Js", "3s", "Td"],
+        ) == RelativeStrength.MEDIUM
+
+    def test_no_spade_made_hand_downgrades_on_turn_flush_completion(self):
+        assert self._relative_strength_for_flush_board(
+            ["Jd", "Qc"],
+            ["As", "Qs", "Js", "3s"],
+            equity=0.4667,
+        ) == RelativeStrength.WEAK
+
+    def test_flush_completed_trap_checks_river_instead_of_value_raising(self):
+        ctx = PipelineContext()
+        ctx.relative_strength = RelativeStrength.WEAK
+        ctx.hand_equity = 0.314
+        ctx.rank_category = RankCategory.TWO_PAIR
+        ctx.draws = {"flush_draw": False, "straight_draw": False, "combo_draw": False}
+        ctx.should_showdown_value = False
+        ctx.scare_card_bluff = False
+        ctx.bluff_triggered = False
+        ctx._profile = SimpleNamespace(pvp_mode=True, version="pvp-test", get=lambda _p, d=None: d)
+
+        action, amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=95,
+            my_stack=988,
+            num_players=2,
+            street="river",
+            allowed_actions=["check", "raise"],
+            is_ip=True,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=988,
+            bb=10,
+        )
+
+        assert action == "check"
+        assert amount == 0
+        assert "Value bet" not in reasoning

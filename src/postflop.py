@@ -40,6 +40,7 @@ import random
 import time
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any, Dict
 from src.hand_eval import HandEvaluator, HandTier, RankCategory
 from src.pot_odds import (
     calculate_pot_odds,
@@ -213,6 +214,69 @@ def _profile_get(profile, path: str, default=None):
                 return default
         return cur
     return default
+
+
+def _has_robust_draw(draws: Dict[str, Any]) -> bool:
+    """True for draws that can realize equity beyond raw overcards/backdoors.
+
+    This is intentionally a strategy concept, not an incident-specific guard:
+    robust draws can continue through implied-odds paths, while naked AIR/WEAK
+    hands need an equity-realization cushion before calling.
+    """
+    return bool(
+        draws.get("flush_draw", False)
+        or draws.get("straight_draw", False)
+        or draws.get("oesd", False)
+        or draws.get("open_ended", False)
+        or draws.get("combo_draw", False)
+    )
+
+
+def _equity_realization_cushion(ctx: PipelineContext, street: str, pot: float, to_call: float, num_players: int) -> float:
+    """Additional equity needed above raw pot odds for under-realizing calls.
+
+    General PVP policy:
+    - AIR/WEAK no-draw flop/turn calls under-realize raw equity.
+    - Robust draws are exempt because their equity realizes better and can win
+      large future pots.
+    - Multiway weak-hand floats can add extra protection via profile config.
+
+    Returns an additive equity cushion (e.g. 0.08 means raw_odds + 8pp).
+    """
+    if street not in ("flop", "turn") or to_call <= 0 or pot <= 0:
+        return 0.0
+    if _has_robust_draw(ctx.draws):
+        return 0.0
+
+    bet_frac = to_call / pot
+    profile = ctx._profile
+    strength = ctx.relative_strength
+    if strength == RelativeStrength.AIR and street == "flop" and bet_frac >= 0.25:
+        return float(_profile_get(profile, "postflop.realization.air_no_draw_flop_cushion", 0.08) or 0.0)
+    if strength == RelativeStrength.WEAK and bet_frac >= 0.35:
+        base = float(_profile_get(profile, "postflop.realization.weak_no_draw_cushion", 0.12) or 0.0)
+        if num_players >= 3:
+            base += float(_profile_get(profile, "postflop.realization.multiway_weak_extra_cushion", 0.00) or 0.0)
+        return base
+    return 0.0
+
+
+def _thin_value_allowed(ctx: PipelineContext, street: str, num_players: int, is_dry: bool) -> bool:
+    """Whether marginal showdown hands may reopen action for thin value.
+
+    General PVP policy: WEAK hands on paired rivers are bluff-catchers, not thin
+    value bets. They should realize showdown cheaply instead of inviting raises
+    from trips/boats or better pairs/kickers.
+    """
+    if street != "river" or not is_dry or num_players > 2:
+        return False
+    if ctx.relative_strength != RelativeStrength.WEAK:
+        return False
+    is_paired = bool(ctx.board_texture and ctx.board_texture.paired)
+    if is_paired and bool(_profile_get(ctx._profile, "postflop.thin_value.disable_weak_on_paired_river", True)):
+        return False
+    showdown_min_ehs = float(_profile_get(ctx._profile, "postflop.showdown_value_min_ehs", 0.40) or 0.40)
+    return ctx.hand_equity >= showdown_min_ehs
 
 
 def _bluff_policy_gate_triggered(ctx: PipelineContext, gate_name: str, pot: float, to_call: float, street: str) -> bool:
@@ -645,6 +709,28 @@ def _is_board_paired_trap(hole_cards: list, board: list) -> bool:
     return False
 
 
+def _flush_completed_without_blocker(hole_cards: list, board: list) -> bool:
+    """Detect flush-completed boards where hero holds none of the flush suit.
+
+    On 3+ board cards of one suit, any opponent holding that suit can have a
+    flush. Made hands like two pair without that suit should be treated as
+    bluff-catchers, not automatic value bets.  This protects spots such as
+    JdQc on As-Qs-Js-3s-Td.
+    """
+    if not board or len(board) < 3:
+        return False
+
+    from collections import Counter
+    board_suits = [c[-1].lower() for c in board if isinstance(c, str) and len(c) >= 2]
+    suit_counts = Counter(board_suits)
+    completed_suits = {suit for suit, count in suit_counts.items() if count >= 3}
+    if not completed_suits:
+        return False
+
+    hole_suits = {c[-1].lower() for c in hole_cards or [] if isinstance(c, str) and len(c) >= 2}
+    return not bool(hole_suits & completed_suits)
+
+
 # ---------------------------------------------------------------------------
 # Quick fallback under deadline pressure
 # ---------------------------------------------------------------------------
@@ -920,7 +1006,13 @@ def _stage_relative_strength(ctx: PipelineContext, num_players: int,
     strong_equity = p.get("equity.strong_equity_override", 0.75) if p else 0.75
     weak_floor = p.get("equity.weak_equity_floor", 0.20) if p else 0.20
 
-    # 1. Premium tier in heads-up with very high equity -> NUTS even multiway
+    # 1. Absolute monster hand classes are never downgraded into bluff-catchers.
+    # Quads/straight flushes can face large bets without the generic risk overlay
+    # treating them like ordinary premium one-pair/two-pair value hands.
+    if ctx.rank_category in (RankCategory.STRAIGHT_FLUSH, RankCategory.QUADS):
+        base_strength = RelativeStrength.NUTS
+
+    # 1b. Premium tier in heads-up with very high equity -> NUTS even multiway
     if tier == HandTier.PREMIUM and equity >= premium_equity:
         base_strength = RelativeStrength.NUTS
 
@@ -960,6 +1052,22 @@ def _stage_relative_strength(ctx: PipelineContext, num_players: int,
             logger.debug(
                 "V21: Board-paired trap detected — downgrading %s → %s "
                 "(board pair without our hole card)",
+                old.name, base_strength.name,
+            )
+
+    # V25: Flush-completed trap detection.
+    # A pair/two-pair hand without the board's completed flush suit has poor
+    # reverse implied odds and must not be treated as a value-bet candidate.
+    if (
+        ctx.rank_category not in (RankCategory.STRAIGHT_FLUSH, RankCategory.QUADS, RankCategory.FULL_HOUSE)
+        and _flush_completed_without_blocker(hole_cards, board)
+    ):
+        if base_strength.value > RelativeStrength.WEAK.value:
+            old = base_strength
+            base_strength = RelativeStrength(base_strength.value - 1)
+            logger.debug(
+                "V25: Flush-completed trap detected — downgrading %s → %s "
+                "(completed board flush without blocker)",
                 old.name, base_strength.name,
             )
 
@@ -1015,6 +1123,7 @@ def _compute_strategy_flags(
     is_ip = position_str in ("BTN", "CO")
     is_oop = not is_ip
     is_dry = ctx.board_texture and ctx.board_texture.wetness == Wetness.DRY
+    is_paired = bool(ctx.board_texture and ctx.board_texture.paired)
     is_wet = ctx.board_texture and ctx.board_texture.wetness in (Wetness.WET, Wetness.EXTREMELY_WET)
     equity = ctx.hand_equity
     strength = ctx.relative_strength
@@ -1044,14 +1153,11 @@ def _compute_strategy_flags(
     # --- Showdown value: A-high or weak pair on dry river ---
     # On dry rivers, A-high beats many of the station's calling range.
     # We bet 25-33% pot to extract from worse high cards and small pairs.
-    showdown_min_ehs = p.get("postflop.showdown_value_min_ehs", 0.40) if p else 0.40
-    if (
-        street == "river"
-        and is_dry
-        and strength == RelativeStrength.WEAK
-        and equity >= showdown_min_ehs
-        and num_players <= 2
-    ):
+    # V28: Do not thin-value bet WEAK hands on paired rivers. A board pair
+    # sharply reduces fold/call clarity: our "weak showdown" hand is often a
+    # bluff-catcher with reverse implied odds, and betting reopens the action
+    # against trips/boats or better kickers. Prefer checking back and realizing.
+    if _thin_value_allowed(ctx, street=street, num_players=num_players, is_dry=bool(is_dry)):
         ctx.should_showdown_value = True
 
     # --- Range advantage: PFR on dry board has range advantage ---
@@ -1566,6 +1672,18 @@ def _action_facing_bet(
                             f"V22: Fold weak hand below raw pot odds "
                             f"(EHS {equity:.2f} < needed {raw_eq_needed:.2f})")
 
+            # General realization policy for marginal/no-draw calls.
+            # Raw pot odds are not enough for PVP AIR/WEAK no-draw floats because
+            # modeled equity often under-realizes. Robust draws remain eligible
+            # for the existing implied-odds paths.
+            cushion = _equity_realization_cushion(ctx, street, pot, to_call, num_players)
+            if to_call > 0 and raw_eq_needed > 0 and cushion > 0:
+                if equity < raw_eq_needed + cushion:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.62,
+                                f"V29: Fold {strength.name.lower()} no-draw call without realization cushion "
+                                f"(EHS {equity:.2f} < needed {raw_eq_needed + cushion:.2f})")
+
             # River: fold only to big bets (small bets = showdown value)
             if street == "river":
                 if to_call > 0:
@@ -1599,9 +1717,16 @@ def _action_facing_bet(
                 elif to_call > 0 and has_draw_w and "call" in allowed_actions:
                     return ("call", int(to_call), 0.50, "PVP-V3: Call weak turn with draw")
 
-            # Flop: only fold to huge bets without draws
+            # Flop: only fold to huge bets without robust draws; moderate weak
+            # marginal/no-draw floats are handled by the V27 realization guard.
             if street == "flop":
-                has_draw_f = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
+                has_draw_f = (
+                    ctx.draws.get("flush_draw", False)
+                    or ctx.draws.get("straight_draw", False)
+                    or ctx.draws.get("oesd", False)
+                    or ctx.draws.get("gutshot", False)
+                    or ctx.draws.get("combo_draw", False)
+                )
                 if to_call > pot * 1.2 and not has_draw_f and equity < eq_needed * 0.70:
                     if "fold" in allowed_actions:
                         return ("fold", 0, 0.50, "PVP-V3: Fold weak to huge flop bet (no draw)")
@@ -1741,6 +1866,17 @@ def _action_facing_bet(
                     return ("fold", 0, 0.85,
                             f"V22: Fold air below raw pot odds "
                             f"(EHS {equity:.2f} < needed {raw_eq_needed:.2f})")
+
+            # General realization policy for no-draw AIR flop floats.
+            # Raw pot odds alone are too optimistic for naked high-card/backdoor
+            # equity; robust draws remain eligible for the existing liberal path.
+            cushion = _equity_realization_cushion(ctx, street, pot, to_call, num_players)
+            if to_call > 0 and raw_eq_needed > 0 and cushion > 0:
+                if equity < raw_eq_needed + cushion:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.72,
+                                f"V29: Fold no-draw air flop float without realization cushion "
+                                f"(EHS {equity:.2f} < needed {raw_eq_needed + cushion:.2f})")
 
             # River: fold air facing any bet (draws dead)
             if street == "river":

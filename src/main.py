@@ -2113,8 +2113,22 @@ def main() -> int:
 
     # Load strategy profile (hot-reloadable YAML)
     from src.strategy_profile import StrategyProfile
-    profile_path = args.strategy_profile or "strategy_profile.yaml"
+    profile_path = args.strategy_profile or (
+        "strategy_profile.yaml" if args.competition == "eval" else "strategy_profile_pvp_v4.yaml"
+    )
     profile = StrategyProfile.load(path=profile_path)
+    profile_version = str(getattr(profile, "version", "") or profile.get("version", ""))
+    pvp_mode = bool(getattr(profile, "pvp_mode", False) or profile.get("pvp_mode", False))
+    logger.info(
+        "STRATEGY_PROFILE_ACTIVE path=%s version=%s pvp_mode=%s competition_arg=%s competition_id=%s",
+        profile_path, profile_version, pvp_mode, args.competition, competition_id,
+    )
+    if args.competition != "eval" and not (pvp_mode or "pvp" in profile_version.lower()):
+        logger.error(
+            "Refusing to start PVP bot without canonical PVP strategy profile: path=%s version=%s pvp_mode=%s",
+            profile_path, profile_version, pvp_mode,
+        )
+        return 2
 
     # Create panel profiler (for PVP opponent exploitation)
     from src.panel_profiler import PanelProfiler

@@ -17,31 +17,16 @@ decision_engine:
   semibluff_threshold_no_bet: 0.58
   value_width_modulation: 0.18
 description: 'PVP-V2: Tight preflop (VPIP~32%), value-heavy postflop, minimal bluffing'
-tournament_risk_overlay:
+risk_overlay:
   enabled: true
-  contexts:
-  - name: tournament
-    competition_name_keywords:
-    - tournament
-    min_stack_multiple: 6.0
-    max_risk_pct_big_stack: 0.2
-    max_facing_bb_big_stack: 25.0
-    premium_preflop_hands:
-    - AA
-    - KK
-    allow_postflop_relative_strength:
-    - NUTS
-  - name: playground
-    competition_name_keywords:
-    - playground
-    min_stack_multiple: 1.0
-    max_risk_pct_big_stack: 0.2
-    max_facing_bb_big_stack: 25.0
-    premium_preflop_hands:
-    - AA
-    - KK
-    allow_postflop_relative_strength:
-    - NUTS
+  min_stack_multiple: 1.0
+  max_risk_pct_big_stack: 0.2
+  max_facing_bb_big_stack: 25.0
+  premium_preflop_hands:
+  - AA
+  - KK
+  allow_postflop_relative_strength:
+  - NUTS
 equity:
   air_to_weak_threshold: 0.45
   all_in_threshold: 0.82
@@ -257,6 +242,6 @@ optimizer:
       no_river_pure_bluff: true
       no_bluff_if_stack_multiple_ge: 6.0
     opportunity_gates:
-      weak_draw_facing_bet_freq: 0.12
+      weak_draw_facing_bet_freq: 0.16
       weak_blocker_flop_freq: 0.05
       air_draw_facing_bet_freq: 0.04
