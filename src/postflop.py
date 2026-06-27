@@ -232,6 +232,87 @@ def _has_robust_draw(draws: Dict[str, Any]) -> bool:
     )
 
 
+_RANK_VALUE = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "T": 10, "J": 11, "Q": 12, "K": 13, "A": 14}
+
+
+def _card_rank_value(card: Any) -> int:
+    if not isinstance(card, str) or not card:
+        return 0
+    rank = card[0].upper()
+    if rank == "1" and card.startswith("10"):
+        rank = "T"
+    return _RANK_VALUE.get(rank, 0)
+
+
+def _is_dominated_no_draw_turn_hand(ctx: PipelineContext) -> bool:
+    """Observable-state guard for dominated made hands on the turn.
+
+    This catches top-pair weak-kicker / underpair spots where raw equity can look
+    acceptable but the hand under-realizes badly once villain continues pressure.
+    Robust draws are intentionally excluded by the caller.
+    """
+    if ctx.relative_strength != RelativeStrength.WEAK:
+        return False
+    if ctx.rank_category != RankCategory.PAIR:
+        return False
+    table_state = ctx._table_state or {}
+    hole = table_state.get("hole_cards") or table_state.get("holeCards") or []
+    board = table_state.get("board") or []
+    if len(hole) < 2 or len(board) < 4:
+        return False
+
+    hole_ranks = [_card_rank_value(c) for c in hole]
+    board_ranks = [_card_rank_value(c) for c in board]
+    if not all(hole_ranks) or not all(board_ranks):
+        return False
+
+    board_high = max(board_ranks)
+    board_counts = {r: board_ranks.count(r) for r in set(board_ranks)}
+    board_paired = any(count >= 2 for count in board_counts.values())
+
+    # Top pair with a non-premium kicker: QJ on Q-high, AT on A-high, etc.
+    # K+ kickers are usually strong enough to keep normal realization logic.
+    if board_high in hole_ranks:
+        kicker = min(hole_ranks) if max(hole_ranks) == board_high else max(hole_ranks)
+        strong_kicker_min = int(_profile_get(ctx._profile, "postflop.realization.top_pair_strong_kicker_min_rank", 13) or 13)
+        return kicker < strong_kicker_min
+
+    # Pocket underpair to one or more board overcards.
+    if hole_ranks[0] == hole_ranks[1] and hole_ranks[0] < board_high:
+        return True
+
+    # Bottom/low pair on paired boards is a bluff-catcher, not a hand to keep
+    # improving with no draw against meaningful turn pressure.
+    if board_paired and max(hole_ranks) < board_high:
+        return True
+
+    return False
+
+
+def _dominated_turn_call_cap(ctx: PipelineContext, pot: float, to_call: float, my_stack: float) -> float:
+    profile = ctx._profile
+    cap = float(_profile_get(profile, "postflop.realization.dominated_nodraw_turn_cap", 0.30) or 0.30)
+    cap = max(0.05, min(cap, 0.50))
+    table_state = ctx._table_state or {}
+    hero_inflated = bool(
+        table_state.get("hero_was_flop_aggressor")
+        or table_state.get("hero_raised_flop")
+        or table_state.get("flop_check_raise")
+        or table_state.get("check_raised_flop")
+    )
+    if hero_inflated:
+        factor = float(_profile_get(profile, "postflop.realization.dominated_nodraw_inflated_pot_factor", 0.75) or 0.75)
+        cap *= max(0.25, min(factor, 1.0))
+
+    spr_commit = float(_profile_get(profile, "postflop.realization.dominated_nodraw_spr_commit_threshold", 1.5) or 1.5)
+    pot_after_call = pot + (2 * to_call)
+    stack_after_call = max(0.0, my_stack - to_call)
+    spr_after_call = stack_after_call / pot_after_call if pot_after_call > 0 else 999.0
+    if spr_after_call <= spr_commit:
+        cap = min(cap, 0.20)
+    return cap
+
+
 def _equity_realization_cushion(ctx: PipelineContext, street: str, pot: float, to_call: float, num_players: int) -> float:
     """Additional equity needed above raw pot odds for under-realizing calls.
 
@@ -1683,6 +1764,19 @@ def _action_facing_bet(
                         return ("fold", 0, 0.62,
                                 f"V29: Fold {strength.name.lower()} no-draw call without realization cushion "
                                 f"(EHS {equity:.2f} < needed {raw_eq_needed + cushion:.2f})")
+
+            # V30: Dominated no-draw made hands need a hard turn cap.  Top-pair
+            # weak-kicker / underpair spots can have enough modeled equity to
+            # clear raw pot odds, but after turn pressure they are reverse-
+            # implied-odds bluff catchers rather than hands that "can improve".
+            if street == "turn" and to_call > 0 and not _has_robust_draw(ctx.draws):
+                if _is_dominated_no_draw_turn_hand(ctx):
+                    bet_frac = to_call / pot if pot > 0 else 1.0
+                    cap = _dominated_turn_call_cap(ctx, pot, to_call, my_stack)
+                    if bet_frac > cap and "fold" in allowed_actions:
+                        return ("fold", 0, 0.68,
+                                f"V30: Fold dominated no-draw turn hand above cap "
+                                f"(bet_frac={bet_frac:.2f} cap={cap:.2f})")
 
             # River: fold only to big bets (small bets = showdown value)
             if street == "river":

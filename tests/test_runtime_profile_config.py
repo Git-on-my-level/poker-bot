@@ -49,6 +49,9 @@ def test_canonical_v4_profile_exists_and_activates_pvp_policy():
     assert profile.get("decision_engine.all_in_threshold_facing") == 0.55
     assert profile.get("postflop.realization.air_no_draw_flop_cushion") == 0.08
     assert profile.get("postflop.realization.weak_no_draw_cushion") == 0.12
+    assert profile.get("postflop.realization.dominated_nodraw_turn_cap") == 0.30
+    assert profile.get("postflop.realization.dominated_nodraw_inflated_pot_factor") == 0.75
+    assert profile.get("postflop.realization.dominated_nodraw_spr_commit_threshold") == 1.5
     assert profile.get("postflop.thin_value.disable_weak_on_paired_river") is True
 
 

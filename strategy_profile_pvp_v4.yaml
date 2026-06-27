@@ -213,6 +213,10 @@ postflop:
     air_no_draw_flop_cushion: 0.08
     weak_no_draw_cushion: 0.12
     multiway_weak_extra_cushion: 0.0
+    dominated_nodraw_turn_cap: 0.30
+    dominated_nodraw_inflated_pot_factor: 0.75
+    dominated_nodraw_spr_commit_threshold: 1.5
+    top_pair_strong_kicker_min_rank: 13
   shove_committed_min_equity: 0.51
   shove_draw_max_equity: 0.67
   shove_draw_min_equity: 0.4

@@ -315,6 +315,122 @@ class TestPvpPotOddsGate:
         assert amount == 32
         assert "draw + air" in reasoning
 
+    def test_dominated_top_pair_weak_kicker_turn_folds_above_cap(self):
+        # Tournament S4 table 9455 shape: QJo check-raised/inflated Q-high flop,
+        # then called a 40%-pot turn bet as WEAK/no-draw.  This is dominated
+        # top-pair weak-kicker continuing through strength, not a generic
+        # realization spot.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.60,
+            raw_needed=233 / (582 + 233),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx.spr = (1200 + 233) / 582
+        ctx._table_state.update({
+            "hole_cards": ["Jh", "Qc"],
+            "board": ["Qd", "5d", "7s", "3s"],
+            "hero_was_flop_aggressor": True,
+        })
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=582,
+            to_call=233,
+            my_stack=1200,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call"],
+            is_ip=False,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=466,
+            max_raise=1200,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "dominated" in reasoning
+
+    def test_dominated_top_pair_weak_kicker_turn_small_bet_defends(self):
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.60,
+            raw_needed=90 / (582 + 90),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx._table_state.update({
+            "hole_cards": ["Jh", "Qc"],
+            "board": ["Qd", "5d", "7s", "3s"],
+        })
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=582,
+            to_call=90,
+            my_stack=1200,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call"],
+            is_ip=False,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=180,
+            max_raise=1200,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 90
+
+    def test_dominated_turn_guard_preserves_robust_draws(self):
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.38,
+            raw_needed=110 / (269 + 110),
+            adjusted_needed=0.20,
+            draws={"flush_draw": True},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx._table_state.update({
+            "hole_cards": ["Tc", "Ts"],
+            "board": ["Ac", "6s", "As", "2s"],
+        })
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=269,
+            to_call=110,
+            my_stack=900,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call"],
+            is_ip=False,
+            is_wet=True,
+            is_dry=False,
+            is_paired=True,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=220,
+            max_raise=900,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 110
+        assert "draw" in reasoning
+
     def test_paired_river_weak_showdown_value_checks_back(self):
         # Paired rivers should realize weak showdown cheaply instead of reopening
         # action: even decent modeled equity can be a bluff-catcher with reverse
