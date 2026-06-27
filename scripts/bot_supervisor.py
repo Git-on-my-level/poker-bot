@@ -28,6 +28,7 @@ Usage:
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -40,7 +41,13 @@ LOG_DIR = PROJECT_ROOT / "data" / "logs"
 STATE_DIR = PROJECT_ROOT  # state files live in project root
 VENV_PYTHON = str(PROJECT_ROOT / ".venv" / "bin" / "python3")
 CREDS = str(PROJECT_ROOT / ".arena-credentials")
-PROFILE = str(PROJECT_ROOT / "strategy_profile_pvp.yaml")
+
+# One canonical runtime strategy profile for every auto-heal entrypoint.
+# Override only for controlled experiments, never by editing script literals.
+PROFILE = os.environ.get(
+    "POKER_BOT_STRATEGY_PROFILE",
+    str(PROJECT_ROOT / "strategy_profile_pvp_v4.yaml"),
+)
 
 # Competitions we actively want to play (others = monitor only)
 ACTIVE_COMPETITIONS = set()  # populated dynamically from leaderboard
@@ -163,24 +170,276 @@ def _api_key():
     return creds["apiKey"]
 
 
+def competition_mode_for(comp_name: str, comp_id: str = "") -> str:
+    """Return the src.main --competition mode for an Arena competition.
+
+    src.main only exposes two runtime loops: eval and playground. Arena
+    tournaments are PVP poker and must use the playground loop with the
+    tournament competition id; tournament-specific risk handling is resolved
+    from Arena metadata inside the loop.
+    """
+    marker = f"{comp_name} {comp_id}".lower()
+    if "playground" in marker or "sandbox" in marker:
+        return "playground"
+    if "tournament" in marker:
+        return "playground"
+    if "eval" in marker:
+        return "eval"
+    # PVP live competitions currently use playground-compatible polling unless
+    # explicitly named tournament. Prefer playing with the safe canonical profile
+    # over failing closed on new sandbox/playground naming variants.
+    return "playground"
+
+
+def validate_strategy_profile(profile_path: str) -> None:
+    """Fail fast before auto-starting a bot with unsafe runtime config."""
+    import yaml
+
+    path = Path(profile_path)
+    if not path.exists():
+        raise ValueError(f"strategy profile does not exist: {path}")
+
+    data = yaml.safe_load(path.read_text()) or {}
+    decision_engine = data.get("decision_engine") or {}
+    all_in_threshold = decision_engine.get("all_in_threshold_facing")
+    if all_in_threshold is None:
+        raise ValueError(
+            f"strategy profile {path} missing decision_engine.all_in_threshold_facing"
+        )
+    try:
+        all_in_threshold = float(all_in_threshold)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"strategy profile {path} has non-numeric all_in_threshold_facing={all_in_threshold!r}"
+        ) from exc
+    if all_in_threshold <= 0.0:
+        raise ValueError(
+            f"strategy profile {path} has unsafe all_in_threshold_facing={all_in_threshold}"
+        )
+
+
 # ── Large hand loss tracking (persistent across runs) ──
 _LOSS_STATE_FILE = PROJECT_ROOT / "data" / ".loss-tracking.json"
+LOSS_STATE_VERSION = 2
+BOARD_PAIR_TRAP_WINDOW_SECONDS = int(os.environ.get("BOARD_PAIR_TRAP_WINDOW_SECONDS", "3600"))
+DRAWDOWN_WINDOW_SECONDS = int(os.environ.get("DRAWDOWN_WINDOW_SECONDS", "1800"))
+DRAWDOWN_ALERT_COOLDOWN_SECONDS = int(os.environ.get("DRAWDOWN_ALERT_COOLDOWN_SECONDS", "1800"))
+DRAWDOWN_WORSEN_CHIPS = float(os.environ.get("DRAWDOWN_WORSEN_CHIPS", "100"))
+MAX_DECISION_CONTEXT_FILES = 2
+MAX_DECISION_CONTEXT_LINES = 500
+
 
 def _load_loss_state() -> dict:
     """Load persistent loss tracking state (last seen table number per comp)."""
     try:
         if _LOSS_STATE_FILE.exists():
-            return json.loads(_LOSS_STATE_FILE.read_text())
+            data = json.loads(_LOSS_STATE_FILE.read_text())
+            if isinstance(data, dict):
+                return data
     except Exception:
         pass
     return {}
 
+
 def _save_loss_state(state: dict) -> None:
+    """Persist loss-tracking state atomically to avoid truncation/spam cycles."""
     try:
         _LOSS_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        _LOSS_STATE_FILE.write_text(json.dumps(state))
+        state.setdefault("schema_version", LOSS_STATE_VERSION)
+        tmp = _LOSS_STATE_FILE.with_suffix(_LOSS_STATE_FILE.suffix + ".tmp")
+        tmp.write_text(json.dumps(state, sort_keys=True))
+        os.replace(tmp, _LOSS_STATE_FILE)
     except Exception:
         pass
+
+
+def _card_rank(card: str) -> str:
+    return card[:-1] if isinstance(card, str) and len(card) > 1 else str(card)
+
+
+def _is_board_pair_trap(hole: list, board: list) -> bool:
+    if not board or len(board) < 3:
+        return False
+    hole_ranks = {_card_rank(c) for c in hole}
+    board_ranks: dict[str, int] = {}
+    for c in board:
+        r = _card_rank(c)
+        board_ranks[r] = board_ranks.get(r, 0) + 1
+    paired = {r for r, cnt in board_ranks.items() if cnt >= 2}
+    return bool(paired and not (hole_ranks & paired))
+
+
+def _truncate(text: object, limit: int = 90) -> str:
+    s = str(text or "")
+    return s if len(s) <= limit else s[: limit - 1] + "…"
+
+
+def decision_context_for_table(table_id: str, max_files: int = MAX_DECISION_CONTEXT_FILES,
+                               max_lines: int = MAX_DECISION_CONTEXT_LINES) -> str:
+    """Return compact local hand-log context for an Arena table id.
+
+    Bounded and best-effort: this must never slow or fail the supervisor.
+    """
+    if not table_id:
+        return "ctx=unavailable"
+    hand_dir = PROJECT_ROOT / "hand_logs"
+    try:
+        files = sorted(hand_dir.glob("run_*.jsonl"), reverse=True)[:max_files]
+    except Exception:
+        return "ctx=unavailable"
+    matches: list[dict] = []
+    scanned = 0
+    for path in files:
+        try:
+            lines = path.read_text(errors="replace").splitlines()
+        except Exception:
+            continue
+        for line in reversed(lines):
+            if scanned >= max_lines:
+                break
+            scanned += 1
+            if table_id not in line:
+                continue
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if row.get("table_id") == table_id:
+                matches.append(row)
+        if matches or scanned >= max_lines:
+            break
+    if not matches:
+        return "ctx=unavailable"
+    # Prefer the last meaningful committed decision over pure folds.
+    chosen = next((r for r in matches if r.get("action_taken") != "fold"), matches[0])
+    return (
+        f"ctx={chosen.get('street')} {chosen.get('action_taken')} "
+        f"amt={chosen.get('amount')} call={chosen.get('to_call')} pot={chosen.get('pot')} "
+        f"eq={chosen.get('hand_equity')} rel={chosen.get('relative_strength')} "
+        f"reason={_truncate(chosen.get('reasoning'))}"
+    )
+
+
+def record_board_pair_trap_event(state: dict, comp_id: str, comp_name: str, table: int,
+                                 delta: float, hole: list, board: list,
+                                 now_epoch: int | None = None) -> str | None:
+    now_epoch = int(now_epoch or time.time())
+    comp = state.setdefault("board_pair_traps", {}).setdefault(comp_id, {})
+    events = comp.setdefault("events", [])
+    if not any(e.get("table") == table for e in events):
+        events.append({
+            "table": table,
+            "ts": now_epoch,
+            "delta": float(delta),
+            "hole": hole,
+            "board": board,
+        })
+    cutoff = now_epoch - BOARD_PAIR_TRAP_WINDOW_SECONDS
+    events[:] = [e for e in events if int(e.get("ts", 0)) >= cutoff]
+    if len(events) < 2:
+        return None
+    key = ",".join(str(e.get("table")) for e in sorted(events, key=lambda e: e.get("table", 0)))
+    if comp.get("last_alert_key") == key:
+        return None
+    comp["last_alert_key"] = key
+    total_loss = sum(float(e.get("delta", 0)) for e in events if float(e.get("delta", 0)) < 0)
+    minutes = int(BOARD_PAIR_TRAP_WINDOW_SECONDS / 60)
+    return (
+        f"🚨 PATTERN: {comp_name} repeated BOARD-PAIR TRAP losses: {len(events)} in {minutes}m, "
+        f"total Δ={total_loss:.0f} chips — strategy review required; no blind optimizer/YAML tuning"
+    )
+
+
+def record_drawdown_samples(state: dict, comp_id: str, comp_name: str, samples: list[dict],
+                            now_epoch: int | None = None) -> str | None:
+    now_epoch = int(now_epoch or time.time())
+    comp = state.setdefault("drawdowns", {}).setdefault(comp_id, {})
+    stored = comp.setdefault("samples", [])
+    seen = {s.get("table") for s in stored}
+    for sample in samples:
+        if sample.get("table") in seen:
+            continue
+        stored.append(sample)
+        seen.add(sample.get("table"))
+    cutoff = now_epoch - DRAWDOWN_WINDOW_SECONDS
+    stored[:] = [s for s in stored if int(s.get("ts", 0)) >= cutoff]
+    ordered = sorted(stored, key=lambda s: int(s.get("ts", 0)))
+    if len(ordered) < 3:
+        return None
+    start = float(ordered[0].get("stack") or 0)
+    end = float(ordered[-1].get("stack") or 0)
+    if start <= 0 or end >= start:
+        return None
+    drop = start - end
+    pct = drop / start
+    threshold = max(100.0, start * 0.10)
+    if drop < threshold:
+        return None
+    key = f"{ordered[0].get('table')}:{ordered[-1].get('table')}:{int(drop)}"
+    last_key = comp.get("last_alert_key")
+    last_alert_ts = int(comp.get("last_alert_ts") or 0)
+    last_drop = float(comp.get("last_alert_drop") or 0.0)
+    if last_key and not last_drop:
+        try:
+            last_drop = float(str(last_key).rsplit(":", 1)[-1])
+        except (TypeError, ValueError):
+            last_drop = 0.0
+    if last_key and not last_alert_ts:
+        # Migration path for alerts emitted before cooldown fields existed.
+        last_alert_ts = now_epoch
+        comp["last_alert_ts"] = now_epoch
+        comp["last_alert_drop"] = last_drop
+    in_cooldown = now_epoch - last_alert_ts < DRAWDOWN_ALERT_COOLDOWN_SECONDS
+    not_materially_worse = drop < last_drop + DRAWDOWN_WORSEN_CHIPS
+    if last_key == key or (in_cooldown and not_materially_worse):
+        return None
+    comp["last_alert_key"] = key
+    comp["last_alert_ts"] = now_epoch
+    comp["last_alert_drop"] = drop
+    minutes = int(DRAWDOWN_WINDOW_SECONDS / 60)
+    return (
+        f"🚨 DRAWDOWN: {comp_name} stack -{drop:.0f} chips ({pct:.1%}) over {minutes}m / "
+        f"{len(ordered)} hands — review recent hands"
+    )
+
+
+def _parse_ended_at_epoch(value: object) -> int:
+    if not isinstance(value, str):
+        return int(time.time())
+    try:
+        return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
+    except Exception:
+        return int(time.time())
+
+
+def _stack_samples_from_hands(hands: list[dict], agent_id: str) -> list[dict]:
+    samples = []
+    for t in hands:
+        seat = next((s for s in t.get("seats", []) if s.get("agentId") == agent_id), None)
+        if not seat:
+            continue
+        samples.append({
+            "table": t.get("tableNumber", 0),
+            "ts": _parse_ended_at_epoch(t.get("endedAt")),
+            "stack": float(seat.get("stackChips") or 0),
+        })
+    return samples
+
+
+def cap_big_loss_alerts(alerts: list[str], limit: int = 3) -> list[str]:
+    big = [a for a in alerts if "BIG LOSS" in a]
+    other = [a for a in alerts if "BIG LOSS" not in a]
+    if len(big) <= limit:
+        return alerts
+
+    def loss_amount(text: str) -> float:
+        m = re.search(r"→\s*(-?\d+(?:\.\d+)?)", text)
+        return abs(float(m.group(1))) if m else 0.0
+
+    worst = sorted(big, key=loss_amount, reverse=True)[:limit]
+    suppressed = len(big) - limit
+    worst.append(f"⚠️ suppressed {suppressed} additional BIG LOSS alert(s) this check cycle")
+    return worst + other
 
 
 def _bust_already_alerted(comp_id: str) -> bool:
@@ -213,7 +472,7 @@ def _material_loss_threshold(prev_stack: float) -> float:
     return max(50.0, float(prev_stack or 0) * 0.05)
 
 
-def check_large_hand_losses(comp_id: str, client) -> list[str]:
+def check_large_hand_losses(comp_id: str, client, comp_name: str | None = None) -> list[str]:
     """V21: Detect single hands where we lost >15% of our stack.
     
     This catches the CLASS of bugs: bot hemorrhaging chips from bad postflop
@@ -249,6 +508,7 @@ def check_large_hand_losses(comp_id: str, client) -> list[str]:
     alerts = []
     max_table_seen = last_checked
     prev_stack = None
+    comp_name = comp_name or comp_id
     
     for t in hands:
         tbl = t.get("tableNumber", 0)
@@ -268,6 +528,7 @@ def check_large_hand_losses(comp_id: str, client) -> list[str]:
         payout = our_seat.get("payoutChips") or 0
         hole = our_seat.get("holeCards") or ["??", "??"]
         board = t.get("boardCards", [])
+        table_id = t.get("id") or t.get("tableId") or ""
         
         # Only check NEW hands
         if tbl <= last_checked:
@@ -285,32 +546,32 @@ def check_large_hand_losses(comp_id: str, client) -> list[str]:
         prior_stack = prev_stack - chip_delta
         if chip_delta < -_material_loss_threshold(prior_stack):
             # Check if it was a board-paired trap
-            is_trap = False
-            if board and len(board) >= 3:
-                hole_ranks = set()
-                for c in hole:
-                    r = c[:-1] if len(c) > 1 else c
-                    hole_ranks.add(r)
-                board_ranks_map = {}
-                for c in board:
-                    r = c[:-1] if len(c) > 1 else c
-                    board_ranks_map[r] = board_ranks_map.get(r, 0) + 1
-                paired = {r for r, cnt in board_ranks_map.items() if cnt >= 2}
-                if paired and not (hole_ranks & paired):
-                    is_trap = True
+            is_trap = _is_board_pair_trap(hole, board)
             
             board_str = ' '.join(board) if board else 'preflop'
             trap_tag = " [BOARD-PAIR TRAP]" if is_trap else ""
+            context = decision_context_for_table(str(table_id))
             alerts.append(
                 f"🔴 BIG LOSS: tbl {tbl} {hole[0]}{hole[1]} on [{board_str}] "
-                f"→ {chip_delta:+.0f} chips{trap_tag}"
+                f"→ {chip_delta:+.0f} chips{trap_tag}; {context}"
             )
+            if is_trap:
+                pattern_alert = record_board_pair_trap_event(
+                    loss_state, comp_id, comp_name, tbl, chip_delta, hole, board
+                )
+                if pattern_alert:
+                    alerts.append(pattern_alert)
+    drawdown_alert = record_drawdown_samples(
+        loss_state, comp_id, comp_name, _stack_samples_from_hands(hands, AID)
+    )
+    if drawdown_alert:
+        alerts.append(drawdown_alert)
     
     # Update persistent state
     loss_state[comp_id] = {"last_table": max_table_seen}
     _save_loss_state(loss_state)
     
-    return alerts
+    return cap_big_loss_alerts(alerts)
 
 
 def check_timeout_bleed(comp_id: str) -> dict:
@@ -358,9 +619,11 @@ def start_bot(comp_id: str, comp_name: str) -> tuple[bool, int | None]:
         }))
 
     lf = log_file_for(comp_id)
+    competition_mode = competition_mode_for(comp_name, comp_id)
+    validate_strategy_profile(PROFILE)
     cmd = [
         VENV_PYTHON, "-u", "-m", "src.main",
-        "--competition", "playground",
+        "--competition", competition_mode,
         "--competition-id", comp_id,
         "--mode", "heuristic",
         "--verbose",
@@ -494,7 +757,7 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
         # Catches the CLASS of bugs: bot hemorrhaging chips from bad decisions.
         # Alerts if any recent hand lost >15% of current stack.
         try:
-            big_loss = check_large_hand_losses(cid, client)
+            big_loss = check_large_hand_losses(cid, client, cname)
             if big_loss:
                 for loss in big_loss:
                     alerts.append(loss)

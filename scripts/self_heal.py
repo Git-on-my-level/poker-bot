@@ -29,14 +29,14 @@ PROJECT_ROOT = Path("/workspace/poker-bot")
 LOG_DIR = PROJECT_ROOT / ".logs"
 STATE_FILE = PROJECT_ROOT / ".arena-poker-state-playground-pvp"
 CREDENTIALS_FILE = PROJECT_ROOT / ".arena-credentials"
-STRATEGY_PROFILE = PROJECT_ROOT / "strategy_profile_pvp.yaml"
+STRATEGY_PROFILE = PROJECT_ROOT / "strategy_profile_pvp_v4.yaml"
 
 BOT_CMD = (
     "bash -c 'cd /workspace/poker-bot && source .venv/bin/activate && "
     "python3 -u -m src.main --competition playground --mode heuristic --verbose "
     "--credentials .arena-credentials "
     "--state-file .arena-poker-state-playground-pvp "
-    "--strategy-profile strategy_profile_pvp.yaml'"
+    "--strategy-profile strategy_profile_pvp_v4.yaml'"
 )
 
 # Known log file patterns to find active bot log

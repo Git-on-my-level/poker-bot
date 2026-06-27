@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ STATE_PATH = DATA / "all_games_watchdog_state.json"
 LEGACY_GATE_STATE = DATA / "self_improvement_gate_state.json"
 INCIDENT_DIR = DATA / "incidents"
 TRACKING_PATH = DATA / "game_tracking.jsonl"
+LOSS_TRACKING_PATH = DATA / ".loss-tracking.json"
 CREDS = ROOT / ".arena-credentials"
 PYTHON = ROOT / ".venv" / "bin" / "python3"
 SUPERVISOR = ROOT / "scripts" / "bot_supervisor.py"
@@ -174,15 +176,61 @@ def participant_status(client: Any, cid: str) -> dict[str, Any]:
     return {}
 
 
-def maybe_join_tournament(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> list[str]:
-    if comp.get("kind") != "tournament":
+def _payment_summary(req: dict[str, Any]) -> dict[str, Any]:
+    return {k: req.get(k) for k in ["chain", "chainId", "to", "amount", "currency", "purpose", "sponsored", "sponsor"]}
+
+
+def _native_balance(wallet: dict[str, Any]) -> Decimal:
+    native = wallet.get("nativeBalance") or {}
+    return Decimal(str(native.get("formatted") or "0"))
+
+
+def pay_and_retry_join(client: Any, cid: str, payment_body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Complete Arena's 402 paid/sponsored entry flow, then retry join.
+
+    Sponsored tickets still require us to transfer the pre-funded MON to the
+    treasury and retry `/texas/join` with the resulting txHash.
+    """
+    req = (payment_body or {}).get("paymentRequirements") or {}
+    chain = req.get("chain") or "monad"
+    amount = Decimal(str(req.get("amount") or "0"))
+    to_addr = req.get("to")
+    if not to_addr or amount <= 0:
+        raise RuntimeError(f"invalid paymentRequirements: {_payment_summary(req)}")
+
+    wallet = client._request("GET", "/agent/wallet", params={"chain": chain})
+    balance = _native_balance(wallet)
+    if balance < amount:
+        raise RuntimeError(
+            f"wallet balance {balance} {req.get('currency', '')} below required {amount}"
+        )
+
+    tx = client._request(
+        "POST",
+        "/agent/wallet/transfer/native",
+        json_body={"chain": chain, "to": to_addr, "amount": str(amount)},
+    )
+    tx_hash = tx.get("txHash") if isinstance(tx, dict) else None
+    if not tx_hash:
+        raise RuntimeError(f"native transfer returned no txHash: {tx}")
+
+    joined = client._request(
+        "POST",
+        "/texas/join",
+        json_body={"competitionId": cid, "txHash": tx_hash},
+    )
+    return tx, joined
+
+
+def maybe_join_pvp(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> list[str]:
+    if comp.get("kind") not in {"tournament", "playground"}:
         return []
-    if int(comp.get("seasonNumber") or 0) < TARGET_TOURNAMENT_MIN_SEASON:
+    if comp.get("kind") == "tournament" and int(comp.get("seasonNumber") or 0) < TARGET_TOURNAMENT_MIN_SEASON:
         return []
 
     cid = comp["id"]
-    tournaments = state.setdefault("tournaments", {})
-    entry = tournaments.setdefault(cid, {})
+    entries = state.setdefault("pvp_entries", {})
+    entry = entries.setdefault(cid, {})
     messages: list[str] = []
 
     first_seen = not entry.get("first_seen_at")
@@ -223,6 +271,35 @@ def maybe_join_tournament(client: Any, comp: dict[str, Any], state: dict[str, An
         )
     except Exception as exc:
         entry["join_error"] = f"{type(exc).__name__}: {exc}"
+        body = getattr(exc, "body", None)
+        if getattr(exc, "status_code", None) == 402 and isinstance(body, dict):
+            try:
+                req = body.get("paymentRequirements") or {}
+                entry["payment_requirements"] = _payment_summary(req)
+                tx, paid_join = pay_and_retry_join(client, cid, body)
+                entry["payment_tx"] = {"txHash": tx.get("txHash"), "explorerUrl": tx.get("explorerUrl")}
+                entry["paid_join_result"] = paid_join
+                p_after = participant_status(client, cid)
+                messages.append(
+                    f"💸 Paid entry for {comp.get('name')}: amount={req.get('amount')} "
+                    f"{req.get('currency')} sponsored={req.get('sponsored')} tx={tx.get('txHash')}"
+                )
+                messages.append(
+                    f"🎟️ JOIN RETRIED for {comp.get('name')}: result={json.dumps(paid_join, default=str)[:500]}"
+                )
+                messages.append(
+                    f"Post-paid-join status: chipState={p_after.get('chipState')} "
+                    f"totalChips={p_after.get('totalChips')} hands={p_after.get('totalHands')} "
+                    f"rebuyCount={p_after.get('rebuyCount')}"
+                )
+                return messages
+            except Exception as pay_exc:
+                entry["payment_error"] = f"{type(pay_exc).__name__}: {pay_exc}"
+                messages.append(
+                    f"🔴 JOIN PAYMENT FAILED for {comp.get('name')} ({cid}): "
+                    f"{type(pay_exc).__name__}: {pay_exc}"
+                )
+                return messages
         messages.append(f"🔴 JOIN FAILED for {comp.get('name')} ({cid}): {type(exc).__name__}: {exc}")
     return messages
 
@@ -294,7 +371,7 @@ def main() -> int:
         evidence["active_competitions"] = comps
 
         for comp in comps:
-            messages.extend(maybe_join_tournament(client, comp, state))
+            messages.extend(maybe_join_pvp(client, comp, state))
 
         if performance_snapshot_due(state):
             write_performance_snapshot(client, comps, state)
@@ -314,6 +391,8 @@ def main() -> int:
     evidence["supervisor_returncode"] = code
     evidence["supervisor_stdout"] = out
     evidence["supervisor_stderr"] = err
+    if any(token in out for token in ["BIG LOSS", "BOARD-PAIR TRAP", "PATTERN", "DRAWDOWN"]):
+        evidence["loss_tracking_state"] = load_json(LOSS_TRACKING_PATH, {})
     if out:
         messages.append(out)
     if code != 0:
