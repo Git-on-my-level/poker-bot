@@ -28,7 +28,7 @@ from pathlib import Path
 
 # ── Paths ──
 BOT_DIR = Path(__file__).resolve().parent
-PROFILE_PATH = BOT_DIR / "strategy_profile_pvp.yaml"
+PROFILE_PATH = BOT_DIR / "strategy_profile_pvp_v4.yaml"
 OPT_LOG = BOT_DIR / "data" / "optimizations.jsonl"
 OPT_STATE = BOT_DIR / "data" / "optimizer_state.json"
 

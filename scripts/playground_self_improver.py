@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Playground Self-Improver — reads PVP performance data and applies
-targeted adjustments to strategy_profile_pvp.yaml.
+targeted adjustments to the canonical V4 PVP strategy profile.
 
 This is the ACTION arm of the meta-optimizer (which only diagnoses).
 This script actually WRITES profile changes based on:
@@ -40,7 +40,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.arena_client import ArenaClient
 
-PVP_PROFILE_PATH = PROJECT_ROOT / "strategy_profile_pvp.yaml"
+PVP_PROFILE_PATH = PROJECT_ROOT / "strategy_profile_pvp_v4.yaml"
 BACKUP_DIR = PROJECT_ROOT / ".pvp-profile-backups"
 MIN_HANDS_BEFORE_ADJUST = 10  # Don't act on tiny samples
 MAX_ADJUSTMENT_PCT = 0.25     # Never change any param by more than 25% at once
