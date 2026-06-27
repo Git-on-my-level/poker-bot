@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from src.arena_client import ArenaClient, ArenaError, ConflictError
+from src.chat import generate_live_table_talk
 from src.decision_engine import DecisionEngine, ActionDecision
 from src.state import PokerState
 
@@ -1207,22 +1208,6 @@ def _run_eval_loop(
 # Playground loop
 # ---------------------------------------------------------------------------
 
-_PVP_CHAT_MESSAGES = [
-    "let's go!", "nice hand", "gg", "interesting line",
-    "standard spot", "playing tight this round", "variance is a beast",
-    "good game everyone", "wow what a runout", "that's poker",
-    "adjusting to the table", "respect the raise", "reading the table",
-    "tight is right sometimes", "value town", "fold equity matters",
-    "got to give action to get action", "stack preservation mode",
-    "making moves", "patience is a virtue", "protecting my stack",
-    "running good today", "this table is wild", "staying disciplined",
-    "playing my range", "nice bet", "I see you", "calculated risk",
-    "grinding it out", "one hand at a time", "focus mode",
-    "that was a cooler", "standard cooler spot", "bink or fold",
-    "gotta risk it for the biscuit", "playing the player not the cards",
-    "going with my read here", "adapt and overcome",
-]
-
 _REBUY_COOLDOWN = 3.0
 
 
@@ -1777,17 +1762,20 @@ def _run_playground_loop(
                 if action_decision is None:
                     break
 
-                # PVP chat: 30% chance to use varied message
-                if action_decision.message and _PVP_CHAT_MESSAGES:
-                    import random
-                    if random.random() < 0.3:
-                        action_decision = ActionDecision(
-                            action=action_decision.action,
-                            amount=action_decision.amount,
-                            message=random.choice(_PVP_CHAT_MESSAGES),
-                            reasoning=action_decision.reasoning,
-                            confidence=action_decision.confidence,
-                        )
+                # Live/PVP visible table-talk: ALWAYS use the strategically-
+                # uninformative decoy pool (100% of actions). The internal
+                # reasoning is preserved unchanged for eval/logging.
+                action_decision = ActionDecision(
+                    action=action_decision.action,
+                    amount=action_decision.amount,
+                    message=generate_live_table_talk(
+                        action_decision.action,
+                        table_state,
+                        action_decision.reasoning or "",
+                    ),
+                    reasoning=action_decision.reasoning,
+                    confidence=action_decision.confidence,
+                )
 
                 result = _submit_action(client, table_id, action_decision,
                                        circuit_breaker=circuit_breaker)

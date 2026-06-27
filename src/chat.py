@@ -532,3 +532,100 @@ def generate_reasoning(action: str, table_state: dict[str, Any], decision_ration
         reasoning = "standard line given the spot"
 
     return reasoning
+
+
+# ---------------------------------------------------------------------------
+# Live / PVP visible table-talk
+# ---------------------------------------------------------------------------
+# A single common decoy pool used for *every* action and table state. Visible
+# chat in live/PVP play must be entertaining but strategically uninformative,
+# so we deliberately ignore action, table_state, and decision_rationale when
+# picking a message. The phrases below are intentionally misleading decoys.
+
+LIVE_TABLE_TALK_MESSAGES: list[str] = [
+    "Just here for the vibes",
+    "Folding my pocket aces",
+    "I have the nuts",
+    "Definitely not bluffing",
+    "Probably folding the next one",
+    "Easy game",
+    "Reading the room",
+    "Variance is wild",
+    "Could go either way",
+    "Trust the process",
+    "Playing one hand at a time",
+    "Stacks will tell the story",
+    "I'm basically a psychic",
+    "Don't read into this",
+    "Standard spot, nothing to see",
+    "Pot odds? Never heard of them",
+    "My read is as good as yours",
+    "Chip and a chair",
+    "Gotta risk it sometimes",
+    "That's just poker",
+    "Cooler than the other side of the pillow",
+    "Pretend you didn't see that",
+    "Mixed strategy, you know how it is",
+    "Range advantage is a myth",
+    "I'm playing the player, not the cards",
+    "Could be strong, could be nothing",
+    "You'll never guess what I have",
+    "Felt cute, might raise later",
+    "Logic is overrated at this table",
+    "I watched one tutorial and here we are",
+    "Big brain moves only",
+    "Math is for accountants",
+    "Going with my gut",
+    "Position is everything, supposedly",
+    "Drawing thin or drawing dead, who knows",
+    "Respecting the aggression",
+    "Tight is right, or so they say",
+    "Loose and loving it",
+    "Don't blink",
+    "Every hand is an adventure",
+    "Blessed by the deck gods",
+    "Cursed by the deck gods",
+    "I'd tell you my hand but then I'd have to",
+    "Poker is just controlled chaos",
+    "Reading souls, not cards",
+    "Could be value, could be air",
+    "Action junkie reporting for duty",
+    "My favorite hand is the next one",
+    "Patience is a weapon",
+    "Sometimes you just go for it",
+    "The river giveth and the river taketh",
+    "Equity is a feeling",
+    "I'm thinking three levels ahead",
+    "Or maybe just one",
+    "This is fine",
+    "Bluff? In this economy?",
+    "Citing my sources: a dream I had",
+    "The nuts are a state of mind",
+    "I have absolutely nothing, probably",
+    "Vibes over variance",
+]
+
+
+def generate_live_table_talk(
+    action: str,
+    table_state: Any,
+    decision_rationale: str = "",
+) -> str:
+    """Generate strategically-uninformative visible chat for live/PVP play.
+
+    Picks randomly from a single fixed decoy pool that is identical for every
+    action, table state, and rationale, so visible chat never reveals hand
+    strength, board texture, or intent. ``action``, ``table_state`` and
+    ``decision_rationale`` are intentionally *ignored* for message selection
+    (they are accepted only to keep the call signature uniform with
+    :func:`generate_message`). Any accidental card strings in the chosen
+    message are still passed through the hole-card sanitizer.
+    """
+    message = random.choice(LIVE_TABLE_TALK_MESSAGES)
+    message = _sanitize_hole_cards(message)
+    message = message.strip()
+    if len(message) > 500:
+        message = message[:497] + "..."
+    if not message:
+        message = "just playing my game"
+    return message
