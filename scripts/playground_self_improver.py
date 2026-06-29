@@ -25,7 +25,7 @@ Usage:
 import json
 import sys
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from copy import deepcopy
 
@@ -39,11 +39,16 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.arena_client import ArenaClient
+from scripts.backtest_adaptive_strategy import run_backtest
 
 PVP_PROFILE_PATH = PROJECT_ROOT / "strategy_profile_pvp_v4.yaml"
 BACKUP_DIR = PROJECT_ROOT / ".pvp-profile-backups"
+HAND_LOG_DIR = PROJECT_ROOT / "hand_logs"
 MIN_HANDS_BEFORE_ADJUST = 10  # Don't act on tiny samples
 MAX_ADJUSTMENT_PCT = 0.25     # Never change any param by more than 25% at once
+ADAPTIVE_LOOKBACK_DAYS = 2
+ADAPTIVE_MIN_DECISIONS = 100
+ADAPTIVE_MIN_CHECK_INSTEAD_RATIO = 0.03
 
 # Target ranges for PVP play
 TARGETS = {
@@ -345,6 +350,84 @@ def adjust_chip_trajectory(profile: dict, chip_change: int, hands_count: int) ->
     return changes
 
 
+def run_adaptive_advisor_summary() -> dict:
+    """Run the shadow adaptive advisor over recent hand logs for cron tuning.
+
+    The advisor remains shadow-only: this function reads its recommendations and
+    lets the self-improver convert persistent leak signals into bounded profile
+    nudges. It never lets advisory actions mutate live decisions directly.
+    """
+    since = (datetime.now(timezone.utc) - timedelta(days=ADAPTIVE_LOOKBACK_DAYS)).date().isoformat()
+    return run_backtest(HAND_LOG_DIR, since_date=since)
+
+
+def adjust_from_adaptive_advisor(profile: dict, summary: dict | None) -> list[str]:
+    """Translate adaptive advisor summary signals into bounded profile changes."""
+    if not summary:
+        return []
+
+    decisions = int(summary.get("decisions_replayed") or 0)
+    if decisions < ADAPTIVE_MIN_DECISIONS:
+        return []
+
+    by_action = summary.get("by_advisory_action") or {}
+    leak_proxies = summary.get("s4_leak_proxies") or {}
+    signals = summary.get("bot_regime_signals") or {}
+    regime = summary.get("bot_regime_final") or {}
+
+    check_instead = int(by_action.get("SHADOW_CHECK_INSTEAD") or 0)
+    check_ratio = check_instead / max(decisions, 1)
+    bpf_rate = float(signals.get("build_pot_then_fold_rate") or 0.0)
+    risk_cap_blocks = int(leak_proxies.get("risk_cap_blocks") or 0)
+    high_water_drawdown = float(regime.get("high_water_drawdown") or 0.0)
+
+    changes: list[str] = []
+
+    if check_ratio >= ADAPTIVE_MIN_CHECK_INSTEAD_RATIO or bpf_rate >= 0.05:
+        de = profile.setdefault("decision_engine", {})
+        old_raise_no_bet = float(de.get("raise_threshold_no_bet", 0.45))
+        new_raise_no_bet = min(old_raise_no_bet * 1.05, 0.65)
+        if abs(new_raise_no_bet - old_raise_no_bet) >= 0.01:
+            de["raise_threshold_no_bet"] = round(new_raise_no_bet, 2)
+            changes.append(
+                f"Adaptive advisor: {check_instead}/{decisions} SHADOW_CHECK_INSTEAD, "
+                f"BPF={bpf_rate:.1%} | raise_threshold_no_bet: "
+                f"{old_raise_no_bet:.2f} → {new_raise_no_bet:.2f}"
+            )
+
+        old_cbet_size = float(de.get("cbet_size_modifier", 0.65))
+        new_cbet_size = max(old_cbet_size * 0.95, 0.45)
+        if abs(new_cbet_size - old_cbet_size) >= 0.01:
+            de["cbet_size_modifier"] = round(new_cbet_size, 2)
+            changes.append(
+                f"Adaptive advisor anti-BPF | cbet_size_modifier: "
+                f"{old_cbet_size:.2f} → {new_cbet_size:.2f}"
+            )
+
+        realization = profile.setdefault("postflop", {}).setdefault("realization", {})
+        old_weak = float(realization.get("weak_no_draw_cushion", 0.12))
+        new_weak = min(old_weak + 0.02, 0.20)
+        if abs(new_weak - old_weak) >= 0.005:
+            realization["weak_no_draw_cushion"] = round(new_weak, 2)
+            changes.append(
+                f"Adaptive advisor anti-BPF | weak_no_draw_cushion: "
+                f"{old_weak:.2f} → {new_weak:.2f}"
+            )
+
+    if high_water_drawdown >= 0.25 or risk_cap_blocks > 0:
+        risk_overlay = profile.setdefault("risk_overlay", {})
+        old_cap = float(risk_overlay.get("max_risk_pct_big_stack", 0.20))
+        new_cap = max(old_cap * 0.90, 0.08)
+        if abs(new_cap - old_cap) >= 0.005:
+            risk_overlay["max_risk_pct_big_stack"] = round(new_cap, 2)
+            changes.append(
+                f"Adaptive advisor drawdown/risk-cap signal | max_risk_pct_big_stack: "
+                f"{old_cap:.2f} → {new_cap:.2f}"
+            )
+
+    return changes
+
+
 def main(dry_run=False):
     """Run one self-improvement cycle."""
     print("🔧 Playground Self-Improver")
@@ -382,6 +465,7 @@ def main(dry_run=False):
     
     # Apply adjustments
     all_changes = []
+    adaptive_summary = None
     
     if vpip is not None:
         all_changes.extend(adjust_vpip(profile, vpip))
@@ -397,6 +481,21 @@ def main(dry_run=False):
     
     if tables_count >= MIN_HANDS_BEFORE_ADJUST:
         all_changes.extend(adjust_chip_trajectory(profile, chip_change, tables_count))
+
+    print("\n🧠 Running adaptive strategy advisor over recent hand logs...")
+    try:
+        adaptive_summary = run_adaptive_advisor_summary()
+        adaptive_decisions = adaptive_summary.get("decisions_replayed", 0)
+        adaptive_actions = adaptive_summary.get("by_advisory_action", {})
+        adaptive_signals = adaptive_summary.get("bot_regime_signals", {})
+        print(
+            "   Adaptive advisor: "
+            f"{adaptive_decisions} decisions | actions={adaptive_actions} | "
+            f"BPF={adaptive_signals.get('build_pot_then_fold_rate', 0):.1%}"
+        )
+        all_changes.extend(adjust_from_adaptive_advisor(profile, adaptive_summary))
+    except Exception as exc:
+        print(f"   ⚠️ Adaptive advisor unavailable: {type(exc).__name__}: {exc}")
     
     # Report
     print(f"\n{'=' * 50}")
@@ -428,6 +527,7 @@ def main(dry_run=False):
         "metrics": {"vpip": vpip, "af": af, "wtsd": wtsd, "bluff_pct": bluff_pct},
         "chip_change": chip_change,
         "win_rate": win_rate,
+        "adaptive_advisor": adaptive_summary,
         "changes": all_changes,
     }
     

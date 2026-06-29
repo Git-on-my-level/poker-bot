@@ -91,3 +91,43 @@ def test_backtest_refuses_missing_or_non_pvp_production_profile(tmp_path):
         assert "not a PVP profile" in str(exc)
     else:
         raise AssertionError("non-PVP production profile should fail loud")
+
+
+def test_playground_self_improver_uses_adaptive_advisor_signals():
+    profile = {
+        "decision_engine": {
+            "raise_threshold_no_bet": 0.45,
+            "cbet_size_modifier": 0.65,
+        },
+        "postflop": {"realization": {"weak_no_draw_cushion": 0.12}},
+        "risk_overlay": {"max_risk_pct_big_stack": 0.20},
+    }
+    summary = {
+        "decisions_replayed": 1000,
+        "by_advisory_action": {"SHADOW_CHECK_INSTEAD": 75},
+        "s4_leak_proxies": {"risk_cap_blocks": 2},
+        "bot_regime_signals": {"build_pot_then_fold_rate": 0.08},
+        "bot_regime_final": {"high_water_drawdown": 0.30},
+    }
+
+    changes = playground_self_improver.adjust_from_adaptive_advisor(profile, summary)
+
+    assert changes
+    assert profile["decision_engine"]["raise_threshold_no_bet"] == 0.47
+    assert profile["decision_engine"]["cbet_size_modifier"] == 0.62
+    assert profile["postflop"]["realization"]["weak_no_draw_cushion"] == 0.14
+    assert profile["risk_overlay"]["max_risk_pct_big_stack"] == 0.18
+
+
+def test_playground_self_improver_ignores_tiny_adaptive_samples():
+    profile = {"decision_engine": {"raise_threshold_no_bet": 0.45}}
+    summary = {
+        "decisions_replayed": playground_self_improver.ADAPTIVE_MIN_DECISIONS - 1,
+        "by_advisory_action": {"SHADOW_CHECK_INSTEAD": 50},
+        "bot_regime_signals": {"build_pot_then_fold_rate": 1.0},
+    }
+
+    changes = playground_self_improver.adjust_from_adaptive_advisor(profile, summary)
+
+    assert changes == []
+    assert profile["decision_engine"]["raise_threshold_no_bet"] == 0.45
