@@ -3,9 +3,13 @@ bankroll_protection:
   consecutive_bust_backoff_min: 5
   drawdown_warning_fraction: 0.5
   enabled: true
+  hard_tournament_drawdown_halt_fraction: 0.5
+  hard_tournament_start_baseline_chips: 1000
+  playground_hard_drawdown_halt_enabled: false
   max_rebuys_per_day: 5
   stop_loss_cooldown_sec: 300
   stop_loss_fraction: 0.5
+  stop_loss_throttle_hands: 25
 board_texture:
   high_rank_threshold: 8
 decision_engine:
@@ -213,9 +217,10 @@ postflop:
     air_no_draw_flop_cushion: 0.08
     weak_no_draw_cushion: 0.12
     multiway_weak_extra_cushion: 0.0
-    dominated_nodraw_turn_cap: 0.30
+    dominated_nodraw_turn_cap: 0.3
     dominated_nodraw_inflated_pot_factor: 0.75
     dominated_nodraw_spr_commit_threshold: 1.5
+    medium_single_draw_call_pot_frac_cap: 0.4
     top_pair_strong_kicker_min_rank: 13
   shove_committed_min_equity: 0.51
   shove_draw_max_equity: 0.67
@@ -309,6 +314,27 @@ preflop:
   vpip_target_station: 0.34
   vpip_target_tag: 0.24
 pvp_mode: true
+risk_overlay:
+  enabled: true
+  min_stack_multiple: 1.0
+  max_risk_pct_big_stack: 0.20
+  risk_pct_by_stack_multiple:
+    '3': 0.18
+    '4': 0.12
+    '5': 0.08
+  max_facing_bb_big_stack: 25.0
+  premium_preflop_hands:
+  - AA
+  - KK
+  allow_postflop_relative_strength:
+  - NUTS
+  proactive_no_call_strong_relative_strength:
+  - STRONG
+  - NUTS
+  proactive_no_call_min_equity: 0.70
+  proactive_no_call_max_spr: 3.0
+  proactive_no_call_value_bet_pot_frac: 0.60
+  proactive_no_call_value_bet_stack_cap: 0.18
 spr:
   committed_strength: 0.5
   committed_strength_high: 0.85

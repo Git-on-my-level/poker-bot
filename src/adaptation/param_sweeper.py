@@ -31,9 +31,9 @@ import copy
 import itertools
 import logging
 # [REMOVED by linter] import uuid
-# [REMOVED by linter] from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-# [REMOVED by linter] from typing import Any, Optional, Sequence
+from typing import Any, Optional
 
 import yaml
 

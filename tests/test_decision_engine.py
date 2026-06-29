@@ -15,8 +15,10 @@ from src.decision_engine import (
     _fast_fallback,
     _clamp_action,
     _validate_amount,
+    _apply_risk_overlay,
     DEADLINE_SAFETY_SECONDS,
 )
+from src.strategy_profile import StrategyProfile
 
 
 # ---------------------------------------------------------------------------
@@ -358,6 +360,31 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertTrue(len(result.message) > 0)
         self.assertTrue(len(result.reasoning) > 0)
 
+    def test_preflop_profile_open_sizes_survive_engine_chip_conversion(self):
+        self.engine._profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
+
+        btn = self.engine.decide(_make_preflop_state(
+            hole_cards=["Qs", "Ts"],
+            position="BTN",
+            pot=3,
+            current_bet=0,
+            to_call=0,
+            allowed_actions=["check", "raise", "all-in"],
+        ))
+        co = self.engine.decide(_make_preflop_state(
+            hole_cards=["Js", "Ts"],
+            position="CO",
+            pot=3,
+            current_bet=0,
+            to_call=0,
+            allowed_actions=["check", "raise", "all-in"],
+        ))
+
+        self.assertEqual(btn.action, "raise")
+        self.assertEqual(btn.amount, 22)
+        self.assertEqual(co.action, "raise")
+        self.assertEqual(co.amount, 23)
+
     def test_decide_postflop_returns_action_decision(self):
         state = _make_postflop_state()
         result = self.engine.decide(state)
@@ -648,6 +675,57 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "fold")
 
+    def test_risk_overlay_blocks_big_stack_medium_pot_bleed_at_5x(self):
+        state = _make_preflop_state(
+            hole_cards=["Qd", "Jh"],
+            position="CO",
+            num_players=4,
+            pot=900,
+            current_bet=450,
+            to_call=450,
+            my_stack=5000,
+            bb=10,
+            initial_chips=1000,
+            chip_state="active",
+            total_chips=5000,
+            allowed_actions=["fold", "call"],
+        )
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=450, confidence=0.70, reasoning="call medium pot before overlay"),
+            state,
+            state["allowed_actions"],
+            self.engine._profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("risk overlay", result.reasoning)
+
+    def test_risk_overlay_preserves_postflop_nuts_even_at_big_stack_cap(self):
+        state = _make_postflop_state(
+            hole_cards=["Ah", "Kh"],
+            board=["Qh", "Jh", "Th"],
+            street="flop",
+            num_players=3,
+            pot=900,
+            current_bet=450,
+            to_call=450,
+            my_stack=5000,
+            bb=10,
+            initial_chips=1000,
+            total_chips=5000,
+            allowed_actions=["fold", "call"],
+        )
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=450, confidence=0.95, reasoning="nuts", relative_strength="NUTS"),
+            state,
+            state["allowed_actions"],
+            self.engine._profile,
+        )
+
+        self.assertEqual(result.action, "call")
+
     def test_tournament_overlay_preserves_low_risk_aggression(self):
         state = _make_preflop_state(
             hole_cards=["Kd", "Kc"],
@@ -675,6 +753,175 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "raise")
         self.assertGreater(result.amount, 0)
+
+    def test_risk_overlay_resolves_opponent_count_alias(self):
+        engine = DecisionEngine()
+        engine._profile = {
+            "tournament_risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.10,
+                "max_facing_bb_big_stack": 25.0,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        state = _make_preflop_state(
+            opponent_count=5,
+            to_call=300,
+            current_bet=300,
+            my_stack=8000,
+            total_chips=8000,
+            initial_chips=1000,
+            allowed_actions=["fold", "call"],
+        )
+        state.pop("num_players", None)
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=300, confidence=0.70, reasoning="call before overlay"),
+            state,
+            state["allowed_actions"],
+            engine._profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("players=6", result.reasoning)
+
+    def test_risk_overlay_does_not_fold_strong_proactive_no_call_spot(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "allow_postflop_relative_strength": ["NUTS"],
+                "proactive_no_call_strong_relative_strength": ["STRONG", "NUTS"],
+                "proactive_no_call_min_equity": 0.70,
+                "proactive_no_call_max_spr": 3.0,
+                "proactive_no_call_value_bet_pot_frac": 0.60,
+                "proactive_no_call_value_bet_stack_cap": 0.18,
+            }
+        }
+        state = _make_postflop_state(
+            street="flop",
+            to_call=0,
+            current_bet=0,
+            pot=450,
+            my_stack=900,
+            total_chips=1100,
+            initial_chips=1000,
+            min_raise=40,
+            max_raise=900,
+            allowed_actions=["check", "raise", "all-in"],
+        )
+
+        result = _apply_risk_overlay(
+            Decision(
+                action="all_in",
+                amount=900,
+                confidence=0.86,
+                reasoning="low SPR strong value jam",
+                hand_equity=0.72,
+                relative_strength="STRONG",
+                spr=2.0,
+            ),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "check")
+        self.assertEqual(result.amount, 0)
+        self.assertIn("check instead of proactive all_in", result.reasoning)
+
+    def test_risk_overlay_checks_strong_no_call_spot_when_bet_unavailable(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "allow_postflop_relative_strength": ["NUTS"],
+                "proactive_no_call_strong_relative_strength": ["STRONG"],
+            }
+        }
+        state = _make_postflop_state(
+            to_call=0,
+            pot=500,
+            my_stack=1000,
+            total_chips=1500,
+            initial_chips=1000,
+            allowed_actions=["check", "all-in"],
+        )
+
+        result = _apply_risk_overlay(
+            Decision(
+                action="all_in",
+                amount=1000,
+                confidence=0.80,
+                reasoning="strong jam",
+                hand_equity=0.75,
+                relative_strength="STRONG",
+                spr=2.0,
+            ),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "check")
+        self.assertIn("check instead of proactive all_in", result.reasoning)
+
+    def test_risk_overlay_checks_oversized_strong_raise_no_call_spot(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "allow_postflop_relative_strength": ["NUTS"],
+                "proactive_no_call_strong_relative_strength": ["STRONG"],
+            }
+        }
+        state = _make_postflop_state(
+            to_call=0,
+            pot=500,
+            my_stack=1000,
+            total_chips=1500,
+            initial_chips=1000,
+            allowed_actions=["check", "raise"],
+        )
+
+        result = _apply_risk_overlay(
+            Decision(
+                action="raise",
+                amount=500,
+                confidence=0.80,
+                reasoning="oversized strong raise",
+                hand_equity=0.75,
+                relative_strength="STRONG",
+                spr=2.0,
+            ),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "check")
+        self.assertIn("check instead of proactive raise", result.reasoning)
+
+    def test_bet_sizing_resolves_player_count_alias_for_num_opponents(self):
+        engine = DecisionEngine()
+        state = _make_postflop_state(playerCount=6, pot=100, my_stack=1000)
+        state.pop("num_players", None)
+        captured = {}
+
+        def fake_choose_size(situation, min_raise, max_raise, profile=None):
+            captured["num_opponents"] = situation["num_opponents"]
+            return min_raise
+
+        decision = Decision(action="raise", amount=50, confidence=0.8, reasoning="value")
+        with patch("src.bet_sizing.choose_size", side_effect=fake_choose_size):
+            engine._apply_bet_sizing(decision, state)
+
+        self.assertEqual(captured["num_opponents"], 5)
 
 
 # ---------------------------------------------------------------------------

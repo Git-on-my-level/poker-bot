@@ -692,11 +692,12 @@ def preflop_decision(
                 size = profile.preflop_open_size(position.value)
             else:
                 size = OPEN_RAISE_SIZES[position]
-            # T-WIDE: Iso-raises — use profile for limper adjustments
-            limper_add_bb = profile.preflop_limper_add_bb() if profile else 1.0
+            # T-WIDE: Iso-raises — use linear per-limper sizing.
+            # Previous formula multiplied a growing per-limper add by the
+            # number of limpers, causing quadratic blow-ups (e.g. BTN vs
+            # 3 limpers -> 14.8BB). `iso_per_limper` is a per-limper add.
             iso_per_limper = profile.preflop_iso_raise_per_limper() if profile else 2.5
-            limper_add = limper_add_bb + min(num_limpers, 3) * (iso_per_limper - limper_add_bb)
-            size += num_limpers * limper_add
+            size += num_limpers * iso_per_limper
             # Return size in BBs (decision_engine multiplies by bb later)
             confidence = _confidence_from_group(group, position, "raise")
             return PreflopDecision(

@@ -34,8 +34,17 @@ PYTHON = ROOT / ".venv" / "bin" / "python3"
 SUPERVISOR = ROOT / "scripts" / "bot_supervisor.py"
 TARGET_TOURNAMENT_MIN_SEASON = 4
 SNAPSHOT_INTERVAL_SECONDS = 30 * 60
+CIRCUIT_BREAKER_PAUSE_SECONDS = 6 * 60 * 60
 
 sys.path.insert(0, str(ROOT))
+
+from src.tournament_circuit_breaker import (
+    DEFAULT_HALT_DIR,
+    is_halted,
+    record_halt,
+)
+
+HALT_DIR = DEFAULT_HALT_DIR
 
 
 def utcnow() -> datetime:
@@ -111,6 +120,31 @@ def should_emit(state: dict[str, Any], fp: str) -> bool:
 
 def mark_emitted(state: dict[str, Any], fp: str) -> None:
     state.setdefault("incidents", {}).setdefault(fp, {})["last_emitted"] = int(utcnow().timestamp())
+
+
+def circuit_breaker_active(state: dict[str, Any], cid: str) -> tuple[bool, str]:
+    breaker = state.get("circuit_breakers", {}).get(cid, {}) if isinstance(state, dict) else {}
+    until = int(breaker.get("pause_join_until_epoch") or 0)
+    if until and int(utcnow().timestamp()) < until:
+        return True, str(breaker.get("reason") or "risk circuit breaker active")
+    return False, ""
+
+
+def trip_circuit_breaker(state: dict[str, Any], cid: str, reason: str, *, pause_seconds: int = CIRCUIT_BREAKER_PAUSE_SECONDS) -> str:
+    until = int(utcnow().timestamp()) + int(pause_seconds)
+    state.setdefault("circuit_breakers", {})[cid] = {
+        "tripped_at": utcnow().isoformat(),
+        "pause_join_until_epoch": until,
+        "pause_join_until": datetime.fromtimestamp(until, tz=timezone.utc).isoformat(),
+        "reason": reason,
+        "action": "pause future join/rebuy attempts; manual review required before clearing",
+    }
+    return f"🧯 CIRCUIT BREAKER: paused join/rebuy for {cid} until {state['circuit_breakers'][cid]['pause_join_until']} — {reason}"
+
+
+def should_trip_circuit_from_supervisor(out: str) -> bool:
+    text = out.upper()
+    return any(token in text for token in ["DRAWDOWN", "BIG LOSS", "BOARD-PAIR TRAP", "BUSTED"])
 
 
 def write_bundle(fp: str, report: str, evidence: dict[str, Any]) -> Path:
@@ -229,6 +263,16 @@ def maybe_join_pvp(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> 
         return []
 
     cid = comp["id"]
+    halted, halt_reason = is_halted(cid, HALT_DIR)
+    if halted:
+        return [
+            f"🛑 JOIN PAUSED / HALTED for {comp.get('name')} ({cid}): {halt_reason}; "
+            "human investigation/clear required"
+        ]
+
+    active, reason = circuit_breaker_active(state, cid)
+    if active:
+        return [f"🧯 JOIN PAUSED for {comp.get('name')} ({cid}): {reason}"]
     entries = state.setdefault("pvp_entries", {})
     entry = entries.setdefault(cid, {})
     messages: list[str] = []
@@ -358,6 +402,36 @@ def incident_kind(text: str) -> str:
     return "incident"
 
 
+def apply_supervisor_risk_halts(out: str, comps: list[dict[str, Any]], state: dict[str, Any]) -> list[str]:
+    """Convert supervisor bankroll-risk signals into durable Tournament halts.
+
+    Playground remains non-fatal by default: it may still receive legacy timed
+    join pauses, but no hard halt file is written unless explicitly configured
+    in src.tournament_circuit_breaker.
+    """
+    upper = out.upper()
+    if "DRAWDOWN" not in upper and "BUSTED" not in upper:
+        return []
+    messages: list[str] = []
+    for comp in comps:
+        if not comp.get("registered"):
+            continue
+        cid = comp["id"]
+        if comp.get("kind") == "tournament":
+            path = record_halt(
+                comp,
+                "TOURNAMENT_DRAWDOWN_50: supervisor reported bankroll-risk incident; halt further Tournament play pending human investigation",
+                {"supervisor_signal": out[:1000]},
+                halt_dir=HALT_DIR,
+                source="all_games_watchdog.supervisor",
+            )
+            messages.append(f"🛑 HARD HALT recorded for {comp.get('name')} ({cid}): {path}")
+        elif comp.get("kind") == "playground":
+            # Keep existing non-fatal monitor/pause behavior only when config opts in.
+            continue
+    return messages
+
+
 def main() -> int:
     from src.arena_client import ArenaClient
 
@@ -393,6 +467,12 @@ def main() -> int:
     evidence["supervisor_stderr"] = err
     if any(token in out for token in ["BIG LOSS", "BOARD-PAIR TRAP", "PATTERN", "DRAWDOWN"]):
         evidence["loss_tracking_state"] = load_json(LOSS_TRACKING_PATH, {})
+    hard_halt_messages = apply_supervisor_risk_halts(out, evidence.get("active_competitions", []), state)
+    messages.extend(hard_halt_messages)
+    if should_trip_circuit_from_supervisor(out):
+        for comp in evidence.get("active_competitions", []):
+            if comp.get("registered") and comp.get("kind") == "playground":
+                messages.append(trip_circuit_breaker(state, comp["id"], "supervisor reported bankroll-risk incident"))
     if out:
         messages.append(out)
     if code != 0:

@@ -277,7 +277,7 @@ class TestJamOrFold:
             assert "combo draw" in result.reason.lower()
 
     def test_combo_draw_jams_when_ehs_high_enough(self):
-        """Combo draw with high EHS (after boost) should jam."""
+        """Combo draw with high EHS (after boost) should jam heads-up."""
         with patch("src.jam_fold._evaluator") as mock_eval:
             # EHS 0.52 + combo boost 0.10 = effective 0.62 > 0.57 (station threshold)
             mock_eval.estimate_equity.return_value = 0.52
@@ -289,11 +289,55 @@ class TestJamOrFold:
             mock_eval.classify_hand_tier.return_value = 2  # WEAK
 
             # SPR = 2.5, station-adjusted threshold = 0.57
-            state = _make_table_state(pot=100, to_call=0, stack=250)
+            state = _make_table_state(pot=100, to_call=0, stack=250, nplayers=2)
             result = jam_or_fold(state, is_station=True)
 
             assert result.should_jam is True
             assert result.action in ("all_in", "raise")
+
+    def test_multiway_gutshot_open_spot_does_not_jam_from_draw_boost(self):
+        """The Playground bust shape must not become an open-jam via flat HU draw boost."""
+        with patch("src.jam_fold._evaluator") as mock_eval:
+            mock_eval.estimate_equity.return_value = 0.51
+            mock_eval.detect_draws.return_value = {
+                "combo_draw": False,
+                "flush_draw": False,
+                "straight_draw": True,
+            }
+            mock_eval.classify_hand_tier.return_value = 2  # WEAK/draw, not made value
+
+            state = _make_table_state(
+                hole=["Ah", "Kh"], board=["5d", "Js", "Qc", "3d"],
+                pot=505, to_call=0, stack=551, max_raise=551,
+                nplayers=6, allowed=["check", "raise", "all-in"],
+            )
+            result = jam_or_fold(state, is_station=True)
+
+            assert result.should_jam is False
+            assert result.action == "check"
+
+    def test_missing_num_players_uses_conservative_multiway_not_heads_up(self):
+        """Missing player count must not silently unlock heads-up draw jams."""
+        with patch("src.jam_fold._evaluator") as mock_eval:
+            mock_eval.estimate_equity.return_value = 0.51
+            mock_eval.detect_draws.return_value = {"straight_draw": True}
+            mock_eval.classify_hand_tier.return_value = 2
+
+            state = _make_table_state(pot=505, to_call=0, stack=551, nplayers=2)
+            state.pop("num_players")
+            result = jam_or_fold(state, is_station=True)
+
+            assert result.should_jam is False
+            assert result.action == "check"
+            assert "missing num_players" in result.reason
+
+    def test_multiway_draw_boost_is_scaled_by_opponent_count(self):
+        adjusted_hu = adjust_ehs_for_draws(0.50, {"straight_draw": True}, num_opponents=1)
+        adjusted_multiway = adjust_ehs_for_draws(0.50, {"straight_draw": True}, num_opponents=5)
+
+        assert adjusted_hu == 0.55
+        assert adjusted_multiway < adjusted_hu
+        assert adjusted_multiway == 0.51
 
     def test_fallback_to_raise_when_all_in_not_available(self):
         """If all-in not in allowed actions, should fall back to raise."""

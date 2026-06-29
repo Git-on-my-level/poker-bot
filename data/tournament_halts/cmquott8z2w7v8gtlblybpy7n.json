@@ -1,0 +1,25 @@
+{
+  "clear_instruction": "Create/review explicit override then call clear_halt or remove cmquott8z2w7v8gtlblybpy7n.json after investigation; .clear files are one-shot evidence.",
+  "competition_id": "cmquott8z2w7v8gtlblybpy7n",
+  "competition_kind": "tournament",
+  "competition_name": "[Poker] Tournament S4",
+  "created_at": "2026-06-29T09:56:30.711542+00:00",
+  "halt_reason": "TOURNAMENT_DRAWDOWN_50",
+  "metrics": {
+    "baseline_chips": 1265.0,
+    "baseline_file": "/workspace/poker-bot/data/tournament_halts/baselines/cmquott8z2w7v8gtlblybpy7n.json",
+    "drawdown_fraction": 1.0,
+    "durable_baseline_chips": 1265.0,
+    "durable_high_water_chips": 1265.0,
+    "high_water_chips": 0.0,
+    "session_start_chips": 0.0,
+    "start_baseline_chips": 1000,
+    "total_chips": 0.0
+  },
+  "reason": "TOURNAMENT_DRAWDOWN_50: [Poker] Tournament S4 drew down 100.0% (1265 \u2192 0); halt further Tournament play pending human investigation",
+  "requires_human_investigation": true,
+  "source": "src.main.startup_sync",
+  "status": "halted",
+  "threshold_fraction": 0.5,
+  "updated_at": "2026-06-29T09:56:30.711565+00:00"
+}

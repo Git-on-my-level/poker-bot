@@ -89,6 +89,36 @@ def test_low_bluff_pct_refuses_more_bluffs_on_recent_chip_drawdown(monkeypatch):
     assert "state" not in saved
 
 
+def test_optimizer_blocks_any_fix_on_material_recent_chip_trend(monkeypatch):
+    saved = _patch_optimizer_io(
+        monkeypatch,
+        state={
+            "changes": [],
+            "last_chips": 5000,
+            "chip_history": [
+                {"table": 1, "stack": 5000},
+                {"table": 2, "stack": 4900},
+                {"table": 3, "stack": 4600},
+                {"table": 4, "stack": 4300},
+            ],
+        },
+        chips=4100,
+    )
+    stats = {"wtsd": 0.40, "wsd": 0.55}
+
+    applied = optimizer.apply_fix("wtsd", "high", dry_run=False, stats=stats)
+
+    assert applied is False
+    assert "profile" not in saved
+
+
+def test_record_chip_history_keeps_bounded_recent_window():
+    state = {"chip_history": [{"table": i, "stack": 1000 + i} for i in range(30)]}
+    optimizer.record_chip_history(state, 900, max_samples=25)
+    assert len(state["chip_history"]) == 25
+    assert state["chip_history"][-1]["stack"] == 900
+
+
 def test_low_bluff_pct_allows_bump_with_bounded_historical_outlier_risk(monkeypatch):
     saved = _patch_optimizer_io(monkeypatch)
     stats = {

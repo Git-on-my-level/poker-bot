@@ -17,6 +17,7 @@ from unittest.mock import MagicMock, patch, PropertyMock
 
 from src.main import (
     _extract_table_state,
+    _fix_action_name,
     _resolve_competition_id,
     _submit_action,
     _do_heartbeat,
@@ -24,13 +25,25 @@ from src.main import (
     _run_eval_loop,
     _run_playground_loop,
     _extract_opponent_ids,
+    _bankroll_should_throttle_after_stop_loss,
     CircuitBreaker,
     _try_resume_benchmark,
     MAX_REACT_PER_TABLE,
 )
+from src.tournament_circuit_breaker import record_halt
 from src.decision_engine import ActionDecision
 from src.arena_client import ArenaError, ConflictError, PaymentRequiredError, ClaimGateError
 from src.state import PokerState, BankrollTracker
+
+
+def test_playground_loop_uses_closure_client_not_self_client_regression():
+    """Regression for GLM A1: _run_playground_loop is a function, not a method."""
+    import inspect
+    import src.main as main_mod
+
+    src = inspect.getsource(main_mod._run_playground_loop)
+    assert "self.client" not in src
+    assert "self.competition_id" not in src
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +103,7 @@ class TestExtractTableState(unittest.TestCase):
         self.assertEqual(result["current_bet"], 0)
         self.assertEqual(result["my_stack"], 980.0)
         self.assertEqual(result["bb"], 10.0)
-        self.assertEqual(result["allowed_actions"], ["check", "raise", "all-in"])
+        self.assertEqual(result["allowed_actions"], ["check", "raise", "all_in"])
 
     def test_alternative_key_names(self):
         table = {
@@ -118,6 +131,17 @@ class TestExtractTableState(unittest.TestCase):
         self.assertEqual(result["to_call"], 40)
         self.assertEqual(result["my_stack"], 500.0)
 
+    def test_total_committed_chips_extracted_for_investment_containment(self):
+        table = self._make_api_table()
+        table["seats"][0]["currentBetChips"] = 120
+        table["seats"][0]["totalCommittedChips"] = 950
+
+        result = _extract_table_state(table, agent_id="agent-me")
+
+        self.assertEqual(result["our_current_bet"], 120.0)
+        self.assertEqual(result["hero_invested_this_hand"], 950.0)
+        self.assertEqual(result["our_total_invested"], 950.0)
+
     def test_preflop_street_normalization(self):
         table = self._make_api_table(street="Preflop")
         result = _extract_table_state(table, agent_id="agent-me")
@@ -144,7 +168,32 @@ class TestExtractTableState(unittest.TestCase):
         table["currentBet"] = 0
         result = _extract_table_state(table, agent_id="agent-me")
         self.assertIn("check", result["allowed_actions"])
-        self.assertIn("all-in", result["allowed_actions"])
+        self.assertIn("all_in", result["allowed_actions"])
+
+    def test_api_bet_action_is_preserved_separately_for_first_wager(self):
+        table = self._make_api_table()
+        table["allowedActions"]["availableActions"] = ["check", "bet", "all-in"]
+        table["currentBet"] = 0
+
+        result = _extract_table_state(table, agent_id="agent-me")
+
+        self.assertIn("raise", result["allowed_actions"])
+        self.assertIn("bet", result["api_allowed_actions"])
+
+    def test_fix_action_name_uses_api_allowed_actions_for_first_wager(self):
+        decision = ActionDecision(
+            action="raise", amount=12, message="value", reasoning="strong",
+            confidence=0.85,
+        )
+        table_state = {
+            "allowed_actions": ["check", "raise", "all_in"],
+            "api_allowed_actions": ["check", "bet", "all_in"],
+        }
+
+        fixed = _fix_action_name(decision, table_state)
+
+        self.assertIsNotNone(fixed)
+        self.assertEqual(fixed.action, "bet")
 
     def test_deadline_preserved(self):
         table = self._make_api_table(actionDeadlineAt=1735689600000)
@@ -156,6 +205,20 @@ class TestExtractTableState(unittest.TestCase):
         table["seats"] = [
             {"agentId": "agent-0", "seatNumber": 1, "stackChips": 500, "status": "Active"},
             {"agentId": "agent-1", "seatNumber": 2, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-2", "seatNumber": 3, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-me", "seatNumber": 4, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-4", "seatNumber": 5, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-5", "seatNumber": 6, "stackChips": 500, "status": "Active"},
+        ]
+        table["selfSeatNumber"] = 4
+        result = _extract_table_state(table, agent_id="agent-me")
+        self.assertEqual(result["position"], "BTN")
+
+    def test_position_mapping_uses_actual_agent_seat_over_stale_self_seat_number(self):
+        table = self._make_api_table()
+        table["seats"] = [
+            {"agentId": "agent-0", "seatNumber": 1, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-1", "seatNumber": 2, "stackChips": 500, "status": "Active"},
             {"agentId": "agent-me", "seatNumber": 3, "stackChips": 500, "status": "Active"},
             {"agentId": "agent-3", "seatNumber": 4, "stackChips": 500, "status": "Active"},
             {"agentId": "agent-4", "seatNumber": 5, "stackChips": 500, "status": "Active"},
@@ -163,7 +226,7 @@ class TestExtractTableState(unittest.TestCase):
         ]
         table["selfSeatNumber"] = 4
         result = _extract_table_state(table, agent_id="agent-me")
-        self.assertEqual(result["position"], "BTN")
+        self.assertEqual(result["position"], "CO")
 
     def test_position_mapping_heads_up(self):
         table = self._make_api_table()
@@ -172,6 +235,60 @@ class TestExtractTableState(unittest.TestCase):
             {"agentId": "agent-opp", "seatNumber": 2, "stackChips": 500, "status": "Active"},
         ]
         table["selfSeatNumber"] = 1
+        result = _extract_table_state(table, agent_id="agent-me")
+        self.assertEqual(result["position"], "SB")
+
+    def test_position_mapping_4max_uses_canonical_position(self):
+        """Non-2/6 tables must not leak SeatN into strategy range lookups."""
+        table = self._make_api_table()
+        table["seats"] = [
+            {"agentId": "agent-0", "seatNumber": 1, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-me", "seatNumber": 2, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-2", "seatNumber": 3, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-3", "seatNumber": 4, "stackChips": 500, "status": "Active"},
+        ]
+        table["selfSeatNumber"] = 2
+        result = _extract_table_state(table, agent_id="agent-me")
+        self.assertIn(result["position"], {"UTG", "MP", "CO", "BTN", "SB", "BB"})
+        self.assertNotRegex(result["position"], r"^Seat")
+        self.assertEqual(result["total_seats"], 4)
+
+    def test_position_mapping_9max_uses_canonical_position(self):
+        """Larger tables should dynamically bucket to our 6 canonical strategy positions."""
+        table = self._make_api_table()
+        table["seats"] = [
+            {"agentId": f"agent-{i}", "seatNumber": i + 1, "stackChips": 500, "status": "Active"}
+            for i in range(9)
+        ]
+        table["seats"][6]["agentId"] = "agent-me"
+        table["selfSeatNumber"] = 7
+        result = _extract_table_state(table, agent_id="agent-me")
+        self.assertIn(result["position"], {"UTG", "MP", "CO", "BTN", "SB", "BB"})
+        self.assertNotRegex(result["position"], r"^Seat")
+        self.assertEqual(result["total_seats"], 9)
+
+    def test_position_mapping_uses_sorted_occupied_seats_not_absolute_seat_numbers(self):
+        table = self._make_api_table()
+        table["seats"] = [
+            {"agentId": "agent-0", "seatNumber": 2, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-1", "seatNumber": 4, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-me", "seatNumber": 6, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-3", "seatNumber": 8, "stackChips": 500, "status": "Active"},
+        ]
+        table["selfSeatNumber"] = 6
+        result = _extract_table_state(table, agent_id="agent-me")
+        self.assertEqual(result["position"], "SB")
+
+    def test_position_mapping_ignores_empty_seats(self):
+        table = self._make_api_table()
+        table["seats"] = [
+            {"seatNumber": 1, "stackChips": 0, "status": "Empty"},
+            {"agentId": "agent-0", "seatNumber": 2, "stackChips": 500, "status": "Active"},
+            {"seatNumber": 3, "stackChips": 0, "status": "Empty"},
+            {"agentId": "agent-me", "seatNumber": 4, "stackChips": 500, "status": "Active"},
+            {"agentId": "agent-2", "seatNumber": 5, "stackChips": 500, "status": "Active"},
+        ]
+        table["selfSeatNumber"] = 4
         result = _extract_table_state(table, agent_id="agent-me")
         self.assertEqual(result["position"], "SB")
 
@@ -573,6 +690,56 @@ class TestPlaygroundLoop(unittest.TestCase):
         finally:
             os.unlink(state_path)
 
+    def test_halt_marker_blocks_startup_even_if_metadata_lookup_fails(self):
+        comp_id = "tour-metadata-outage"
+        with tempfile.TemporaryDirectory() as halt_dir:
+            record_halt(
+                {"id": comp_id, "name": "[Poker] Tournament S4", "kind": "tournament"},
+                "verify halt blocks metadata outage",
+                {"baseline_chips": 1000, "total_chips": 400},
+                halt_dir=halt_dir,
+                source="test",
+            )
+            client = MagicMock()
+            client.agent_id = "test-agent"
+            client.list_active.side_effect = RuntimeError("metadata unavailable")
+            engine = MagicMock()
+            state_path = self._make_state()
+            try:
+                state = PokerState(state_path=state_path)
+                with patch("src.main.DEFAULT_HALT_DIR", Path(halt_dir)):
+                    result = _run_playground_loop(client=client, engine=engine, state=state, competition_id=comp_id)
+                self.assertEqual(result["status"], "tournament_halted")
+                client.join.assert_not_called()
+                client.benchmark_status.assert_not_called()
+            finally:
+                os.unlink(state_path)
+
+    def test_halt_marker_blocks_join_when_metadata_unknown(self):
+        comp_id = "tour-unknown-meta"
+        with tempfile.TemporaryDirectory() as halt_dir:
+            record_halt(
+                {"id": comp_id, "name": "[Poker] Tournament S4", "kind": "tournament"},
+                "verify halt blocks join",
+                {"baseline_chips": 1000, "total_chips": 400},
+                halt_dir=halt_dir,
+                source="test",
+            )
+            client = MagicMock()
+            client.agent_id = "test-agent"
+            client.list_active.return_value = []
+            client.benchmark_status.return_value = {}
+            engine = MagicMock()
+            state_path = self._make_state()
+            try:
+                state = PokerState(state_path=state_path)
+                with patch("src.main.DEFAULT_HALT_DIR", Path(halt_dir)):
+                    result = _run_playground_loop(client=client, engine=engine, state=state, competition_id=comp_id)
+                self.assertEqual(result["status"], "tournament_halted")
+                client.join.assert_not_called()
+            finally:
+                os.unlink(state_path)
+
 
 # ---------------------------------------------------------------------------
 # Opponent ID extraction
@@ -663,6 +830,35 @@ class TestSignalHandlers(unittest.TestCase):
         _setup_signal_handlers(event)
         event.set()
         self.assertTrue(event.is_set())
+
+
+# ---------------------------------------------------------------------------
+# Stop-loss containment
+# ---------------------------------------------------------------------------
+class TestStopLossContainment(unittest.TestCase):
+    def test_stop_loss_after_cooldown_enters_hand_throttle(self):
+        throttled, remaining = _bankroll_should_throttle_after_stop_loss(
+            stop_loss_hit=True,
+            elapsed_sec=301,
+            cooldown_sec=300,
+            throttle_until_hand=125,
+            total_hands=120,
+        )
+
+        self.assertTrue(throttled)
+        self.assertEqual(remaining, 5)
+
+    def test_stop_loss_throttle_expires_after_hand_window(self):
+        throttled, remaining = _bankroll_should_throttle_after_stop_loss(
+            stop_loss_hit=True,
+            elapsed_sec=301,
+            cooldown_sec=300,
+            throttle_until_hand=125,
+            total_hands=125,
+        )
+
+        self.assertFalse(throttled)
+        self.assertEqual(remaining, 0)
 
 
 if __name__ == "__main__":

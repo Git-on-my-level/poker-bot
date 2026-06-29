@@ -40,6 +40,7 @@ from src.arena_client import ArenaClient, ArenaError, ConflictError
 from src.chat import generate_live_table_talk
 from src.decision_engine import DecisionEngine, ActionDecision
 from src.state import PokerState
+from src.tournament_circuit_breaker import DEFAULT_HALT_DIR, is_halted, is_tournament, maybe_trip_drawdown_halt
 
 logger = logging.getLogger("poker-bot")
 
@@ -275,6 +276,47 @@ def _resolve_competition_id(client: ArenaClient, mode: str) -> str:
 # Table state extraction
 # ---------------------------------------------------------------------------
 
+def _position_labels_for_player_count(player_count: int) -> list[str]:
+    """Return canonical strategy positions in occupied-seat order.
+
+    Downstream strategy modules only understand UTG/MP/CO/BTN/SB/BB, so larger
+    tables are bucketed into those six strategic regions rather than leaking
+    raw SeatN labels.
+    """
+    if player_count <= 0:
+        return []
+    if player_count == 1:
+        return ["BTN"]
+    if player_count == 2:
+        return ["SB", "BB"]
+    if player_count == 3:
+        return ["BTN", "SB", "BB"]
+    if player_count == 4:
+        return ["CO", "BTN", "SB", "BB"]
+    if player_count == 5:
+        return ["UTG", "CO", "BTN", "SB", "BB"]
+    if player_count == 6:
+        return ["UTG", "MP", "CO", "BTN", "SB", "BB"]
+    # Preserve late-position precision and bucket extra early/middle seats.
+    early_count = player_count - 4
+    early = ["UTG"] + ["MP"] * max(0, early_count - 1)
+    return early + ["CO", "BTN", "SB", "BB"]
+
+
+def _seat_is_occupied_for_position(seat: Dict[str, Any]) -> bool:
+    """Return whether a seat should count in positional order."""
+    if seat.get("seatNumber") is None:
+        return False
+    status = str(seat.get("status", "")).strip().lower()
+    if status in {"empty", "inactive", "sitting_out", "sitting out", "sittingout", "eliminated"}:
+        return False
+    return bool(
+        seat.get("agentId")
+        or seat.get("holeCards") is not None
+        or seat.get("stackChips") is not None
+        or seat.get("currentBetChips") is not None
+    )
+
 def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str, Any]:
     """Extract a standardized table_state dict from a pending-actions table."""
     # --- Street ---
@@ -364,11 +406,15 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
             allowed_actions = ["check", "bet", "all-in"]
 
     _API_ACTION_MAP = {"bet": "raise", "all-in": "all_in"}
+    api_allowed_actions = [
+        {"all-in": "all_in"}.get(a.lower(), a.lower()) for a in allowed_actions
+    ]
     allowed_actions = [_API_ACTION_MAP.get(a.lower(), a.lower()) for a in allowed_actions]
 
     # --- Current bet / to_call ---
     current_bet = float(table.get("currentBet", 0))
     our_current_bet = float(our_seat.get("currentBetChips", 0)) if our_seat else 0
+    our_total_invested = float(our_seat.get("totalCommittedChips", our_current_bet)) if our_seat else 0.0
     to_call = max(0, current_bet - our_current_bet)
     if call_chips > 0:
         to_call = float(call_chips)
@@ -381,16 +427,18 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
 
     # --- Position ---
     position = "MP"
-    if our_seat and self_seat_number:
-        seat_num = int(self_seat_number)
-        total_seats = len(seats)
-        if total_seats == 2:
-            position = "SB" if seat_num == 1 else "BB"
-        elif total_seats == 6:
-            pos_map = {1: "UTG", 2: "MP", 3: "CO", 4: "BTN", 5: "SB", 6: "BB"}
-            position = pos_map.get(seat_num, "MP")
-        else:
-            position = f"Seat{seat_num}"
+    if our_seat:
+        try:
+            our_seat_number = int(our_seat.get("seatNumber"))
+            position_seats = [s for s in seats if _seat_is_occupied_for_position(s)]
+            if our_seat not in position_seats:
+                position_seats.append(our_seat)
+            sorted_seats = sorted(position_seats, key=lambda s: int(s.get("seatNumber")))
+            seat_numbers = [int(s.get("seatNumber")) for s in sorted_seats]
+            labels = _position_labels_for_player_count(len(sorted_seats))
+            position = labels[seat_numbers.index(our_seat_number)]
+        except (TypeError, ValueError, IndexError):
+            position = "MP"
 
     # --- Number of active players ---
     num_players = sum(
@@ -448,15 +496,19 @@ def _extract_table_state(table: Dict[str, Any], agent_id: str = "") -> Dict[str,
         "stack": my_stack,
         "position": position,
         "num_players": num_players,
+        "total_seats": len(seats),
         "bb": bb,
         "min_raise": min_raise,
         "max_raise": max_raise,
         "allowed_actions": allowed_actions,
+        "api_allowed_actions": api_allowed_actions,
         "actionDeadlineAt": deadline,
         "is_preflop_raiser": is_preflop_raiser,
         "opponents_aggressive": opponents_aggressive,
         "amount_semantics": amount_semantics,
         "our_current_bet": our_current_bet,
+        "hero_invested_this_hand": our_total_invested,
+        "our_total_invested": our_total_invested,
         "self_seat_number": self_seat_number,
         "actions_this_street": actions_this_street,
         "num_limpers": sum(1 for a in actions_this_street
@@ -953,8 +1005,10 @@ def _fix_action_name(decision: Optional[ActionDecision], table_state: Dict[str, 
         return None
     action_lower = decision.action.lower().replace("-", "_")
     if action_lower == "raise":
-        # Check if API actually allows "bet" (meaning no prior bet exists)
-        allowed = table_state.get("allowed_actions", [])
+        # Check if API actually allows "bet" (meaning no prior bet exists).
+        # Strategy engines see canonical allowed_actions where bet maps to
+        # raise; api_allowed_actions preserves Arena's submit vocabulary.
+        allowed = table_state.get("api_allowed_actions", table_state.get("allowed_actions", []))
         allowed_lower = [a.lower().replace("-", "_") for a in allowed]
         if "bet" in allowed_lower and "raise" not in allowed_lower:
             # No prior bet on this street — use "bet" instead of "raise"
@@ -1226,6 +1280,25 @@ def _read_total_chips(bankroll_tracker) -> float:
     return pg.get("currentBankroll", 0.0)
 
 
+def _bankroll_should_throttle_after_stop_loss(
+    stop_loss_hit: bool,
+    elapsed_sec: float,
+    cooldown_sec: int,
+    throttle_until_hand: int,
+    total_hands: int,
+) -> tuple[bool, int]:
+    """Return whether post-stop-loss hand throttle is still active.
+
+    The stop-loss cooldown alone allowed Tournament S4 to resume immediately
+    after a deep drawdown. After cooldown has elapsed, keep the session in a
+    no-action throttle until a configured hand index/window expires.
+    """
+    if not stop_loss_hit or elapsed_sec < cooldown_sec:
+        return False, 0
+    remaining = max(0, int(throttle_until_hand) - int(total_hands))
+    return remaining > 0, remaining
+
+
 def _run_playground_loop(
     client: ArenaClient,
     engine: DecisionEngine,
@@ -1278,6 +1351,8 @@ def _run_playground_loop(
     _br_max_rebuys_day = 5
     _br_drawdown_warn_frac = 0.50
     _br_bust_backoff_min = 5.0
+    _br_stop_loss_throttle_hands = 25
+    _br_throttle_until_hand = 0
 
     # V24 tournament risk overlay metadata. Resolved once at startup and
     # refreshed participant totals from benchmark_status syncs.
@@ -1285,6 +1360,8 @@ def _run_playground_loop(
     _competition_season = None
     _competition_type = ""
     _participant_status = {}
+    _bankroll_config: dict[str, Any] = {}
+    _competition_meta: dict[str, Any] = {"id": competition_id}
     try:
         for _comp in client.list_active():
             _cid = _comp.get("competitionId", _comp.get("id", ""))
@@ -1292,6 +1369,12 @@ def _run_playground_loop(
                 _competition_name = _comp.get("name", "")
                 _competition_season = _comp.get("seasonNumber")
                 _competition_type = _comp.get("type", _comp.get("competitionType", ""))
+                _competition_meta = {
+                    "id": competition_id,
+                    "name": _competition_name,
+                    "seasonNumber": _competition_season,
+                    "type": _competition_type,
+                }
                 break
         logger.info(
             "Competition metadata: id=%s name=%r season=%s type=%r",
@@ -1299,6 +1382,23 @@ def _run_playground_loop(
         )
     except Exception as _meta_err:
         logger.warning("Competition metadata lookup failed: %s", _meta_err)
+
+    _halted_marker, _halt_reason = is_halted(competition_id, DEFAULT_HALT_DIR)
+    if _halted_marker:
+        logger.error(
+            "🛑 TOURNAMENT HALTED before startup sync: %s — human investigation/clear required",
+            _halt_reason,
+        )
+        return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
+
+    if is_tournament(_competition_meta):
+        _halted, _halt_reason = is_halted(competition_id, DEFAULT_HALT_DIR)
+        if _halted:
+            logger.error(
+                "🛑 TOURNAMENT HALTED before startup sync: %s — human investigation/clear required",
+                _halt_reason,
+            )
+            return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
 
     try:
         startup_sync = client.benchmark_status(competition_id)
@@ -1325,11 +1425,13 @@ def _run_playground_loop(
                 else:
                     _profile_br = {}
                 if isinstance(_profile_br, dict):
+                    _bankroll_config = dict(_profile_br)
                     _br_stop_frac = float(_profile_br.get("stop_loss_fraction", 0.40))
                     _br_cooldown_sec = int(_profile_br.get("stop_loss_cooldown_sec", 300))
                     _br_max_rebuys_day = int(_profile_br.get("max_rebuys_per_day", 5))
                     _br_drawdown_warn_frac = float(_profile_br.get("drawdown_warning_fraction", 0.50))
                     _br_bust_backoff_min = float(_profile_br.get("consecutive_bust_backoff_min", 5))
+                    _br_stop_loss_throttle_hands = int(_profile_br.get("stop_loss_throttle_hands", 25))
             except (ValueError, TypeError) as e:
                 logger.debug("Silent error in bankroll config parse: %s", e)  # keep defaults
 
@@ -1337,6 +1439,19 @@ def _run_playground_loop(
                 "Bankroll protection active: start=%.0f, stop-loss=%.0f%%, cooldown=%ds",
                 _br_session_start_chips, (1 - _br_stop_frac) * 100, _br_cooldown_sec,
             )
+
+            _halted, _halt_reason = maybe_trip_drawdown_halt(
+                _competition_meta,
+                total_chips=_br_session_start_chips,
+                session_start_chips=_br_session_start_chips,
+                high_water_chips=_br_peak_chips,
+                start_baseline_chips=ssp.get("initialChips"),
+                source="src.main.startup_sync",
+                config={"bankroll_protection": _bankroll_config},
+            )
+            if _halted:
+                logger.error("🛑 TOURNAMENT HALTED on startup bankroll sync: %s", _halt_reason)
+                return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
 
             # ── BUSTED on startup: exit cleanly, do NOT auto-rebuy ──
             # A bust triggers mandatory review via bust_review.py before any rebuy.
@@ -1365,6 +1480,10 @@ def _run_playground_loop(
 
         # Join if not already seated
         if not joined:
+            _halted, _halt_reason = is_halted(competition_id, DEFAULT_HALT_DIR)
+            if _halted:
+                logger.error("🛑 TOURNAMENT HALTED before join: %s", _halt_reason)
+                return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
             try:
                 join_result = client.join(competition_id)
                 logger.info("Joined playground: %s",
@@ -1425,7 +1544,7 @@ def _run_playground_loop(
                     # but bankrollChips < buy-in).  Check participant state before deciding.
                     logger.warning("Chip-related join conflict (409): %s — checking participant state...", e)
                     try:
-                        part = self.client.benchmark_status(self.competition_id)
+                        part = client.benchmark_status(competition_id)
                         p = (part.get("participant") or {}) if isinstance(part, dict) else {}
                         total_chips = p.get("totalChips", 0)
                         bankroll = p.get("bankrollChips", 0)
@@ -1554,10 +1673,24 @@ def _run_playground_loop(
                         _participant_status = dict(_br_p)
                     _br_now = float(_br_p.get("totalChips", 0) or 0)
                     _br_state = _br_p.get("chipState", "")
+                    _br_total_hands = int(_br_p.get("totalHands", 0) or 0)
 
                     # Update peak
                     if _br_now > _br_peak_chips:
                         _br_peak_chips = _br_now
+
+                    _halted, _halt_reason = maybe_trip_drawdown_halt(
+                        _competition_meta,
+                        total_chips=_br_now,
+                        session_start_chips=_br_session_start_chips,
+                        high_water_chips=_br_peak_chips,
+                        start_baseline_chips=_br_p.get("initialChips"),
+                        source="src.main.bankroll_protection",
+                        config={"bankroll_protection": _bankroll_config},
+                    )
+                    if _halted and is_tournament(_competition_meta):
+                        logger.error("🛑 TOURNAMENT HALTED by hard drawdown breaker: %s", _halt_reason)
+                        return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
 
                     # Drawdown warning (50% down from peak)
                     if _br_peak_chips > 0 and not _br_drawdown_warned:
@@ -1583,6 +1716,7 @@ def _run_playground_loop(
                             )
                             _br_stop_loss_hit = True
                             _br_stop_loss_time = _time.time()
+                            _br_throttle_until_hand = _br_total_hands + max(0, _br_stop_loss_throttle_hands)
 
                         # If in cooldown, skip actions but keep polling
                         if _br_stop_loss_hit:
@@ -1598,13 +1732,30 @@ def _run_playground_loop(
                                 time.sleep(PLAYGROUND_POLL_INTERVAL)
                                 continue
                             else:
-                                # Cooldown over — reset and resume
+                                throttled, hands_remaining = _bankroll_should_throttle_after_stop_loss(
+                                    _br_stop_loss_hit,
+                                    _br_elapsed,
+                                    _br_cooldown_sec,
+                                    _br_throttle_until_hand,
+                                    _br_total_hands,
+                                )
+                                if throttled:
+                                    if int(chip_audit_tick) % 60 == 0:
+                                        logger.info(
+                                            "🛑 Stop-loss hand throttle: %d hands remaining "
+                                            "(chips=%.0f)",
+                                            hands_remaining, _br_now,
+                                        )
+                                    time.sleep(PLAYGROUND_POLL_INTERVAL)
+                                    continue
+                                # Cooldown + throttle over — reset and resume
                                 logger.info(
-                                    "✅ Stop-loss cooldown over (%ds). Resuming play. "
+                                    "✅ Stop-loss containment over (%ds + hand throttle). Resuming play. "
                                     "New session baseline: %.0f chips.",
                                     _br_cooldown_sec, _br_now,
                                 )
                                 _br_stop_loss_hit = False
+                                _br_throttle_until_hand = 0
                                 _br_session_start_chips = _br_now
                                 _br_peak_chips = _br_now
                                 _br_drawdown_warned = False
@@ -1612,7 +1763,9 @@ def _run_playground_loop(
                 except Exception as _br_err:
                     logger.debug("Bankroll protection check skipped: %s", _br_err)
 
-            if _stuck_chip_detected:
+            if _stuck_chip_detected and circuit_breaker.state == "open":
+                logger.debug("Stuck-chip join-retry suppressed while API circuit breaker is open")
+            elif _stuck_chip_detected:
                 _join_retry_counter += 1
                 JOIN_RETRY_INTERVAL = _JOIN_RETRY_INTERVAL  # ~10 min (was 180/~30min — too slow)
                 if _join_retry_counter >= JOIN_RETRY_INTERVAL:
@@ -1645,7 +1798,9 @@ def _run_playground_loop(
                     except Exception as retry_err:
                         logger.debug("Join-retry error: %s", retry_err)
 
-            if not _stuck_chip_detected and joined:
+            if not _stuck_chip_detected and joined and circuit_breaker.state == "open":
+                logger.debug("Unseated rejoin suppressed while API circuit breaker is open")
+            elif not _stuck_chip_detected and joined:
                 _unseated_rejoin_counter += 1
                 UNSEATED_REJOIN_INTERVAL = 20  # ~30s-1min at backoff-adjusted poll
                 if _unseated_rejoin_counter >= UNSEATED_REJOIN_INTERVAL:
@@ -1685,6 +1840,15 @@ def _run_playground_loop(
             continue
 
         tables.sort(key=lambda t: t.get("actionDeadlineAt", t.get("deadline", "9999")))
+
+        if is_tournament(_competition_meta):
+            _halted, _halt_reason = is_halted(competition_id, DEFAULT_HALT_DIR)
+            if _halted:
+                logger.error(
+                    "🛑 TOURNAMENT HALTED with pending tables; refusing new decisions/actions: %s",
+                    _halt_reason,
+                )
+                return {"status": "tournament_halted", "reason": _halt_reason, "action": "human_investigation_required"}
 
         # Got tables to act on — reset idle backoff AND stuck-chip flag
         idle_poll_count = 0

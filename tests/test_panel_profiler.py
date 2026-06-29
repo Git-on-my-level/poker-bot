@@ -756,7 +756,7 @@ class TestGetAdjustmentForBot:
         adj = profiler.get_adjustment_for_bot("s1")
         assert adj["bluff_frequency_mult"] < 1.0  # reduced bluffing
         assert adj["value_bet_width_mult"] > 1.0   # wider value bets
-        assert adj["never_bluff"] is True           # stations: never bluff
+        assert adj["never_bluff"] is False          # stations: reduce, don't disable, bluffs
         assert adj["trap_with_strong_hands"] is False
 
     def test_rock_adjustment(self, profiler, mock_client):

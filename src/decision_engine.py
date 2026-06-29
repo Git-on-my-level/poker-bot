@@ -41,6 +41,7 @@ from src.opponent_tracker import (
 from src.strategy_profile import StrategyProfile
 from src.jam_fold import jam_or_fold, is_jam_fold_zone, compute_spr as _compute_jam_spr
 from src.hand_logger import log_decision_from_decision
+from src.player_count import resolve_num_players
 # Lazy imports for preflop, postflop, bet_sizing, chat — avoid circular imports
 # (postflop.py imports Decision from this module)
 
@@ -477,6 +478,7 @@ def _apply_risk_overlay(
     min_stack_multiple = float(overlay_cfg.get("min_stack_multiple", 5.0))
     max_risk_pct = float(overlay_cfg.get("max_risk_pct_big_stack", 0.20))
     max_facing_bb = float(overlay_cfg.get("max_facing_bb_big_stack", 100.0))
+    risk_ramp = overlay_cfg.get("risk_pct_by_stack_multiple", {})
     premium_hands = {str(h).upper() for h in overlay_cfg.get("premium_preflop_hands", ["AA", "KK"])}
     postflop_allow = {
         str(s).upper()
@@ -488,19 +490,27 @@ def _apply_risk_overlay(
         return decision
 
     allowed_lower = {_normalize_to_internal(a) for a in allowed_actions}
-    if "fold" not in allowed_lower:
-        return decision
 
     stack = float(table_state.get("my_stack", table_state.get("stack", 0)) or 0)
     total = float(table_state.get("total_chips", table_state.get("totalChips", stack)) or stack)
     initial = float(table_state.get("initial_chips", table_state.get("initialChips", 0)) or 0)
     to_call = float(table_state.get("to_call", table_state.get("current_bet", 0)) or 0)
     bb = float(table_state.get("bb", 0) or 0)
-    num_players = int(table_state.get("num_players", table_state.get("playerCount", 2)) or 2)
+    num_players = resolve_num_players(table_state, fallback=6)
 
     stack_multiple = (total / initial) if initial > 0 else 1.0
     if stack_multiple < min_stack_multiple:
         return decision
+    if isinstance(risk_ramp, dict) and risk_ramp:
+        applicable_caps = []
+        for multiple, cap in risk_ramp.items():
+            try:
+                if stack_multiple >= float(multiple):
+                    applicable_caps.append(float(cap))
+            except (TypeError, ValueError):
+                continue
+        if applicable_caps:
+            max_risk_pct = min(max_risk_pct, min(applicable_caps))
 
     risk_amount = 0.0
     if action == "call":
@@ -518,6 +528,91 @@ def _apply_risk_overlay(
     preflop_premium = street == "preflop" and hand.upper() in premium_hands
     postflop_nutted = (decision.relative_strength or "").upper() in postflop_allow
     if preflop_premium or postflop_nutted:
+        return decision
+
+    # Do not turn proactive strong value into a fold when there is no price to
+    # call. The overlay's main job is preventing bad stack-off calls and
+    # over-committed speculative raises. In low-SPR checked-to spots, a balanced
+    # strategy keeps strong hands in a betting/checking mix; folding KK/STRONG
+    # because an all-in candidate risks 100% of stack is dominated by checking
+    # back or using a capped value bet.
+    equity = decision.hand_equity
+    try:
+        equity_f = float(equity) if equity is not None else None
+    except (TypeError, ValueError):
+        equity_f = None
+    rel = (decision.relative_strength or "").upper()
+    strong_rels = {
+        str(s).upper()
+        for s in overlay_cfg.get("proactive_no_call_strong_relative_strength", ["STRONG", "NUTS"])
+    }
+    min_equity = float(overlay_cfg.get("proactive_no_call_min_equity", 0.70))
+    max_spr = float(overlay_cfg.get("proactive_no_call_max_spr", 3.0))
+    spr = decision.spr
+    if spr is None:
+        pot = float(table_state.get("pot", 0) or 0)
+        spr = stack / pot if pot > 0 else None
+    is_strong_no_call = (
+        to_call <= 0
+        and action in {"raise", "bet", "all_in"}
+        and (rel in strong_rels or (equity_f is not None and equity_f >= min_equity))
+        and (spr is None or float(spr) <= max_spr)
+    )
+    if is_strong_no_call:
+        allowed_internal = allowed_lower
+        pot = float(table_state.get("pot", 0) or 0)
+        min_raise = int(table_state.get("min_raise", 0) or 0)
+        max_raise = int(table_state.get("max_raise", stack) or stack)
+        cap_pct = float(overlay_cfg.get("proactive_no_call_value_bet_stack_cap", max_risk_pct))
+        pot_frac = float(overlay_cfg.get("proactive_no_call_value_bet_pot_frac", 0.60))
+        capped_amount = int(max(min_raise, min(max_raise, max(1.0, pot * pot_frac), stack * cap_pct)))
+
+        if "check" in allowed_internal:
+            # Checked-to strong hands can preserve stack without folding. Prefer
+            # the zero-risk line in tournament preservation mode; if checking is
+            # not legal, fall back to a capped value size rather than a jam.
+            reason = (
+                f"risk overlay: check instead of proactive {action}; "
+                f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} to_call=0"
+            )
+            logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+            return replace(
+                decision,
+                action="check",
+                amount=0,
+                confidence=max(decision.confidence, 0.70),
+                reasoning=f"{decision.reasoning} [{reason}]",
+            )
+        if action == "all_in" and {"raise", "bet"} & allowed_internal and capped_amount > 0:
+            new_action = "bet" if "bet" in allowed_internal and "raise" not in allowed_internal else "raise"
+            reason = (
+                f"risk overlay: downgrade proactive {action} to capped {new_action}; "
+                f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} "
+                f"to_call=0 rel={rel or '?'} equity={equity_f if equity_f is not None else '?'}"
+            )
+            logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+            return replace(
+                decision,
+                action=new_action,
+                amount=capped_amount,
+                confidence=max(decision.confidence, 0.72),
+                reasoning=f"{decision.reasoning} [{reason}]",
+            )
+        if "check" in allowed_internal:
+            reason = (
+                f"risk overlay: check instead of proactive {action}; "
+                f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} to_call=0"
+            )
+            logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+            return replace(
+                decision,
+                action="check",
+                amount=0,
+                confidence=max(decision.confidence, 0.70),
+                reasoning=f"{decision.reasoning} [{reason}]",
+            )
+
+    if "fold" not in allowed_lower:
         return decision
 
     reason = (
@@ -1195,7 +1290,19 @@ class DecisionEngine:
         decision: Decision,
         table_state: Dict[str, Any],
     ) -> Decision:
-        """Apply bet_sizing.choose_size() for raise/bet decisions."""
+        """Apply bet_sizing.choose_size() for raise/bet decisions.
+
+        Preserve preflop open/iso sizes from src.preflop because they are
+        profile-backed in BB and already converted to chips by _decide_preflop.
+        Facing-raise 3-bet/4-bet paths retain the existing downstream sizing cap
+        so risk-overlay behavior for raise wars does not drift.
+        """
+        if (
+            str(table_state.get("street", "")).lower() == "preflop"
+            and str(decision.reasoning or "").startswith("Open-raise")
+        ):
+            return decision
+
         from src import bet_sizing  # lazy import
         try:
             pot = float(table_state.get("pot", 0))
@@ -1236,7 +1343,7 @@ class DecisionEngine:
                 "is_value": not _is_bluff_decision,
                 "is_cbet": table_state.get("is_preflop_raiser", False) and decision.confidence >= 0.4,
                 "is_blocking": False,
-                "num_opponents": table_state.get("num_players", 2) - 1,
+                "num_opponents": max(1, resolve_num_players(table_state, fallback=6) - 1),
                 "bb": bb,
                 "position": table_state.get("position", "MP"),
                 "invested_ratio": table_state.get("invested_ratio", 0.0),

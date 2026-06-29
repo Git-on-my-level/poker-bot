@@ -112,9 +112,9 @@ class TestRiverOverbet:
             "invested_ratio": 0.0,
         }
         size = choose_size(situation, 1, 10000)
-        # Should be >= 125% pot and <= 200% pot
-        assert pot * 1.25 <= size <= pot * 2.00, (
-            f"Overbet size {size} not in [{pot*1.25}, {pot*2.00}]"
+        # S5 supports larger polarized river overbets up to 300% pot.
+        assert pot * 1.25 <= size <= pot * 3.00, (
+            f"Overbet size {size} not in [{pot*1.25}, {pot*3.00}]"
         )
 
     def test_overbet_nuts_sizing_at_maximum(self):

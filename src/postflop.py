@@ -53,6 +53,7 @@ from src.pot_odds import (
 from src.bet_sizing import choose_size
 from src.decision_engine import Decision
 from src.board_texture import board_from_strings, BoardTexture, Wetness
+from src.player_count import resolve_num_players
 
 logger = logging.getLogger(__name__)
 
@@ -334,12 +335,60 @@ def _equity_realization_cushion(ctx: PipelineContext, street: str, pot: float, t
     strength = ctx.relative_strength
     if strength == RelativeStrength.AIR and street == "flop" and bet_frac >= 0.25:
         return float(_profile_get(profile, "postflop.realization.air_no_draw_flop_cushion", 0.08) or 0.0)
-    if strength == RelativeStrength.WEAK and bet_frac >= 0.35:
+    if strength == RelativeStrength.WEAK and (bet_frac >= 0.35 or num_players >= 3):
         base = float(_profile_get(profile, "postflop.realization.weak_no_draw_cushion", 0.12) or 0.0)
         if num_players >= 3:
             base += float(_profile_get(profile, "postflop.realization.multiway_weak_extra_cushion", 0.00) or 0.0)
         return base
     return 0.0
+
+
+def _hero_invested_this_hand(ctx: PipelineContext, my_stack: float) -> float:
+    """Best-effort explicit chips already put in by hero this hand.
+
+    Prefer live/adaptor fields over the legacy SPR approximation used by
+    _pvp_should_not_fold. This guard is for risk containment before adding new
+    chips, so an absent field means "no explicit containment signal".
+    """
+    table_state = ctx._table_state or {}
+    for key in (
+        "hero_invested_this_hand",
+        "heroInvestedThisHand",
+        "invested_this_hand",
+        "our_total_invested",
+        "our_current_bet",
+    ):
+        if key in table_state:
+            try:
+                return max(0.0, float(table_state.get(key) or 0.0))
+            except (TypeError, ValueError):
+                return 0.0
+    ratio = table_state.get("invested_ratio")
+    if ratio is not None:
+        try:
+            return max(0.0, float(ratio)) * max(float(my_stack), 1.0)
+        except (TypeError, ValueError):
+            return 0.0
+    return 0.0
+
+
+def _should_contain_non_nutted_investment(
+    ctx: PipelineContext,
+    my_stack: float,
+    to_call: float = 0.0,
+    cap_ratio: float = 0.18,
+) -> bool:
+    """True when another aggressive/calling chip should be avoided.
+
+    Preserves NUTS/STRONG value and robust draws; contains medium/weak/air
+    hands that have already built a pot and can still be forced to abandon.
+    """
+    if ctx.relative_strength in (RelativeStrength.NUTS, RelativeStrength.STRONG):
+        return False
+    if _has_robust_draw(ctx.draws):
+        return False
+    invested = _hero_invested_this_hand(ctx, my_stack)
+    return (invested + max(float(to_call), 0.0)) / max(float(my_stack), 1.0) >= cap_ratio
 
 
 def _thin_value_allowed(ctx: PipelineContext, street: str, num_players: int, is_dry: bool) -> bool:
@@ -581,7 +630,7 @@ def decide_postflop(
     to_call = float(table_state.get("to_call", current_bet))  # amount WE need to add
     my_stack = float(table_state.get("my_stack", 1000))
     position_str = table_state.get("position", "MP")
-    num_players = int(table_state.get("num_players", 2))
+    num_players = resolve_num_players(table_state, fallback=6)
     street = table_state.get("street", "flop")
     allowed_actions = table_state.get("allowed_actions", ["fold", "check", "call", "raise", "all_in"])
     is_preflop_raiser = table_state.get("is_preflop_raiser", False)
@@ -1004,7 +1053,7 @@ def _stage_hand_eval(
             num_players=num_players,
         )
         ctx.hand_equity = compute_range_adjusted_equity(
-            hole_cards, board, num_players, num_sims,
+            hole_cards, board, max(1, num_players - 1), num_sims,
             deadline_arg, _range_est,
         )
         # Store range info for logging/debugging
@@ -1500,6 +1549,7 @@ def _action_facing_bet(
     # stations for value, not just call. This was a major AF killer.
     if strength == RelativeStrength.MEDIUM:
         p = ctx._profile
+        contain_investment = _should_contain_non_nutted_investment(ctx, my_stack, to_call)
 
         # V5 FIX: All-in call threshold — prevent calling off entire stack
         # with weak medium hands (like 55). This was a DEAD PARAMETER (0.0)
@@ -1545,7 +1595,7 @@ def _action_facing_bet(
 
         # V17→V18: RAISE medium hands on turn IP more often (AF boost)
         # V17 had 0.72 — barely any hands qualified. V18: 0.55 — top pair + draws raise.
-        if street == "turn" and equity >= 0.55 and is_ip:
+        if street == "turn" and equity >= 0.55 and is_ip and not contain_investment:
             if _can_bet(allowed_actions):
                 return ("raise", 0, 0.70, "V18: Raise medium hand on turn IP (value/protection)")
 
@@ -1558,8 +1608,26 @@ def _action_facing_bet(
 
         if has_strong_draw:
             # Call with good draws — stations don't fold so implied odds are great
-            # (but only on flop/turn — on river draws are worthless)
+            # (but only on flop/turn — on river draws are worthless). A single
+            # straight/flush draw is not enough to call large medium-pot prices;
+            # reserve those continues for combo/robust draws to avoid build-then-
+            # abandon bleed when the turn bricks.
             if street != "river":
+                raw_draw_price_cap = _profile_get(
+                    p,
+                    "postflop.realization.medium_single_draw_call_pot_frac_cap",
+                    0.40,
+                )
+                try:
+                    draw_price_cap = float(raw_draw_price_cap) if isinstance(raw_draw_price_cap, (int, float, str)) else 0.40
+                except (TypeError, ValueError):
+                    draw_price_cap = 0.40
+                bet_frac = to_call / pot if pot > 0 else 1.0
+                if not has_combo_draw and bet_frac > draw_price_cap:
+                    if "fold" in allowed_actions:
+                        return ("fold", 0, 0.61,
+                                f"PVP medium draw price cap: fold single draw above cap "
+                                f"(bet_frac={bet_frac:.2f} cap={draw_price_cap:.2f})")
                 call_equity_mult_draw = p.get("postflop.call_equity_mult_draw", 0.75) if p else 0.75
                 if equity >= effective_eq_needed * call_equity_mult_draw:
                     if "call" in allowed_actions:
@@ -1608,8 +1676,9 @@ def _action_facing_bet(
         if street == "turn":
             # PVP override: aggressive play
             if _is_pvp_mode(ctx._profile):
+                contain_investment = _should_contain_non_nutted_investment(ctx, my_stack, to_call)
                 # V18 NEW: Raise small turn bets with decent equity (AF boost!)
-                if to_call > 0 and _can_bet(allowed_actions):
+                if to_call > 0 and _can_bet(allowed_actions) and not contain_investment:
                     bet_frac = to_call / pot if pot > 0 else 1.0
                     # Facing ≤50% pot with ≥50% equity → raise for value/protection
                     if bet_frac <= 0.50 and equity >= 0.50:
@@ -1628,7 +1697,12 @@ def _action_facing_bet(
                     if not _pvp_should_not_fold(ctx, equity, eq_needed, strength, street, to_call, pot):
                         if "fold" in allowed_actions:
                             return ("fold", 0, 0.53, "PVP-V3: Fold medium turn huge overbet")
-                # Call everything else — we have a real made hand
+                # Call everything else — we have a real made hand unless the
+                # build-then-abandon guard says the hand already exceeded its
+                # non-nutted investment cap. In containment, calling is still
+                # adding chips; fold rather than leak more into a medium-pot line.
+                if contain_investment and "fold" in allowed_actions:
+                    return ("fold", 0, 0.57, "PVP investment containment: fold medium hand after non-nutted investment cap")
                 if "call" in allowed_actions:
                     return ("call", int(to_call), 0.55, "PVP-V3: Call medium hand on turn")
                 if "fold" in allowed_actions:
@@ -1654,10 +1728,11 @@ def _action_facing_bet(
         #       V3: Call liberally. V18: RAISE small bets for value/protection + fold equity.
         #       Smart bots fold to aggression; calling stations get value-raised.
         if _is_pvp_mode(ctx._profile):
+            contain_investment = _should_contain_non_nutted_investment(ctx, my_stack, to_call)
             # V18 NEW: Raise small-moderate flop bets with decent equity (AF boost!)
             # When facing ≤50% pot bet and we have ≥40% equity → RAISE for value/protection
             # This is the single biggest AF fix: medium hands were 100% call/fold on flop.
-            if to_call > 0 and _can_bet(allowed_actions):
+            if to_call > 0 and _can_bet(allowed_actions) and not contain_investment:
                 bet_frac = to_call / pot if pot > 0 else 1.0
                 if bet_frac <= 0.50 and equity >= 0.40:
                     return ("raise", 0, 0.65, "V18: Raise medium hand vs small flop bet (value/protection)")
@@ -1672,6 +1747,10 @@ def _action_facing_bet(
                     if "fold" in allowed_actions:
                         return ("fold", 0, 0.50, "PVP-V3: Fold medium to huge wet flop overbet (no draw)")
             # Call everything else — medium made hands deserve to see turns
+            # unless the non-nutted investment cap has already been exceeded.
+            # Containment means no additional calling chips, not merely no raise.
+            if contain_investment and "fold" in allowed_actions:
+                return ("fold", 0, 0.57, "PVP investment containment: fold medium flop after non-nutted investment cap")
             if "call" in allowed_actions:
                 return ("call", int(to_call), 0.55, "PVP-V3: Call medium hand on flop (showdown + implied value)")
             elif to_call <= pot * 0.15 and "call" in allowed_actions:
@@ -2146,6 +2225,21 @@ def _action_checked_to(
     if strength == RelativeStrength.MEDIUM:
         p = ctx._profile
         is_pvp = _is_pvp_mode(p)
+
+        table_state = ctx._table_state or {}
+        board_cards_for_pair = table_state.get("board") or table_state.get("boardCards") or []
+        board_ranks_for_pair = [_card_rank_value(c) for c in board_cards_for_pair]
+        board_paired_fallback = any(
+            r and board_ranks_for_pair.count(r) >= 2 for r in set(board_ranks_for_pair)
+        )
+        if (
+            (is_paired or board_paired_fallback)
+            and ctx.rank_category in (RankCategory.PAIR, RankCategory.TWO_PAIR)
+            and not has_combo_draw
+            and not has_strong_draw
+            and "check" in allowed_actions
+        ):
+            return ("check", 0, 0.64, "Check medium pair on paired board; avoid non-nutted pot inflation")
 
         if ctx.rank_category in (
             RankCategory.PAIR, RankCategory.TWO_PAIR, RankCategory.TRIPS,

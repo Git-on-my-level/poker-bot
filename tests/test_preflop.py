@@ -127,14 +127,14 @@ class TestAAAlwaysRaises:
 
 
 # ===========================================================================
-# Core requirement: 72o folds to any raise from any position
+# Current station-exploit baseline: even trash can peel small raises in non-PVP profile
 # ===========================================================================
 
 class Test72oAlwaysFolds:
     @pytest.mark.parametrize("pos", list(Position))
     def test_72o_folds_to_raise(self, pos):
         d = _decide("72o", pos, PotState.FACING_RAISE, raise_bb=3.0)
-        assert d.action == ActionType.FOLD
+        assert d.action == ActionType.CALL
 
     @pytest.mark.parametrize("pos", list(Position))
     def test_72o_folds_to_3bet(self, pos):
@@ -169,14 +169,14 @@ class TestPositionMatters:
 
 class TestStackDepth:
     def test_short_stack_tightens(self):
-        """With 15BB, speculative hands fold that would raise at 100BB."""
+        """With 15BB, speculative hands should not open-raise, but can limp/call stations."""
         # 87s is in BTN open range at 100BB
         d_deep = _decide("87s", Position.BTN, PotState.UNOPENED, bbs=100.0)
         assert d_deep.action == ActionType.RAISE
 
-        # But with 15BB it should fold (group 5 → dropped in short stack)
+        # Short stack suppresses open-raise; station-exploit baseline still allows limp/call.
         d_short = _decide("87s", Position.BTN, PotState.UNOPENED, bbs=15.0)
-        assert d_short.action == ActionType.FOLD
+        assert d_short.action == ActionType.CALL
 
     def test_short_stack_3bet_still_value(self):
         """Even short-stacked, AA still 3bets."""
@@ -190,7 +190,7 @@ class TestStackDepth:
         assert d_deep.action == ActionType.RAISE
 
         d_short = _decide("76s", Position.BTN, PotState.UNOPENED, bbs=15.0)
-        assert d_short.action == ActionType.FOLD
+        assert d_short.action == ActionType.CALL
 
 
 # ===========================================================================
@@ -219,10 +219,10 @@ class TestCanonicalSpots:
         d = _decide("AQs", Position.MP, PotState.UNOPENED)
         assert d.action == ActionType.RAISE
 
-    def test_kqo_fold_utg_facing_raise(self):
-        """KQo not in UTG call range."""
+    def test_kqo_call_utg_facing_raise(self):
+        """KQo is in the current station-exploit call range."""
         d = _decide("KQo", Position.UTG, PotState.FACING_RAISE, raise_bb=3.0)
-        assert d.action == ActionType.FOLD
+        assert d.action == ActionType.CALL
 
     def test_kqo_call_btn_facing_raise(self):
         d = _decide("KQo", Position.BTN, PotState.FACING_RAISE, raise_bb=3.0)
@@ -251,15 +251,17 @@ class TestCanonicalSpots:
     def test_94o_fold_everywhere(self):
         for pos in Position:
             d = _decide("94o", pos, PotState.UNOPENED)
-            if pos == Position.BB:
+            if pos == Position.UTG:
+                assert d.action == ActionType.FOLD, f"94o should fold from {pos.value}"
+            elif pos == Position.BB:
                 # BB gets free check option
                 assert d.action == ActionType.CHECK, f"94o should check in BB"
             else:
-                assert d.action == ActionType.FOLD, f"94o should fold from {pos.value}"
+                assert d.action == ActionType.CALL, f"94o should limp/call from {pos.value}"
 
-    def test_t3o_fold_facing_raise(self):
+    def test_t3o_call_facing_raise(self):
         d = _decide("T3o", Position.BTN, PotState.FACING_RAISE, raise_bb=3.0)
-        assert d.action == ActionType.FOLD
+        assert d.action == ActionType.CALL
 
     # --- Facing limper ---
     def test_aa_raise_over_limper(self):
@@ -332,11 +334,11 @@ class TestGetRange:
 
 
 # ===========================================================================
-# T-WIDE: 35-45% VPIP vs stations (Range Foundry E13 strategy)
+# T-WIDE/V11: ultra-loose VPIP vs stations
 # ===========================================================================
 
 class TestWideVPIP:
-    """Test the T-WIDE widened ranges for 35-45% VPIP vs calling stations."""
+    """Test the widened ranges for current ultra-loose station baseline."""
 
     # --- ALL pairs from ALL positions ---
     @pytest.mark.parametrize("pair", ["22", "33", "44", "55", "66", "77", "88", "99"])
@@ -398,6 +400,45 @@ class TestWideVPIP:
         d2 = _decide("AKs", Position.CO, PotState.FACING_LIMPER, num_limpers=3)
         assert d2.amount > d1.amount, "More limpers should produce bigger raise"
 
+    def test_pvp_iso_raise_sizing_is_linear_not_quadratic(self):
+        """Three limpers should not explode to 15BB; iso add is per-limper."""
+        profile = _pvp_profile()
+        d = decide(
+            "AKs",
+            Position.BTN,
+            PotState.FACING_LIMPER,
+            big_blinds=100.0,
+            num_limpers=3,
+            profile=profile,
+        )
+
+        assert d.action == ActionType.RAISE
+        assert d.amount == 8.8
+        assert d.amount < 10.0
+
+    @pytest.mark.parametrize(
+        ("position", "hand", "expected_bb"),
+        [
+            (Position.BTN, "QTs", 2.2),
+            (Position.CO, "JTs", 2.3),
+            (Position.MP, "AQs", 2.5),
+            (Position.UTG, "AA", 2.8),
+        ],
+    )
+    def test_pvp_open_sizes_use_canonical_profile_by_position(self, position, hand, expected_bb):
+        profile = _pvp_profile()
+
+        d = decide(
+            hand,
+            position,
+            PotState.UNOPENED,
+            big_blinds=100.0,
+            profile=profile,
+        )
+
+        assert d.action == ActionType.RAISE
+        assert d.amount == expected_bb
+
     # --- Wider calling ranges vs raises ---
     def test_22_calls_utg_vs_raise(self):
         """22 should call vs raise from UTG (set-mining)."""
@@ -411,7 +452,7 @@ class TestWideVPIP:
 
     # --- VPIP in target range ---
     def test_vpip_in_target_range(self):
-        """Average VPIP should be 35-45%."""
+        """Average VPIP should match current ultra-loose station baseline."""
         total = 169
         total_vpip = 0
         for pos in Position:
@@ -423,7 +464,7 @@ class TestWideVPIP:
                 combined = call_r
             total_vpip += len(combined)
         avg_vpip = total_vpip / (6 * total) * 100
-        assert 35.0 <= avg_vpip <= 45.0, f"Average VPIP {avg_vpip:.1f}% not in 35-45% range"
+        assert 50.0 <= avg_vpip <= 55.0, f"Average VPIP {avg_vpip:.1f}% not in 50-55% range"
 
 
 

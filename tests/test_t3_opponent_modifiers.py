@@ -333,7 +333,7 @@ class TestT3ProfileLoading:
         from src.strategy_profile import StrategyProfile
         profile = StrategyProfile(path="strategy_profile_pvp_v4.yaml")
         bluff_mods = profile.get("opponent_type_modifiers.bluff")
-        assert bluff_mods["CALLING_STATION"] == -0.02
+        assert bluff_mods["CALLING_STATION"] == -0.08
         assert bluff_mods["ROCK"] == 0.03
         assert bluff_mods["MANIAC"] == -0.04
         assert bluff_mods["TAG"] == 0.00

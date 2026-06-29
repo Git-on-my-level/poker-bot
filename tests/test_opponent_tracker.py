@@ -330,9 +330,9 @@ class TestStrategyAdjustments:
 
     def test_calling_station_adjustments(self):
         adj = get_strategy_adjustment(OpponentType.CALLING_STATION)
-        assert adj.never_bluff, "Never bluff calling stations"
+        assert not adj.never_bluff, "Stations use reduced, not disabled, bluffing"
         assert adj.value_bet_width_mult > 1.0, "Value bet wider vs stations"
-        assert adj.bluff_frequency_mult < 0.5, "Almost never bluff stations"
+        assert adj.bluff_frequency_mult < 1.0, "Bluff less vs stations"
 
     def test_tag_adjustments(self):
         adj = get_strategy_adjustment(OpponentType.TAG)
@@ -615,7 +615,7 @@ class TestIntegration:
 
         assert tracker.classify("station") == OpponentType.CALLING_STATION
         adj = tracker.get_adjustment("station")
-        assert adj.never_bluff
+        assert not adj.never_bluff
         assert adj.value_bet_width_mult > 1.0
 
     def test_all_types_after_50_hands(self, tracker):

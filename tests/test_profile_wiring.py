@@ -53,7 +53,7 @@ def aggressive_profile():
         "postflop": {
             "spr_shove_strong": 2.0,        # shove at higher SPR (was 1.0)
             "spr_shove_medium": 4.0,        # shove medium at higher SPR (was 2.5)
-            "river_overbet_min_ehs": 0.70,  # overbet at lower equity (was 0.80)
+            "river_overbet_min_ehs": 0.60,  # overbet at lower equity than current default
             "check_raise": {"min_ehs": 0.60},  # check-raise more (was 0.70)
             "sizing": {
                 "bluff_frac": 0.50,         # bigger bluffs (was 0.33)
@@ -200,10 +200,10 @@ class TestPostflopProfileWiring:
 
     def test_river_overbet_ehs_threshold(self, default_profile, aggressive_profile):
         """Lower overbet threshold should trigger overbet more often."""
-        # Default: river_overbet_min_ehs = 0.80
-        assert default_profile.get("postflop.river_overbet_min_ehs", 0.80) == 0.80
-        # Aggressive: river_overbet_min_ehs = 0.70
-        assert aggressive_profile.get("postflop.river_overbet_min_ehs", 0.80) == 0.70
+        # Default: river_overbet_min_ehs = 0.70
+        assert default_profile.get("postflop.river_overbet_min_ehs", 0.80) == 0.70
+        # Aggressive: lower than default
+        assert aggressive_profile.get("postflop.river_overbet_min_ehs", 0.80) == 0.60
 
     def test_spr_shove_threshold(self, default_profile, aggressive_profile):
         """Higher spr_shove_strong should trigger shoves at higher SPR."""

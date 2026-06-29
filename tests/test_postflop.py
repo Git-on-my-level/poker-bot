@@ -77,6 +77,56 @@ def _decide(**kwargs):
     return decide_postflop(_ts(**kwargs))
 
 
+def test_decide_postflop_missing_num_players_uses_conservative_multiway_default():
+    """Live postflop should not silently assume heads-up when player count is absent."""
+    state = _ts(hole=["Ah", "Kh"], board=["5d", "Js", "Qc"], pot=505, stack=551)
+    state.pop("num_players")
+    captured = {}
+
+    def capture_hand_eval(ctx, hole_cards, board, num_players, *args, **kwargs):
+        captured["num_players"] = num_players
+        raise RuntimeError("stop after player-count capture")
+
+    with patch("src.postflop._stage_hand_eval", side_effect=capture_hand_eval):
+        with pytest.raises(RuntimeError, match="stop after player-count capture"):
+            decide_postflop(state)
+
+    assert captured["num_players"] == 6
+
+
+def test_decide_postflop_uses_player_count_alias():
+    """Adapters using Arena-style playerCount should not fall back to HU/default."""
+    state = _ts(hole=["Ah", "Kh"], board=["5d", "Js", "Qc"], pot=505, stack=551)
+    state.pop("num_players")
+    state["playerCount"] = 4
+    captured = {}
+
+    def capture_hand_eval(ctx, hole_cards, board, num_players, *args, **kwargs):
+        captured["num_players"] = num_players
+        raise RuntimeError("stop after player-count capture")
+
+    with patch("src.postflop._stage_hand_eval", side_effect=capture_hand_eval):
+        with pytest.raises(RuntimeError, match="stop after player-count capture"):
+            decide_postflop(state)
+
+    assert captured["num_players"] == 4
+
+
+def test_stage_hand_eval_passes_opponent_count_not_player_count_to_range_equity():
+    """Range equity API expects opponents; four players means three opponents."""
+    ctx = PipelineContext()
+    captured = {}
+
+    def fake_range_equity(hole, board, num_opponents, *args, **kwargs):
+        captured["num_opponents"] = num_opponents
+        return 0.42
+
+    with patch("src.opponent_range.compute_range_adjusted_equity", side_effect=fake_range_equity):
+        _stage_hand_eval(ctx, ["Ah", "Kh"], ["Qs", "Jd", "2c"], 4)
+
+    assert captured["num_opponents"] == 3
+
+
 # ============================================================================
 # Stage-level unit tests
 # ============================================================================
@@ -90,7 +140,14 @@ class TestPvpPotOddsGate:
         ctx.adjusted_equity_needed = adjusted_needed
         ctx.draws = draws or {}
         ctx.spr = 12.0
-        ctx._profile = SimpleNamespace(pvp_mode=True, version="pvp-test")
+        class PvpTestProfile(SimpleNamespace):
+            def get(self, key, default=None):
+                return default
+
+            def postflop_spr_shove_strong(self):
+                return 1.0
+
+        ctx._profile = PvpTestProfile(pvp_mode=True, version="pvp-test")
         ctx._table_state = {"my_stack": 5000, "pot": 100, "to_call": 25}
         return ctx
 
@@ -216,6 +273,214 @@ class TestPvpPotOddsGate:
         assert action == "call"
         assert amount == 36
         assert "implied odds" in reasoning
+
+    def test_pvp_medium_checked_to_pair_on_paired_board_checks_back(self):
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.76,
+            raw_needed=0.0,
+            adjusted_needed=0.0,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.TWO_PAIR
+        ctx._table_state.update({"hole_cards": ["Qd", "Qh"], "board": ["8d", "8c", "6c"]})
+
+        action, amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=455,
+            my_stack=6256,
+            num_players=2,
+            street="flop",
+            allowed_actions=["check", "raise"],
+            is_ip=True,
+            is_wet=True,
+            is_dry=False,
+            is_paired=True,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=6256,
+            bb=10,
+        )
+
+        assert action == "check"
+        assert amount == 0
+        assert "paired board" in reasoning
+
+    def test_pvp_medium_single_draw_folds_to_large_flop_price(self):
+        # Historical medium-pot bleed pattern: a MEDIUM hand with only a single
+        # straight/flush draw called a large flop price, then bricked and folded.
+        # Robust/combo draws can continue; single draws need a price cap.
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.42,
+            raw_needed=60 / (140 + 60),
+            adjusted_needed=0.22,
+            draws={"straight_draw": True},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=140,
+            to_call=60,
+            my_stack=5607,
+            num_players=2,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=120,
+            max_raise=5607,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "medium draw price cap" in reasoning
+
+    def test_pvp_medium_combo_draw_can_continue_despite_price_cap(self):
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.50,
+            raw_needed=60 / (140 + 60),
+            adjusted_needed=0.22,
+            draws={"straight_draw": True, "flush_draw": True, "combo_draw": True},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=140,
+            to_call=60,
+            my_stack=5607,
+            num_players=2,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=120,
+            max_raise=5607,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 60
+
+    def test_pvp_multiway_weak_gutshot_does_not_use_liberal_float_path(self):
+        # Tournament S4 Lane-B leak: weak/gutshot hands in 3+ way pots were
+        # calling through the final "call everything else" flop path. A
+        # non-robust draw multiway must clear the realization cushion instead.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.29,
+            raw_needed=25 / (100 + 25),
+            adjusted_needed=0.18,
+            draws={"gutshot": True},
+        )
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=100,
+            to_call=25,
+            my_stack=1500,
+            num_players=4,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=50,
+            max_raise=1500,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "multiway" in reasoning.lower() or "realization cushion" in reasoning
+
+    def test_pvp_medium_turn_build_then_abandon_guard_stops_more_chips(self):
+        # Medium overpair/top-pair hands that already built a pot should not
+        # reopen action or add more chips on the turn with a non-nutted/non-robust holding.
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.55,
+            raw_needed=120 / (300 + 120),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx._table_state.update({
+            "hole_cards": ["Qd", "Qh"],
+            "board": ["8d", "8c", "6c", "3s"],
+            "hero_invested_this_hand": 950,
+            "my_stack": 5000,
+        })
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=300,
+            to_call=120,
+            my_stack=5000,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call", "raise"],
+            is_ip=True,
+            is_wet=True,
+            is_dry=False,
+            is_paired=True,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=240,
+            max_raise=5000,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "investment containment" in reasoning
+
+    def test_pvp_investment_guard_preserves_strong_value(self):
+        ctx = self._ctx(
+            RelativeStrength.STRONG,
+            equity=0.82,
+            raw_needed=120 / (300 + 120),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.TWO_PAIR
+        ctx._table_state.update({"hero_invested_this_hand": 950, "my_stack": 5000})
+
+        action, _amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=300,
+            to_call=120,
+            my_stack=5000,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call", "raise"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=240,
+            max_raise=5000,
+            bb=10,
+        )
+
+        assert action == "raise"
+        assert "investment containment" not in reasoning
 
     def test_pvp_air_flop_no_draw_needs_realization_cushion(self):
         # Regression shape for Tournament S4 tbl 3150: naked broadway air called
@@ -785,11 +1050,13 @@ class TestSpot6_CbetPFROnDryFlop:
         assert d.action in ("check", "raise")  # check is correct vs stations
 
     def test_cbets_with_made_hand(self):
-        # With a made hand (top pair) as PFR on dry board, value bet
-        d = _decide(
-            hole=["Ah", "Td"], board=["Ts", "7c", "2d"],
-            pot=60, bet=0, pfr=True,
-        )
+        # With a made hand (top pair) as PFR on dry board, value bet.
+        # Patch range equity to keep this policy test independent of MC variance.
+        with patch("src.opponent_range.compute_range_adjusted_equity", return_value=0.79):
+            d = _decide(
+                hole=["Ah", "Td"], board=["Ts", "7c", "2d"],
+                pot=60, bet=0, pfr=True,
+            )
         # Top pair + PFR on dry = value bet
         assert d.action == "raise"
 

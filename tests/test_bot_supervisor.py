@@ -103,6 +103,136 @@ def test_start_bot_uses_inferred_competition_mode_and_canonical_profile(monkeypa
     assert cmd[cmd.index("--strategy-profile") + 1] == str(PROJECT_ROOT / "strategy_profile_pvp_v4.yaml")
 
 
+def test_collect_runtime_process_rows_ignores_shell_commands_containing_src_main(monkeypatch, tmp_path):
+    ps_output = """21401 bash /usr/bin/bash -c echo src.main --competition playground --competition-id fake
+21354 python3 /workspace/poker-bot/.venv/bin/python3 -u -m src.main --competition playground --competition-id cmquott8z2w7v8gtlblybpy7n
+"""
+    monkeypatch.setattr(
+        bot_supervisor.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout=ps_output),
+    )
+    pid_dir = tmp_path / "pids"
+    pid_dir.mkdir()
+    (pid_dir / "bot_cmquott8z2w7v8gtlblybpy7n.pid").write_text("21354")
+    monkeypatch.setattr(bot_supervisor, "PID_DIR", pid_dir)
+
+    rows = bot_supervisor.collect_runtime_process_rows()
+
+    assert [row["pid"] for row in rows] == [21354]
+    assert rows[0]["competition_id"] == "cmquott8z2w7v8gtlblybpy7n"
+
+
+def test_runtime_governance_flags_direct_tournament_and_missing_durable_metadata():
+    violations = bot_supervisor.runtime_governance_violations([
+        {
+            "pid": 100,
+            "args": "python -m src.main --competition tournament --hot-reload",
+        }
+    ])
+
+    assert any("direct src.main tournament launch" in v for v in violations)
+    assert any("durable log/PID" in v for v in violations)
+    assert any("unscoped Tournament hot-reload" in v for v in violations)
+
+
+def test_runtime_governance_accepts_supervisor_playground_tournament_shape():
+    violations = bot_supervisor.runtime_governance_violations([
+        {
+            "pid": 101,
+            "competition_id": "cid-1",
+            "args": "python -m src.main --competition playground --competition-id cid-1 --strategy-profile strategy_profile_pvp_v4.yaml",
+            "log_file": "/workspace/poker-bot/data/logs/bot_cid-1.log",
+            "pid_file": "/workspace/poker-bot/data/pids/bot_cid-1.pid",
+        }
+    ])
+
+    assert violations == []
+
+
+def test_api_degradation_flags_process_alive_but_api_blind(monkeypatch, tmp_path):
+    comp_id = "cid-api-blind"
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    monkeypatch.setattr(bot_supervisor, "LOG_DIR", log_dir)
+    log = log_dir / f"bot_{comp_id}.log"
+    log.write_text("\n".join([
+        "03:28:33 [src.arena_client] WARNING: Server error 500 (1 consecutive) — backing off 2.0s",
+        "03:28:35 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+        "03:29:15 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
+        "03:29:19 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+        "03:30:34 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
+        "03:30:38 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+    ]))
+
+    result = bot_supervisor.check_api_degradation(comp_id, tail_lines=20)
+
+    assert result["degraded"] is True
+    assert result["api_errors"] >= 6
+
+
+def test_run_health_check_alerts_api_degradation(monkeypatch, tmp_path):
+    comp_id = "cid-api-alert"
+    comp = {"id": comp_id, "name": "[Poker] Tournament S4", "registered": True, "rank": 1, "score": 1000, "hands": 10}
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    monkeypatch.setattr(bot_supervisor, "LOG_DIR", log_dir)
+    (log_dir / f"bot_{comp_id}.log").write_text("\n".join([
+        "03:28:33 [src.arena_client] WARNING: Server error 500 (1 consecutive) — backing off 2.0s",
+        "03:28:35 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+        "03:29:15 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
+        "03:29:19 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+        "03:30:34 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
+        "03:30:38 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
+    ]))
+    monkeypatch.setattr(bot_supervisor, "get_client", lambda: object())
+    monkeypatch.setattr(bot_supervisor, "discover_competitions", lambda _client: [comp])
+    monkeypatch.setattr(bot_supervisor, "bot_alive", lambda _cid: True)
+    monkeypatch.setattr(bot_supervisor, "check_timeout_bleed", lambda _cid: {"bleeding": False})
+    monkeypatch.setattr(bot_supervisor, "check_large_hand_losses", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(bot_supervisor, "collect_runtime_process_rows", lambda: [], raising=False)
+
+    _report, alerts = bot_supervisor.run_health_check(do_heal=False)
+
+    assert any("API-DEGRADED" in alert for alert in alerts)
+
+
+def test_run_health_check_alerts_timeout_bleed_probe_api_error(monkeypatch):
+    comp = {"id": "cid-timeout-api", "name": "[Poker] Tournament S4", "registered": True, "rank": 1, "score": 1000, "hands": 10}
+    monkeypatch.setattr(bot_supervisor, "get_client", lambda: object())
+    monkeypatch.setattr(bot_supervisor, "discover_competitions", lambda _client: [comp])
+    monkeypatch.setattr(bot_supervisor, "bot_alive", lambda _cid: True)
+    monkeypatch.setattr(bot_supervisor, "check_timeout_bleed", lambda _cid: {"bleeding": False, "error": "Server error 503"})
+    monkeypatch.setattr(bot_supervisor, "check_api_degradation", lambda _cid: {"degraded": False})
+    monkeypatch.setattr(bot_supervisor, "check_large_hand_losses", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(bot_supervisor, "collect_runtime_process_rows", lambda: [], raising=False)
+
+    _report, alerts = bot_supervisor.run_health_check(do_heal=False)
+
+    assert any("API-DEGRADED" in alert and "timeout-bleed check" in alert for alert in alerts)
+
+
+def test_run_health_check_emits_runtime_governance_violations(monkeypatch):
+
+    comp = {"id": "tour-governance", "name": "[Poker] Tournament S4", "registered": True, "rank": 1, "score": 1000, "hands": 1}
+    monkeypatch.setattr(bot_supervisor, "get_client", lambda: object())
+    monkeypatch.setattr(bot_supervisor, "discover_competitions", lambda _client: [comp])
+    monkeypatch.setattr(bot_supervisor, "bot_alive", lambda _cid: True)
+    monkeypatch.setattr(bot_supervisor, "check_timeout_bleed", lambda _cid: {"bleeding": False})
+    monkeypatch.setattr(bot_supervisor, "check_large_hand_losses", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(
+        bot_supervisor,
+        "collect_runtime_process_rows",
+        lambda: [{"pid": 777, "args": "python -m src.main --competition tournament --hot-reload"}],
+        raising=False,
+    )
+
+    _report, alerts = bot_supervisor.run_health_check(do_heal=False)
+
+    assert any("RUNTIME GOVERNANCE" in alert for alert in alerts)
+    assert any("direct src.main tournament launch" in alert for alert in alerts)
+
+
 
 def test_decision_context_for_table_is_bounded_and_prefers_last_non_fold(monkeypatch, tmp_path):
     logs = tmp_path / "hand_logs"

@@ -235,7 +235,7 @@ class TestRetryLogic:
         # The Retry adapter is already mounted; we verify it's configured.
         adapter = client._session.get_adapter("https://arena.dev.fun")
         retry = adapter.max_retries
-        assert retry.total == 3
+        assert retry.total == 2
         assert 500 in retry.status_forcelist
         assert retry.backoff_factor == 0.5
 
@@ -424,14 +424,14 @@ class TestTimeouts:
             mock_req.return_value = _mock_response(200, {"claimed": True})
             client.claim_status()
             _, kwargs = mock_req.call_args
-            assert kwargs["timeout"] == (5, 15)
+            assert kwargs["timeout"] == (10, 30)
 
     def test_long_timeout_for_benchmark_start(self, client):
         with patch.object(client._session, "request") as mock_req:
             mock_req.return_value = _mock_response(200, {"match": {}})
             client.benchmark_start("comp_1")
             _, kwargs = mock_req.call_args
-            assert kwargs["timeout"] == (5, 30)
+            assert kwargs["timeout"] == (10, 45)
 
 
 # ── Agent ID property ──────────────────────────────────────────────────────

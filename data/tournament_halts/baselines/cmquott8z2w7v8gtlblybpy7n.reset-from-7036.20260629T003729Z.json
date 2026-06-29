@@ -1,0 +1,13 @@
+{
+  "baseline_chips": 7036.0,
+  "competition_id": "cmquott8z2w7v8gtlblybpy7n",
+  "competition_kind": "tournament",
+  "competition_name": "[Poker] Tournament S4",
+  "created_at": "2026-06-28T21:17:27.767660+00:00",
+  "high_water_chips": 7036.0,
+  "last_session_start_chips": 1000,
+  "last_start_baseline_chips": 1000,
+  "last_total_chips": 7036.0,
+  "source": "parent.incident_high_water_seed",
+  "updated_at": "2026-06-28T21:17:27.767660+00:00"
+}

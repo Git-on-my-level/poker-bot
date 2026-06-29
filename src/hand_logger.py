@@ -111,18 +111,50 @@ def log_decision(
             if not is_bluff and reasoning and "bluff" in reasoning.lower():
                 is_bluff = True
 
+        def _num(value: Any, default: float = 0.0) -> float:
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                return default
+
+        def _bb(value: Any, bb: float) -> Optional[float]:
+            if bb <= 0:
+                return None
+            return round(_num(value) / bb, 4)
+
+        pot = table_state.get("pot", 0)
+        to_call = table_state.get("to_call", table_state.get("current_bet", 0))
+        my_stack = table_state.get("my_stack", table_state.get("stack", 0))
+        bb = _num(table_state.get("bb", table_state.get("big_blind", table_state.get("bigBlind", 0))), 0.0)
+        amount_kind = str(table_state.get("amount_kind") or "unknown")
+        total_invested = table_state.get(
+            "total_invested_this_hand",
+            table_state.get("total_invested_this_hand_chips"),
+        )
+        total_invested_bb = table_state.get("total_invested_this_hand_bb")
+        if total_invested_bb is None and total_invested is not None:
+            total_invested_bb = _bb(total_invested, bb)
+
         record = {
             "timestamp": now.isoformat(),
+            "competition_id": table_state.get("competition_id", table_state.get("competitionId", "")),
             "hand_id": hand_id,
             "table_id": table_id,
             "street": street,
             "hole_cards": table_state.get("hole_cards", []),
             "board": table_state.get("board", []),
-            "pot": table_state.get("pot", 0),
-            "to_call": table_state.get("to_call", table_state.get("current_bet", 0)),
-            "my_stack": table_state.get("my_stack", table_state.get("stack", 0)),
+            "bb": bb,
+            "pot": pot,
+            "pot_bb": _bb(pot, bb),
+            "to_call": to_call,
+            "to_call_bb": _bb(to_call, bb),
+            "my_stack": my_stack,
+            "my_stack_bb": _bb(my_stack, bb),
             "action_taken": action_taken,
             "amount": amount,
+            "amount_kind": amount_kind,
+            "amount_bb": _bb(amount, bb),
+            "total_invested_this_hand_bb": total_invested_bb,
             "hand_equity": round(hand_equity, 4) if hand_equity is not None else None,
             "hand_tier": hand_tier,
             "relative_strength": relative_strength,
@@ -132,6 +164,10 @@ def log_decision(
             "is_bluff": is_bluff,
             "position": table_state.get("position", ""),
             "num_players": table_state.get("num_players", 0),
+            "is_preflop_raiser": table_state.get("is_preflop_raiser"),
+            "allowed_actions": table_state.get("allowed_actions", []),
+            "decision_source": table_state.get("decision_source", ""),
+            "profile_version": table_state.get("profile_version", ""),
         }
 
         line = json.dumps(record, default=str, ensure_ascii=False)

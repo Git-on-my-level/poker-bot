@@ -213,6 +213,7 @@ DEFAULTS: Dict[str, Any] = {
         "enabled": True,
         "min_stack_multiple": 1.0,
         "max_risk_pct_big_stack": 0.20,
+        "risk_pct_by_stack_multiple": {"3": 0.18, "4": 0.12, "5": 0.08},
         "max_facing_bb_big_stack": 25.0,
         "premium_preflop_hands": ["AA", "KK"],
         "allow_postflop_relative_strength": ["NUTS"],

@@ -26,11 +26,14 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from scripts.risk_trend_metrics import detect_stack_trend
+
 # ── Paths ──
 BOT_DIR = Path(__file__).resolve().parent
 PROFILE_PATH = BOT_DIR / "strategy_profile_pvp_v4.yaml"
 OPT_LOG = BOT_DIR / "data" / "optimizations.jsonl"
 OPT_STATE = BOT_DIR / "data" / "optimizer_state.json"
+TRACKING_PATH = BOT_DIR / "data" / "game_tracking.jsonl"
 
 COMPETITION_ID = "cmqf827h30u7dfca3x2aqvzjv"
 AGENT_ID = "cmpyi2zsg1axradsnp4qqea61"
@@ -252,6 +255,38 @@ def _recent_chip_drawdown_blocks_bluff_increase(state: dict, chips_now: float) -
     if last_chips <= 0 or chips_now <= 0:
         return False
     return chips_now < last_chips * 0.95
+
+
+def recent_chip_trend_block_reason(state: dict, chips_now: float, *, min_samples: int = 5) -> str | None:
+    """Block optimizer changes when recent chip trend is materially negative."""
+    samples = list(state.get("chip_history") or [])
+    if not samples and TRACKING_PATH.exists():
+        try:
+            with TRACKING_PATH.open() as f:
+                for line in f:
+                    row = json.loads(line)
+                    chips = row.get("totalChips") or row.get("leaderboard_score")
+                    if chips is not None:
+                        samples.append({"table": len(samples), "stack": chips, "ts": row.get("ts")})
+        except Exception:
+            samples = []
+    if chips_now > 0:
+        samples.append({"table": len(samples), "stack": chips_now})
+    report = detect_stack_trend(samples[-25:], min_samples=min_samples, max_pct_drop=0.08, max_peak_to_end_drop=0.15)
+    if report.materially_negative:
+        return (
+            f"recent chip trend materially negative: {report.start:.0f}→{report.end:.0f}, "
+            f"peak={report.peak:.0f}, drop={report.pct_drop:.1%}, peak_to_end={report.peak_to_end_drop:.1%}"
+        )
+    return None
+
+
+def record_chip_history(state: dict, chips_now: float, max_samples: int = 25) -> None:
+    if chips_now <= 0:
+        return
+    history = state.setdefault("chip_history", [])
+    history.append({"ts": datetime.now(timezone.utc).isoformat(), "stack": chips_now, "table": len(history)})
+    state["chip_history"] = history[-max_samples:]
 
 
 def _bluff_policy_risk_block_reason(direction: str, stats: dict | None, state: dict, chips_now: float) -> str | None:
@@ -690,6 +725,13 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True, stats: dict 
     fixes after state file reset or rotation. Also checks idempotency
     (skip if YAML value already matches intended target).
     """
+    state = load_optimizer_state()
+    chips_now = get_chip_count()
+    block_reason = recent_chip_trend_block_reason(state, chips_now)
+    if block_reason:
+        log_msg(f"  OPTIMIZER_BLOCK: {block_reason}; no profile changes while bankroll is sliding")
+        return False
+
     if stat_name == "bluffPct":
         return apply_bluff_policy_fix(direction, dry_run=dry_run, stats=stats)
 
@@ -697,8 +739,6 @@ def apply_fix(stat_name: str, direction: str, dry_run: bool = True, stats: dict 
     if not params:
         log_msg(f"  No tunable params for {stat_name}")
         return False
-    
-    state = load_optimizer_state()
     
     # V5 FIX: Track (param_path, new_value) identity, not just param names.
     # This prevents re-applying identical tune operations after state reset.
@@ -872,6 +912,9 @@ def main():
         return 1
 
     chips = get_chip_count()
+    state = load_optimizer_state()
+    record_chip_history(state, chips)
+    save_optimizer_state(state)
 
     # V5 FIX: Bust guard — refuse to optimize when bot is busted.
     # After bust, API stats freeze at lifetime cumulative values, causing

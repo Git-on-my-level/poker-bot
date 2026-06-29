@@ -25,6 +25,11 @@ os.chdir(ROOT)
 
 from src.postflop import decide_postflop  # noqa: E402
 from src.strategy_profile import StrategyProfile  # noqa: E402
+from scripts.risk_trend_metrics import (  # noqa: E402
+    big_loss_small_win_metric,
+    medium_pot_bet_fold_bleed_metric,
+    stack_deltas,
+)
 
 
 def load_production_profile(profile_path: str) -> StrategyProfile:
@@ -109,7 +114,7 @@ def load_rows(log_dir: Path, max_files: int) -> List[Dict[str, Any]]:
     files = sorted(log_dir.glob("run_*.jsonl"), reverse=True)[:max_files]
     for path in files:
         with path.open() as f:
-            for line in f:
+            for line_no, line in enumerate(f, 1):
                 line = line.strip()
                 if not line:
                     continue
@@ -118,12 +123,34 @@ def load_rows(log_dir: Path, max_files: int) -> List[Dict[str, Any]]:
                 except json.JSONDecodeError:
                     continue
                 if row.get("street") in {"flop", "turn", "river"} and len(row.get("hole_cards") or []) == 2 and len(row.get("board") or []) >= 3:
+                    row.setdefault("_source", f"{path.name}:{line_no}")
+                    row.setdefault("_source_file", path.name)
                     rows.append(row)
     return rows
 
 
 def normalized_action(action: Any) -> str:
     return str(action or "unknown").lower().replace("-", "_")
+
+
+def _row_yyyymmdd(row: Dict[str, Any]) -> str:
+    ts = str(row.get("timestamp") or row.get("ts") or row.get("created_at") or "")
+    digits = "".join(ch for ch in ts[:10] if ch.isdigit())
+    if len(digits) >= 8:
+        return digits[:8]
+    source_file = str(row.get("_source_file") or "")
+    if source_file.startswith("run_"):
+        return "".join(ch for ch in source_file[4:12] if ch.isdigit())
+    return ""
+
+
+def filter_rows_since(rows: Iterable[Dict[str, Any]], since_yyyymmdd: str | None) -> List[Dict[str, Any]]:
+    if not since_yyyymmdd:
+        return list(rows)
+    cutoff = "".join(ch for ch in str(since_yyyymmdd) if ch.isdigit())[:8]
+    if len(cutoff) != 8:
+        raise ValueError("--risk-metrics-since must be YYYYMMDD or YYYY-MM-DD")
+    return [row for row in rows if _row_yyyymmdd(row) >= cutoff]
 
 
 def derived_allowed_actions(row: Dict[str, Any]) -> List[str]:
@@ -251,13 +278,27 @@ def main() -> int:
     ap.add_argument("--outdir", default=str(ROOT / "reports"))
     ap.add_argument("--allowed-mode", choices=["permissive", "derived", "both"], default="both")
     ap.add_argument("--limit", type=int, default=0, help="optional max postflop rows to replay for fast smoke/backtests")
+    ap.add_argument("--risk-metrics-since", default="", help="gate observed risk metrics only on rows dated YYYYMMDD/YYYY-MM-DD or later; replay still uses selected rows")
+    ap.add_argument("--fail-on-risk-metrics", action="store_true", help="exit non-zero if observed replay logs show win-small/lose-big or medium-pot bet-fold bleed")
     args = ap.parse_args()
 
     rows = load_rows(Path(args.hand_log_dir), args.max_files)
     if args.limit and args.limit > 0:
-        rows = rows[-args.limit:]
+        # load_rows reads newest log files first; keep the newest rows for bounded
+        # go-live gates rather than accidentally sampling stale historical tails.
+        rows = rows[:args.limit]
     base = load_production_profile(args.profile)
+    risk_rows = filter_rows_since(rows, args.risk_metrics_since or None)
     observed_actions = Counter(normalized_action(r.get("action_taken")) for r in rows)
+    risk_metrics = {
+        "scope": {
+            "since": args.risk_metrics_since or None,
+            "rows": len(risk_rows),
+            "note": "Risk metrics are observed-action log metrics; replay rows may be broader than risk scope.",
+        },
+        "big_loss_small_win": big_loss_small_win_metric(stack_deltas(risk_rows)).to_dict(),
+        "medium_pot_bet_fold_bleed": medium_pot_bet_fold_bleed_metric(risk_rows).to_dict(),
+    }
     modes = ["permissive", "derived"] if args.allowed_mode == "both" else [args.allowed_mode]
     results = {}
     for mode in modes:
@@ -287,6 +328,7 @@ def main() -> int:
         "observed_actions": dict(observed_actions),
         "allowed_modes": modes,
         "sanity": sanity,
+        "risk_metrics": risk_metrics,
         "variants": results,
     }
     json_path.write_text(json.dumps(payload, indent=2, default=str))
@@ -306,7 +348,31 @@ def main() -> int:
     ]
     for mode, s in sanity.items():
         lines.append(f"| {mode} | {s['production_vs_generalized_default_action_overlap']:.3f} | {s['production_vs_observed_action_overlap']:.3f} |")
-    lines += ["", "## Variant results", "", "| Mode | Variant | Actions | Flips | Protected exposure | Reopened risk | Concept hits | Illegal observed | Errors |", "|---|---|---|---:|---:|---:|---|---:|---:|"]
+    lines += [
+        "",
+        "## Observed risk metrics",
+        "",
+        f"- Scope: `{risk_metrics['scope']}`",
+        f"- Big-loss/small-win ratio: `{risk_metrics['big_loss_small_win']}`",
+        f"- Medium-pot bet-fold bleed: `{risk_metrics['medium_pot_bet_fold_bleed']}`",
+        "",
+        "### Medium-pot bet-fold bleed examples",
+        "",
+    ]
+    for ex in risk_metrics["medium_pot_bet_fold_bleed"].get("examples", [])[:12]:
+        lines.append(
+            f"- {ex.get('first_source') or '?'} → {ex.get('fold_source') or '?'} "
+            f"exposure={ex.get('exposure')} {ex.get('put_street')} {ex.get('hole_cards')} "
+            f"on {ex.get('board')}: {ex.get('put_action')} {ex.get('put_amount')} "
+            f"rel={ex.get('put_relative_strength')} eq={ex.get('put_equity')} → fold "
+            f"rel={ex.get('fold_relative_strength')} eq={ex.get('fold_equity')}"
+        )
+    if not risk_metrics["medium_pot_bet_fold_bleed"].get("examples"):
+        lines.append("- None in risk scope.")
+    lines += [
+        "",
+        "## Variant results", "", "| Mode | Variant | Actions | Flips | Protected exposure | Reopened risk | Concept hits | Illegal observed | Errors |", "|---|---|---|---:|---:|---:|---|---:|---:|"
+    ]
     for mode, mode_results in results.items():
         for name, res in mode_results.items():
             lines.append(
@@ -332,6 +398,7 @@ def main() -> int:
         "json": str(json_path),
         "md": str(md_path),
         "sanity": sanity,
+        "risk_metrics": risk_metrics,
         "variants": {
             mode: {
                 k: {
@@ -346,6 +413,11 @@ def main() -> int:
             for mode, mode_results in results.items()
         },
     }, indent=2))
+    if args.fail_on_risk_metrics and (
+        risk_metrics["big_loss_small_win"].get("failed")
+        or risk_metrics["medium_pot_bet_fold_bleed"].get("failed")
+    ):
+        return 2
     return 0
 
 

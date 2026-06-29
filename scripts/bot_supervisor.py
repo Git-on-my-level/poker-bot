@@ -54,6 +54,10 @@ ACTIVE_COMPETITIONS = set()  # populated dynamically from leaderboard
 
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.tournament_circuit_breaker import DEFAULT_HALT_DIR, is_halted, is_tournament
+
+HALT_DIR = DEFAULT_HALT_DIR
+
 
 def now_str():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -74,6 +78,50 @@ def state_file_for(comp_id: str) -> Path:
 
 def log_file_for(comp_id: str) -> Path:
     return LOG_DIR / f"bot_{comp_id}.log"
+
+
+def check_api_degradation(comp_id: str, *, tail_lines: int = 350) -> dict:
+    """Detect when a live bot is process-alive but Arena/API blind.
+
+    Process liveness is not sufficient during Arena outages: repeated
+    pending-actions/status 5xxs or deadline-pressure fallbacks mean the bot may
+    miss decision windows while the supervisor otherwise reports healthy.
+    This is deterministic and log-derived so cron/watchdogs can alert without
+    an LLM.
+    """
+    lf = log_file_for(comp_id)
+    if not lf.exists():
+        return {"degraded": False, "reason": "no_log"}
+    try:
+        lines = lf.read_text(errors="replace").splitlines()[-tail_lines:]
+    except Exception as exc:
+        return {"degraded": False, "reason": f"log_read_error: {exc}"}
+
+    api_error_pat = re.compile(
+        r"(Server error 5\d\d|Failed to get pending actions|Failed to poll benchmark status|Request failed:|Rate limited 429)"
+    )
+    deadline_pat = re.compile(r"(Deadline pressure|deadline expired|Conflict: It is not this agent's turn)")
+    rejoin_pat = re.compile(r"UNSEATED DETECTED|Attempting rejoin|Join-retry")
+
+    api_errors = [ln for ln in lines if api_error_pat.search(ln)]
+    deadline_events = [ln for ln in lines if deadline_pat.search(ln)]
+    rejoin_events = [ln for ln in lines if rejoin_pat.search(ln)]
+    recent_actions = [ln for ln in lines if "Action submitted:" in ln]
+
+    degraded = (
+        len(api_errors) >= 6
+        or len(deadline_events) >= 3
+        or (len(api_errors) >= 3 and not recent_actions)
+        or (len(api_errors) >= 3 and len(rejoin_events) >= 2)
+    )
+    return {
+        "degraded": degraded,
+        "api_errors": len(api_errors),
+        "deadline_events": len(deadline_events),
+        "rejoin_events": len(rejoin_events),
+        "recent_actions": len(recent_actions),
+        "sample": (api_errors + deadline_events + rejoin_events)[-3:],
+    }
 
 
 def get_pid(comp_id: str) -> int | None:
@@ -216,6 +264,80 @@ def validate_strategy_profile(profile_path: str) -> None:
         raise ValueError(
             f"strategy profile {path} has unsafe all_in_threshold_facing={all_in_threshold}"
         )
+
+
+def collect_runtime_process_rows() -> list[dict]:
+    """Collect live bot process rows for runtime governance checks.
+
+    Read-only and best-effort. Known supervisor-managed PIDs are annotated with
+    durable pid/log metadata so healthy supervised launches are not false alarms.
+    """
+    pid_meta: dict[int, dict] = {}
+    try:
+        for pid_path in PID_DIR.glob("bot_*.pid"):
+            comp_id = pid_path.stem.removeprefix("bot_")
+            try:
+                pid = int(pid_path.read_text().strip())
+            except (TypeError, ValueError, OSError):
+                continue
+            pid_meta[pid] = {
+                "competition_id": comp_id,
+                "pid_file": str(pid_path),
+                "log_file": str(log_file_for(comp_id)),
+            }
+    except Exception:
+        pid_meta = {}
+
+    rows: list[dict] = []
+    try:
+        out = subprocess.run(["ps", "-eo", "pid=,comm=,args="], text=True, capture_output=True, timeout=5).stdout.splitlines()
+    except Exception:
+        return rows
+    for line in out:
+        parts = line.strip().split(maxsplit=2)
+        if len(parts) != 3:
+            continue
+        try:
+            pid = int(parts[0])
+        except ValueError:
+            continue
+        command = parts[1].lower()
+        args = parts[2]
+        if "python" not in command:
+            continue
+        if "src.main" not in args:
+            continue
+        row = {"pid": pid, "args": args}
+        row.update(pid_meta.get(pid, {}))
+        rows.append(row)
+    return rows
+
+
+
+def runtime_governance_violations(process_rows: list[dict]) -> list[str]:
+    """Validate live/runtime process governance without killing anything.
+
+    Checks for the collapse-prone launch shapes seen in postmortems:
+    - direct Tournament launches through `src.main --competition tournament`
+    - bot-like processes without durable PID/log paths
+    - unscoped hot-reload flags on Tournament processes
+    """
+    violations: list[str] = []
+    for row in process_rows:
+        args = str(row.get("args") or "")
+        pid = row.get("pid", "?")
+        if "src.main" not in args:
+            continue
+        is_tournament = "tournament" in args.lower()
+        if is_tournament and "--competition tournament" in args:
+            violations.append(f"pid {pid}: direct src.main tournament launch is forbidden; use playground-compatible PVP supervisor")
+        has_log = str(row.get("log_file") or "") or "data/logs/" in args or ".log" in args
+        has_pid = str(row.get("pid_file") or "") or "data/pids/" in args or f"bot_{row.get('competition_id', '')}.pid" in args
+        if not has_log or not has_pid:
+            violations.append(f"pid {pid}: durable log/PID metadata required for runtime bot process")
+        if is_tournament and "--hot-reload" in args and "--competition-id" not in args:
+            violations.append(f"pid {pid}: unscoped Tournament hot-reload is forbidden")
+    return violations
 
 
 # ── Large hand loss tracking (persistent across runs) ──
@@ -399,7 +521,7 @@ def record_drawdown_samples(state: dict, comp_id: str, comp_name: str, samples: 
     minutes = int(DRAWDOWN_WINDOW_SECONDS / 60)
     return (
         f"🚨 DRAWDOWN: {comp_name} stack -{drop:.0f} chips ({pct:.1%}) over {minutes}m / "
-        f"{len(ordered)} hands — review recent hands"
+        f"{len(ordered)} hands — review recent hands; CIRCUIT_BREAKER_RECOMMENDED pause joining/rebuy until manual review"
     )
 
 
@@ -605,6 +727,15 @@ def check_timeout_bleed(comp_id: str) -> dict:
 
 def start_bot(comp_id: str, comp_name: str) -> tuple[bool, int | None]:
     """Start a bot process for a competition."""
+    if is_tournament({"id": comp_id, "name": comp_name}):
+        halted, reason = is_halted(comp_id, HALT_DIR)
+        if halted:
+            print(
+                f"🛑 HALTED: refusing to start Tournament bot for {comp_name} ({comp_id}) — "
+                f"{reason}; human investigation/clear required"
+            )
+            return False, None
+
     PID_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -687,6 +818,13 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
     actions_taken = []
 
     try:
+        governance_violations = runtime_governance_violations(collect_runtime_process_rows())
+    except Exception as gov_err:
+        governance_violations = [f"runtime governance check failed: {type(gov_err).__name__}: {gov_err}"]
+    for violation in governance_violations:
+        alerts.append(f"🔴 RUNTIME GOVERNANCE: {violation}")
+
+    try:
         comps = discover_competitions(client)
     except Exception as e:
         return "", [f"🔴 CRITICAL: Cannot reach Arena API: {e}"]
@@ -704,6 +842,14 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
 
         # ── Check 1: Process alive? ──
         alive = bot_alive(cid)
+
+        halted, halt_reason = is_halted(cid, HALT_DIR) if is_tournament(comp) else (False, "")
+        if halted:
+            alerts.append(
+                f"🛑 HALTED: {cname} ({cid}) — {halt_reason}; "
+                "refusing auto-heal/restart until explicit human clear"
+            )
+            continue
 
         # ── Check 2: Timeout bleed? ──
         bleed = check_timeout_bleed(cid)
@@ -740,6 +886,23 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
                 alerts.append(
                     f"🔴 TIMEOUT-BLEED: {cname} table {bleed['table']} "
                     f"overdue {overdue}s — bot alive but not acting!"
+                )
+        elif bleed.get("error"):
+            alerts.append(
+                f"🟠 API-DEGRADED: {cname} timeout-bleed check could not reach Arena "
+                f"({bleed.get('error')})"
+            )
+
+        # ── Check 2b: API blindness / delay degradation ──
+        if alive:
+            api_deg = check_api_degradation(cid)
+            if api_deg.get("degraded"):
+                sample = " | ".join(str(s)[-160:] for s in api_deg.get("sample", []))
+                alerts.append(
+                    f"🟠 API-DEGRADED: {cname} bot alive but Arena polling/action path is unhealthy "
+                    f"(api_errors={api_deg.get('api_errors')}, deadline_events={api_deg.get('deadline_events')}, "
+                    f"rejoin_events={api_deg.get('rejoin_events')}, recent_actions={api_deg.get('recent_actions')}). "
+                    f"sample={sample}"
                 )
 
         # ── Check 3: Bust detection ──

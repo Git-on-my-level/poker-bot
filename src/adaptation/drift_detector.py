@@ -31,7 +31,7 @@ import os
 import tempfile
 import time
 from collections import deque
-# [REMOVED by linter] from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, Sequence
 

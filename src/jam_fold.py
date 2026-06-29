@@ -61,6 +61,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.hand_eval import HandEvaluator, HandTier, RankCategory
+from src.player_count import resolve_num_players
 
 # Import OpponentType for type-aware modifiers (T3)
 try:
@@ -318,6 +319,7 @@ def adjust_ehs_for_draws(
     base_ehs: float,
     draws: Any,
     config: Optional[JamFoldConfig] = None,
+    num_opponents: int = 1,
 ) -> float:
     """Boost effective EHS for strong draws.
 
@@ -343,10 +345,15 @@ def adjust_ehs_for_draws(
     else:
         return adjusted
 
+    # Draw realization and fold equity fall sharply as more opponents continue.
+    # Keep heads-up behavior unchanged, but scale the boost down in multiway pots
+    # so a weak draw cannot cross a jam threshold solely because of a flat HU bonus.
+    opponent_scale = 1.0 / max(1, int(num_opponents or 1))
+
     if has_combo:
-        adjusted += cfg.combo_draw_boost
+        adjusted += cfg.combo_draw_boost * opponent_scale
     elif has_flush or has_straight:
-        adjusted += cfg.strong_draw_boost
+        adjusted += cfg.strong_draw_boost * opponent_scale
 
     return min(1.0, adjusted)
 
@@ -402,7 +409,11 @@ def jam_or_fold(
     current_bet = float(table_state.get("current_bet", 0))
     my_stack = float(table_state.get("my_stack", 1000))
     max_raise = int(table_state.get("max_raise", int(my_stack)))
-    num_players = int(table_state.get("num_players", 2))
+    missing_num_players = not any(
+        table_state.get(k) is not None
+        for k in ("num_players", "playerCount", "player_count", "activePlayerCount")
+    )
+    num_players = resolve_num_players(table_state, fallback=6)
     allowed_actions = table_state.get(
         "allowed_actions", ["fold", "check", "call", "raise", "all-in"]
     )
@@ -415,9 +426,10 @@ def jam_or_fold(
     jam_threshold = compute_jam_threshold(spr, is_station, opponent_type, cfg)
 
     # Estimate hand strength
+    num_opponents = max(1, num_players - 1)
     ehs = estimate_ehs(
         hole_cards, board,
-        num_opponents=max(1, num_players - 1),
+        num_opponents=num_opponents,
         simulations=cfg.mc_simulations,
     )
 
@@ -427,7 +439,7 @@ def jam_or_fold(
         draws = _evaluator.detect_draws(hole_cards, board)
 
     # Adjust EHS for draws
-    effective_ehs = adjust_ehs_for_draws(ehs, draws, cfg)
+    effective_ehs = adjust_ehs_for_draws(ehs, draws, cfg, num_opponents=num_opponents)
 
     # Get hand tier for reasoning
     hand_tier = HandTier.TRASH
@@ -436,8 +448,30 @@ def jam_or_fold(
 
     # --- Decision logic ---
     facing_bet = to_call > 0
+    has_draw_boost = effective_ehs > ehs
+    is_non_made_draw = (
+        has_draw_boost
+        and hand_tier in (HandTier.TRASH, HandTier.WEAK, 1, 2)
+    )
 
     if effective_ehs >= jam_threshold:
+        if not facing_bet and num_opponents >= 3 and is_non_made_draw:
+            # Multiway open-jamming weak draws relies on fold equity that usually
+            # does not exist.  Check the draw rather than convert a marginal
+            # estimate into a bankroll-threatening shove.
+            return JamFoldDecision(
+                should_jam=False,
+                effective_ehs=effective_ehs,
+                jam_threshold=jam_threshold,
+                spr=spr,
+                reason=(
+                    f"CHECK: multiway draw open-jam suppressed "
+                    f"(EHS {effective_ehs:.2f}, {num_opponents} opponents)"
+                ),
+                action="check" if "check" in allowed_lower else "fold",
+                amount=0,
+                confidence=0.65,
+            )
         # JAM — hand is strong enough
         # Check if all-in is available
         if "all_in" in allowed_lower or "all-in" in allowed_actions:
@@ -569,6 +603,8 @@ def jam_or_fold(
         amount = 0
         confidence = 0.6
         reason = f"CHECK: EHS {effective_ehs:.2f} < {jam_threshold:.2f} (SPR {spr:.1f})"
+    if missing_num_players:
+        reason += " [missing num_players: conservative multiway default]"
 
     return JamFoldDecision(
         should_jam=False,

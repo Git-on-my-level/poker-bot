@@ -32,7 +32,7 @@ import logging
 import os
 import re
 import time
-# [REMOVED by linter] from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -72,10 +72,11 @@ class LLMBridgeConfig:
 
 # ── System Prompt ───────────────────────────────────────────
 
-SYSTEM_PROMPT = """You are an expert Texas Hold'em poker AI. You make real-time decisions in a heads-up no-limit tournament.
+SYSTEM_PROMPT = """You are an expert Texas Hold'em poker AI. You make real-time decisions in no-limit Hold'em games with a dynamic player count.
 
 ## Your Role
 Given a poker game state, output a SINGLE action with reasoning. You must respond in valid JSON format.
+Use the player count from the game state: heads-up, short-handed, and multiway pots require different fold-equity and realization assumptions.
 
 ## Output Format (JSON — strict):
 {{

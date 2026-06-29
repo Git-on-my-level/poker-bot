@@ -1017,6 +1017,29 @@ def compute_ehs(
 
 
 
+def compute_equity_vs_range(
+    hole_cards: Sequence[Union[str, int]],
+    board_cards: Sequence[Union[str, int]] = (),
+    opponent_range: Optional[Union[float, List[Sequence[Union[str, int]]]]] = None,
+    num_opponents: int = 1,
+    mc_sims: int = 300,
+    deadline_ms: Optional[int] = None,
+) -> float:
+    """Compute equity against a percentile or explicit opponent range.
+
+    Convenience wrapper around HandEvaluator.monte_carlo_equity() preserving the
+    public API expected by tests and analysis scripts.
+    """
+    return get_evaluator().monte_carlo_equity(
+        hole_cards=hole_cards,
+        board_cards=board_cards,
+        num_opponents=num_opponents,
+        num_simulations=mc_sims,
+        deadline_ms=deadline_ms,
+        opponent_range=opponent_range,
+    )
+
+
 def detect_draws(hole_cards: Sequence[Union[str, int]],
                  board_cards: Sequence[Union[str, int]]) -> Draws:
     """Detect drawing hands. Convenience wrapper."""
