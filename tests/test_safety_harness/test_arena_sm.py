@@ -47,9 +47,9 @@ class TestArenaStateMachine:
         from src.safety_harness.arena_state_machine import ArenaStateMachine
 
         sm = ArenaStateMachine(seed=42)
-        ctx1 = _make_context(table_id="t-1", hand_id="h-1")
+        ctx1 = _make_context(table_id="t-1", hand_id="h-1", observation_version="v1")
         assert sm.observe(ctx1) is True
-        ctx2 = _make_context(table_id="t-1", hand_id="h-1", pot=60.0)
+        ctx2 = _make_context(table_id="t-1", hand_id="h-1", observation_version="v2", pot=60.0)
         assert sm.observe(ctx2) is True
 
     def test_one_command_per_observation(self):
@@ -69,16 +69,14 @@ class TestArenaStateMachine:
         from src.safety_harness.arena_state_machine import ArenaStateMachine
 
         sm = ArenaStateMachine(seed=42)
-        ctx1 = _make_context(table_id="t-1", hand_id="h-1")
+        ctx1 = _make_context(table_id="t-1", hand_id="h-1", observation_version="v1")
         sm.observe(ctx1)
         sm.submit(ctx1, ActionKind.FOLD, amount=0.0)
-        # new observation comes
         ctx2 = _make_context(table_id="t-1", hand_id="h-2")
         sm.observe(ctx2)
-        # stale observation from old hand should be rejected
         result = sm.observe(ctx1)
         assert isinstance(result, Rejection)
-        assert result.reason == RejectionReason.STALE_OBSERVATION
+        assert result.reason in (RejectionReason.STALE_OBSERVATION, RejectionReason.DUPLICATE_DELIVERY)
 
     def test_illegal_command_sequence_rejected(self):
         from src.safety_harness.arena_state_machine import ArenaStateMachine

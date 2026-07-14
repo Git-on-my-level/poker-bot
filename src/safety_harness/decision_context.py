@@ -36,6 +36,7 @@ class DecisionContext:
     hole_cards: tuple[str, ...]
     board: tuple[str, ...]
     competition_id: str
+    observation_version: str = ""
 
     def __post_init__(self):
         resolved = frozenset(self.legal_actions)
@@ -49,6 +50,9 @@ class RejectionReason(Enum):
     AMOUNT_OUT_OF_RANGE = auto()
     STALE_OBSERVATION = auto()
     DUPLICATE_COMMAND = auto()
+    DUPLICATE_DELIVERY = auto()
+    AMBIGUOUS_COMMAND = auto()
+    STALE_OBSERVATION_VERSION = auto()
 
 
 @dataclass(frozen=True)
