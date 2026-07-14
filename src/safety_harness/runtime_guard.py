@@ -44,7 +44,13 @@ class GuardRejectionError(Exception):
 
 @dataclass
 class GuardEvidence:
-    """Structured evidence record emitted by the runtime guard."""
+    """Structured evidence record emitted by the runtime guard.
+
+    The `source` field distinguishes immutable evidence provenance:
+    - ``"runtime"`` — written by RuntimeSafetyGuard in live/CI execution.
+    - ``"test"`` — written by test harness (tmp evidence dir).
+    - Any other value or missing — untagged, treated as provenance failure.
+    """
 
     timestamp: str
     mode: str
@@ -66,6 +72,7 @@ class GuardEvidence:
     position: str
     bb: float
     num_players: int
+    source: str = "runtime"
 
 
 def _resolve_mode() -> str:

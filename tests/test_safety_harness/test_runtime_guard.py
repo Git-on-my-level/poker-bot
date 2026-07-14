@@ -159,15 +159,16 @@ class TestActionAmountFromDecision:
 
 class TestShadowRejectTable81874:
     def test_shadow_logs_reject_does_not_raise(self):
-        guard = RuntimeSafetyGuard(mode="shadow")
-        evidence = guard.check(TABLE_81874_STATE, offending_decision())
-        assert isinstance(evidence, GuardEvidence)
-        assert evidence.accepted is False
-        assert evidence.rejection_reason == RejectionReason.AMOUNT_EXCEEDS_STACK.name
-        assert evidence.mode == "shadow"
-        assert evidence.table_id == "cmriqiwumtl6ust8nkydbgndc"
-        assert evidence.my_stack == 333.0
-        assert evidence.amount == 1665.0
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            evidence = guard.check(TABLE_81874_STATE, offending_decision())
+            assert isinstance(evidence, GuardEvidence)
+            assert evidence.accepted is False
+            assert evidence.rejection_reason == RejectionReason.AMOUNT_EXCEEDS_STACK.name
+            assert evidence.mode == "shadow"
+            assert evidence.table_id == "cmriqiwumtl6ust8nkydbgndc"
+            assert evidence.my_stack == 333.0
+            assert evidence.amount == 1665.0
 
     def test_shadow_evidence_persisted_to_disk(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -180,71 +181,79 @@ class TestShadowRejectTable81874:
             assert content["rejection_reason"] == "AMOUNT_EXCEEDS_STACK"
 
     def test_shadow_returns_evidence_without_blocking(self):
-        guard = RuntimeSafetyGuard(mode="shadow")
-        result = guard.check(TABLE_81874_STATE, offending_decision())
-        assert isinstance(result, GuardEvidence)
-        assert not result.accepted
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            result = guard.check(TABLE_81874_STATE, offending_decision())
+            assert isinstance(result, GuardEvidence)
+            assert not result.accepted
 
     def test_shadow_never_raises_on_valid_action(self):
-        guard = RuntimeSafetyGuard(mode="shadow")
-        result = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
-        assert isinstance(result, GuardEvidence)
-        assert result.accepted is True
-        assert result.rejection_reason is None
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            result = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
+            assert isinstance(result, GuardEvidence)
+            assert result.accepted is True
+            assert result.rejection_reason is None
 
 
 # ── Enforce mode ──────────────────────────────────────────────────
 
 class TestEnforceBlockTable81874:
     def test_enforce_raises_guard_rejection_error(self):
-        guard = RuntimeSafetyGuard(mode="enforce")
-        with pytest.raises(GuardRejectionError) as exc_info:
-            guard.check(TABLE_81874_STATE, offending_decision())
-        assert exc_info.value.rejection.reason == RejectionReason.AMOUNT_EXCEEDS_STACK
-        assert "333" in exc_info.value.rejection.detail
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="enforce")
+            with pytest.raises(GuardRejectionError) as exc_info:
+                guard.check(TABLE_81874_STATE, offending_decision())
+            assert exc_info.value.rejection.reason == RejectionReason.AMOUNT_EXCEEDS_STACK
+            assert "333" in exc_info.value.rejection.detail
 
     def test_enforce_raises_for_illegal_action(self):
         state = dict(VALID_PREFLOP_STATE)
         state["allowed_actions"] = ["fold", "call"]
-        guard = RuntimeSafetyGuard(mode="enforce")
-        with pytest.raises(GuardRejectionError) as exc_info:
-            guard.check(state, ActionDecision(action="raise", amount=10))
-        assert exc_info.value.rejection.reason == RejectionReason.ILLEGAL_ACTION
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="enforce")
+            with pytest.raises(GuardRejectionError) as exc_info:
+                guard.check(state, ActionDecision(action="raise", amount=10))
+            assert exc_info.value.rejection.reason == RejectionReason.ILLEGAL_ACTION
 
     def test_enforce_passes_valid_action(self):
-        guard = RuntimeSafetyGuard(mode="enforce")
-        result = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
-        assert isinstance(result, GuardEvidence)
-        assert result.accepted is True
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="enforce")
+            result = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
+            assert isinstance(result, GuardEvidence)
+            assert result.accepted is True
 
 
 # ── Valid actions submit exactly once, action/amount never mutated ─
 
 class TestValidActionSubmitOnce:
     def test_valid_raise_returns_accepted_evidence(self):
-        guard = RuntimeSafetyGuard(mode="shadow")
-        evidence = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
-        assert evidence.accepted
-        assert evidence.action == "raise"
-        assert evidence.amount == 6.0  # original amount preserved
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            evidence = guard.check(VALID_PREFLOP_STATE, valid_raise_decision())
+            assert evidence.accepted
+            assert evidence.action == "raise"
+            assert evidence.amount == 6.0  # original amount preserved
 
     def test_valid_call_preserves_amount_exactly(self):
         state = dict(VALID_PREFLOP_STATE)
         state["allowed_actions"] = ["fold", "call"]
         state["to_call"] = 10.0
         dec = ActionDecision(action="call", amount=10)
-        guard = RuntimeSafetyGuard(mode="shadow")
-        evidence = guard.check(state, dec)
-        assert evidence.accepted
-        assert evidence.action == "call"
-        assert evidence.amount == 10.0
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            evidence = guard.check(state, dec)
+            assert evidence.accepted
+            assert evidence.action == "call"
+            assert evidence.amount == 10.0
 
     def test_action_decision_not_mutated_by_check(self):
         dec = valid_raise_decision()
         original_action = dec.action
         original_amount = dec.amount
-        guard = RuntimeSafetyGuard(mode="shadow")
-        guard.check(VALID_PREFLOP_STATE, dec)
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            guard.check(VALID_PREFLOP_STATE, dec)
         assert dec.action == original_action
         assert dec.amount == original_amount
 
@@ -252,8 +261,9 @@ class TestValidActionSubmitOnce:
         dec = offending_decision()
         original_action = dec.action
         original_amount = dec.amount
-        guard = RuntimeSafetyGuard(mode="shadow")
-        guard.check(TABLE_81874_STATE, dec)
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            guard.check(TABLE_81874_STATE, dec)
         assert dec.action == original_action
         assert dec.amount == original_amount
 
@@ -262,19 +272,21 @@ class TestValidActionSubmitOnce:
         state["allowed_actions"] = ["fold", "check", "raise", "all_in"]
         state["to_call"] = 0.0
         dec = ActionDecision(action="check", amount=0)
-        guard = RuntimeSafetyGuard(mode="shadow")
-        evidence = guard.check(state, dec)
-        assert evidence.accepted
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            evidence = guard.check(state, dec)
+            assert evidence.accepted
 
     def test_check_when_to_call_positive_rejects(self):
         state = dict(VALID_PREFLOP_STATE)
         state["allowed_actions"] = ["fold", "check", "raise", "all_in"]
         state["to_call"] = 5.0
         dec = ActionDecision(action="check", amount=0)
-        guard = RuntimeSafetyGuard(mode="shadow")
-        evidence = guard.check(state, dec)
-        assert not evidence.accepted
-        assert evidence.rejection_reason == "ILLEGAL_ACTION"
+        with tempfile.TemporaryDirectory() as tmp:
+            guard = RuntimeSafetyGuard(evidence_dir=tmp, mode="shadow")
+            evidence = guard.check(state, dec)
+            assert not evidence.accepted
+            assert evidence.rejection_reason == "ILLEGAL_ACTION"
 
 
 # ── Environment mode resolution ───────────────────────────────────

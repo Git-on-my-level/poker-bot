@@ -7,8 +7,9 @@ and reports GO only if all conditions are met:
   - No missing real context/bounds (required fields present/non-empty)
   - No runtime guard persistence failures
   - Canonical offline safety gate passes
+  - Runtime provenance: only source='runtime' evidence counted; untagged
+    active-competition files trigger NO_GO (fail closed)
 
-Test artifacts (table_id starting with 't_') are deterministically excluded.
 This module is read-only: it never mutates live data, enables enforce mode,
 alters admission, or interacts with Arena.
 """
@@ -27,6 +28,7 @@ from typing import Any, Dict, List, Optional
 DEFAULT_EVIDENCE_DIR = Path("data/safety_guard")
 DEFAULT_MIN_CLEAN_SAMPLES = 100
 GATE_SCRIPT = "scripts/run_decision_safety_gate.py"
+LIVE_MONITOR_PATH = Path("data/arena_monitor_latest.json")
 
 
 @dataclass
@@ -40,8 +42,9 @@ class PromotionReport:
     evidence_dir: str = str(DEFAULT_EVIDENCE_DIR)
     min_clean_samples: int = DEFAULT_MIN_CLEAN_SAMPLES
     total_evidence_files: int = 0
-    test_artifact_files: int = 0
     non_shadow_files: int = 0
+    non_runtime_files: int = 0
+    untagged_files: int = 0
     parsed_shadow_files: int = 0
     parse_failures: int = 0
     missing_context_files: int = 0
@@ -61,12 +64,6 @@ _REQUIRED_FIELDS = frozenset({
     "my_stack", "to_call", "pot", "bb",
     "competition_id", "position", "num_players",
 })
-
-
-def _is_test_artifact(table_id: str) -> bool:
-    if not table_id:
-        return True
-    return table_id.startswith("t")
 
 
 def _parse_evidence_file(filepath: Path) -> Optional[Dict[str, Any]]:
@@ -111,11 +108,22 @@ def _find_active_playground_run(real_evidence: List[Dict[str, Any]]) -> tuple[st
     return active_comp, active_table
 
 
+def _load_live_competition_id(project_root: str | Path) -> str:
+    monitor_path = Path(project_root) / LIVE_MONITOR_PATH
+    try:
+        data = json.loads(monitor_path.read_text())
+    except (json.JSONDecodeError, OSError):
+        return ""
+    playground = data.get("playground_s7", {})
+    return playground.get("id", "")
+
+
 class PromotionGate:
     """Read-only scanner for promotion readiness.
 
-    Scans data/safety_guard/ evidence, filters test artifacts,
-    and reports GO/NO_GO based on deterministic criteria.
+    Scans data/safety_guard/ evidence, requires explicit source provenance
+    ('runtime' vs 'test'), and reports GO/NO_GO based on deterministic criteria.
+    Untagged evidence matching the active competition triggers NO_GO (fail closed).
     """
 
     def __init__(
@@ -123,10 +131,12 @@ class PromotionGate:
         evidence_dir: str | Path = DEFAULT_EVIDENCE_DIR,
         min_clean_samples: int = DEFAULT_MIN_CLEAN_SAMPLES,
         project_root: Optional[str] = None,
+        competition_id: Optional[str] = None,
     ) -> None:
         self._evidence_dir = Path(evidence_dir)
         self._min_clean_samples = min_clean_samples
         self._project_root = project_root or os.getcwd()
+        self._competition_id = competition_id
 
     def _check_canonical_gate(self) -> tuple[bool, int]:
         script_path = os.path.join(self._project_root, GATE_SCRIPT)
@@ -151,18 +161,14 @@ class PromotionGate:
         evidence_files = sorted(self._evidence_dir.glob("guard_*.json"))
         report.total_evidence_files = len(evidence_files)
 
-        real_evidence: List[Dict[str, Any]] = []
-        shadow_evidence: List[Dict[str, Any]] = []
+        runtime_shadow: List[Dict[str, Any]] = []
+        runtime_real: List[Dict[str, Any]] = []
+        untagged_shadow: List[Dict[str, Any]] = []
 
         for fp in evidence_files:
             data = _parse_evidence_file(fp)
             if data is None:
                 report.parse_failures += 1
-                continue
-
-            table_id = data.get("table_id", "")
-            if _is_test_artifact(table_id):
-                report.test_artifact_files += 1
                 continue
 
             mode = data.get("mode", "")
@@ -172,26 +178,61 @@ class PromotionGate:
 
             report.parsed_shadow_files += 1
 
+            source = data.get("source", "")
+            if source == "test":
+                report.non_runtime_files += 1
+                continue
+            if source != "runtime":
+                untagged_shadow.append(data)
+                continue
+
             if not _check_context_bounds(data):
                 report.missing_context_files += 1
 
-            shadow_evidence.append(data)
+            runtime_shadow.append(data)
 
             if data.get("accepted") is True:
                 report.shadow_accepted += 1
-                real_evidence.append(data)
+                runtime_real.append(data)
             else:
                 report.shadow_rejected += 1
 
         report.active_competition_id, report.active_table_id = (
-            _find_active_playground_run(real_evidence)
+            _find_active_playground_run(runtime_real)
         )
+
+        resolved_comp = (
+            self._competition_id
+            or _load_live_competition_id(self._project_root)
+            or report.active_competition_id
+        )
+        if resolved_comp and resolved_comp != report.active_competition_id:
+            report.active_competition_id = resolved_comp
+
+        active_comp = report.active_competition_id
+        provenance_failures = 0
+        for data in untagged_shadow:
+            if not _check_context_bounds(data):
+                report.missing_context_files += 1
+            cid = data.get("competition_id", "")
+            if cid and active_comp and cid == active_comp:
+                provenance_failures += 1
+        report.untagged_files = provenance_failures
 
         report.canonical_gate_passed, report.canonical_gate_exit_code = (
             self._check_canonical_gate()
         )
 
         checks: List[Dict[str, Any]] = []
+
+        c0_passed = provenance_failures == 0
+        checks.append({
+            "name": "runtime_provenance",
+            "passed": c0_passed,
+            "detail": f"{provenance_failures} untagged active-competition evidence files",
+            "required": 0,
+            "actual": provenance_failures,
+        })
 
         c1_passed = report.shadow_accepted >= self._min_clean_samples
         checks.append({

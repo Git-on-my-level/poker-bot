@@ -39,6 +39,7 @@ def _make_evidence(
         "pot": 10.0,
         "rejection_detail": None,
         "rejection_reason": None,
+        "source": "runtime",
         "street": "preflop",
         "table_id": table_id,
         "timestamp": "2026-07-14T00:00:00+00:00",
@@ -48,31 +49,29 @@ def _make_evidence(
         base["rejection_reason"] = "ILLEGAL_ACTION"
         base["rejection_detail"] = "Test rejection"
     if extra:
-        base.update(extra)
+        for k, v in extra.items():
+            if v is None:
+                base.pop(k, None)
+            else:
+                base[k] = v
     return base
 
 
+_SERIAL = 0
+
+
 def _write_evidence(evidence_dir: Path, table_id: str, accepted: bool, count: int, mode: str = "shadow", extra: dict | None = None) -> list[Path]:
+    global _SERIAL
     paths = []
     evidence_dir.mkdir(parents=True, exist_ok=True)
     for i in range(count):
         ev = _make_evidence(table_id=table_id, accepted=accepted, mode=mode, extra=extra)
         ts = ev["timestamp"].replace(":", "-").replace("+", "Z")
-        fp = evidence_dir / f"guard_{mode}_{table_id}_{ts}_{i:04d}.json"
+        fp = evidence_dir / f"guard_{mode}_{table_id}_{ts}_{_SERIAL:04d}.json"
+        _SERIAL += 1
         fp.write_text(json.dumps(ev, sort_keys=True, indent=2) + "\n")
         paths.append(fp)
     return paths
-
-
-def _run_gate(args: tuple = (), cwd: str | None = None) -> subprocess.CompletedProcess:
-    effective_cwd = cwd or ROOT
-    return subprocess.run(
-        [sys.executable, GATE_SCRIPT, *args],
-        capture_output=True,
-        text=True,
-        cwd=effective_cwd,
-        timeout=120,
-    )
 
 
 class TestPromotionGateGO:
@@ -90,7 +89,6 @@ class TestPromotionGateGO:
             assert report.shadow_rejected == 0
             assert report.parse_failures == 0
             assert report.missing_context_files == 0
-            assert report.test_artifact_files == 0
             assert "GO" in report.reason
 
     def test_go_above_min_threshold(self):
@@ -283,64 +281,30 @@ class TestPromotionGateNOGO:
             assert "no_persistence_failures" in failed
 
 
-class TestPromotionGateTestArtifacts:
-    """Test artifacts are deterministically excluded."""
+class TestPromotionGateNonRuntimeProvenance:
+    """Evidence with source='test' is deterministically excluded from runtime counts."""
 
-    def test_t_test_excluded_from_counts(self):
+    def test_source_test_excluded_from_counts(self):
         with tempfile.TemporaryDirectory() as evidence_dir:
             ep = Path(evidence_dir)
-            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
-            _write_evidence(ep, "t_test_1", accepted=True, count=50)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100,
+                            extra={"source": "runtime"})
+            _write_evidence(ep, "cmr_fixture", accepted=True, count=50,
+                            extra={"source": "test"})
             from src.safety_harness.promotion_gate import PromotionGate
             gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=100)
             with patch.object(gate, "_project_root", ROOT):
                 report = gate.assess()
-            assert report.test_artifact_files == 50
+            assert report.non_runtime_files == 50
             assert report.shadow_accepted == 100
 
-    def test_t_fixture_excluded(self):
+    def test_source_test_rejected_not_counted_as_real_rejection(self):
         with tempfile.TemporaryDirectory() as evidence_dir:
             ep = Path(evidence_dir)
-            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
-            _write_evidence(ep, "t_fixture_1", accepted=True, count=10)
-            from src.safety_harness.promotion_gate import PromotionGate
-            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=100)
-            with patch.object(gate, "_project_root", ROOT):
-                report = gate.assess()
-            assert report.test_artifact_files == 10
-            assert report.shadow_accepted == 100
-
-    def test_t1_excluded(self):
-        with tempfile.TemporaryDirectory() as evidence_dir:
-            ep = Path(evidence_dir)
-            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
-            _write_evidence(ep, "t1", accepted=True, count=5)
-            from src.safety_harness.promotion_gate import PromotionGate
-            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=100)
-            with patch.object(gate, "_project_root", ROOT):
-                report = gate.assess()
-            assert report.test_artifact_files == 5
-            assert report.shadow_accepted == 100
-
-    def test_empty_table_id_treated_as_test_artifact(self):
-        with tempfile.TemporaryDirectory() as evidence_dir:
-            ep = Path(evidence_dir)
-            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
-            empty = _make_evidence("", accepted=True)
-            ep.mkdir(parents=True, exist_ok=True)
-            fp = ep / "guard_shadow__empty.json"
-            fp.write_text(json.dumps(empty, sort_keys=True, indent=2) + "\n")
-            from src.safety_harness.promotion_gate import PromotionGate
-            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=100)
-            with patch.object(gate, "_project_root", ROOT):
-                report = gate.assess()
-            assert report.test_artifact_files >= 1
-
-    def test_t_test_rejected_not_counted_as_real_rejection(self):
-        with tempfile.TemporaryDirectory() as evidence_dir:
-            ep = Path(evidence_dir)
-            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
-            _write_evidence(ep, "t_test_1", accepted=False, count=5)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100,
+                            extra={"source": "runtime"})
+            _write_evidence(ep, "cmr_fixture", accepted=False, count=5,
+                            extra={"source": "test"})
             from src.safety_harness.promotion_gate import PromotionGate
             gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=100)
             with patch.object(gate, "_project_root", ROOT):
@@ -386,12 +350,12 @@ class TestPromotionReportStructure:
             with patch.object(gate, "_project_root", ROOT):
                 report = gate.assess()
             assert report.gate == "promotion-readiness"
-            assert len(report.checks) == 5
+            assert len(report.checks) == 6
             assert len(report.content_sha256) == 64
             assert report.timestamp
             assert report.reason
 
-    def test_checks_list_covers_all_five_gates(self):
+    def test_checks_list_covers_all_six_gates(self):
         with tempfile.TemporaryDirectory() as evidence_dir:
             _write_evidence(Path(evidence_dir), "cmraaaaaaaa", accepted=True, count=100)
             from src.safety_harness.promotion_gate import PromotionGate
@@ -400,6 +364,7 @@ class TestPromotionReportStructure:
                 report = gate.assess()
             check_names = {c["name"] for c in report.checks}
             assert check_names == {
+                "runtime_provenance",
                 "min_clean_shadow_samples",
                 "zero_shadow_rejections",
                 "no_missing_context",
@@ -434,6 +399,113 @@ class TestPromotionReportStructure:
             assert report.active_table_id
 
 
+class TestProvenanceRegression:
+    """Provenance: only runtime-source evidence counted for active competition.
+
+    The table-id prefix heuristic (starts-with-'t') is replaced with explicit
+    immutable evidence provenance so test/fixture records with real-looking
+    CUID2 table IDs cannot masquerade as runtime evidence.
+    """
+
+    def test_fixture_evidence_with_real_table_id_not_counted(self):
+        """Test/fixture evidence (source='test' or untagged) for a real-looking
+        table ID must NOT inflate runtime shadow counts."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=10,
+                            extra={"source": "runtime"})
+            _write_evidence(ep, "cmrbbbbbbbb", accepted=True, count=50,
+                            extra={"source": "test"})
+            from src.safety_harness.promotion_gate import PromotionGate
+            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=5)
+            with patch.object(gate, "_project_root", ROOT):
+                report = gate.assess()
+            assert report.shadow_accepted == 10
+            assert report.go is True
+
+    def test_untagged_evidence_for_active_competition_triggers_no_go(self):
+        """Untagged evidence (no 'source' field) matching the active competition
+        must trigger NO_GO — fail closed, never silently accept."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=10,
+                            extra={"source": "runtime"})
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=5,
+                            extra={"source": None})
+            from src.safety_harness.promotion_gate import PromotionGate
+            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=5)
+            with patch.object(gate, "_project_root", ROOT):
+                report = gate.assess()
+            assert report.go is False
+            assert "runtime_provenance" in report.reason or "provenance" in report.reason.lower()
+
+    def test_untagged_historical_evidence_for_other_competition_ignored(self):
+        """Untagged evidence from a different competition is ignored (stale)."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=10,
+                            extra={"source": "runtime",
+                                   "competition_id": "active_comp"})
+            _write_evidence(ep, "cmroldoldold", accepted=True, count=5,
+                            extra={"source": None,
+                                   "competition_id": "old_comp"})
+            from src.safety_harness.promotion_gate import PromotionGate
+            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=5)
+            with patch.object(gate, "_project_root", ROOT):
+                report = gate.assess()
+            assert report.go is True
+            assert report.shadow_accepted == 10
+
+    def test_runtime_guard_writes_source_field(self):
+        """RuntimeSafetyGuard always writes source='runtime' in its evidence."""
+        from src.safety_harness.runtime_guard import RuntimeSafetyGuard
+        from src.decision_engine import ActionDecision
+
+        state = {
+            "table_id": "cmr_test_provenance",
+            "hand_id": "h_test",
+            "street": "preflop",
+            "hole_cards": ["Ac", "Kc"],
+            "board": [],
+            "bb": 2.0,
+            "pot": 3.0,
+            "to_call": 2.0,
+            "my_stack": 500.0,
+            "allowed_actions": ["fold", "call", "raise", "all_in"],
+            "min_raise": 2.0,
+            "max_raise": 500.0,
+            "position": "BTN",
+            "num_players": 6,
+            "competition_id": "c_provenance_test",
+        }
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            guard = RuntimeSafetyGuard(evidence_dir=evidence_dir, mode="shadow")
+            evidence = guard.check(state,
+                                   ActionDecision(action="raise", amount=6))
+            files = list(Path(evidence_dir).glob("guard_shadow_*.json"))
+            assert len(files) == 1
+            content = json.loads(files[0].read_text())
+            assert content.get("source") == "runtime"
+
+    def test_provenance_field_reported_in_promotion_report(self):
+        """Report includes count of untagged and non-runtime evidence files."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            cid = "cmrcbw41k02chd7tlio0dbebb"
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=10,
+                            extra={"source": "runtime", "competition_id": cid})
+            _write_evidence(ep, "cmrbbbbbbbb", accepted=True, count=5,
+                            extra={"source": "test", "competition_id": cid})
+            _write_evidence(ep, "cmrcccccccc", accepted=True, count=3,
+                            extra={"source": None, "competition_id": cid})
+            from src.safety_harness.promotion_gate import PromotionGate
+            gate = PromotionGate(evidence_dir=evidence_dir, min_clean_samples=5)
+            with patch.object(gate, "_project_root", ROOT):
+                report = gate.assess()
+            assert report.non_runtime_files == 5
+            assert report.untagged_files >= 3
+
+
 class TestPromotionGateIsReadOnly:
     """Gate never mutates evidence files or live data."""
 
@@ -464,47 +536,65 @@ class TestPromotionGateIsReadOnly:
 
 # ── Subprocess tests ──────────────────────────────────────────────
 
-def _run_gate_subprocess(args: tuple = ()) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, GATE_SCRIPT, *args],
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-        timeout=120,
-    )
-
 
 class TestPromotionGateSubprocess:
     """Promotion gate runs as a standalone CI process and produces valid output."""
 
     def test_json_output_is_valid_report(self):
-        result = _run_gate_subprocess(("--json",))
-        report = json.loads(result.stdout)
-        assert report["gate"] == "promotion-readiness"
-        assert "go" in report
-        assert "reason" in report
-        assert "checks" in report
-        assert "content_sha256" in report
-        assert len(report["content_sha256"]) == 64
-        assert len(report["checks"]) == 5
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
+            result = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json", "--evidence-dir", evidence_dir],
+                capture_output=True, text=True, cwd=ROOT, timeout=120,
+            )
+            report = json.loads(result.stdout)
+            assert report["gate"] == "promotion-readiness"
+            assert "go" in report
+            assert "reason" in report
+            assert "checks" in report
+            assert "content_sha256" in report
+            assert len(report["content_sha256"]) == 64
+            assert len(report["checks"]) == 6
 
     def test_no_json_gives_human_readable_output(self):
-        result = _run_gate_subprocess()
-        assert "Promotion Readiness Gate:" in result.stdout
-        assert "Reason:" in result.stdout
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
+            result = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--evidence-dir", evidence_dir],
+                capture_output=True, text=True, cwd=ROOT, timeout=120,
+            )
+            assert "Promotion Readiness Gate:" in result.stdout
+            assert "Reason:" in result.stdout
 
     def test_deterministic_two_runs_identical(self):
-        result1 = _run_gate_subprocess(("--json",))
-        report1 = json.loads(result1.stdout)
-        result2 = _run_gate_subprocess(("--json",))
-        report2 = json.loads(result2.stdout)
-        assert report1["go"] == report2["go"]
-        assert report1["checks"] == report2["checks"]
-        assert report1["content_sha256"] == report2["content_sha256"]
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
+            result1 = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json", "--evidence-dir", evidence_dir],
+                capture_output=True, text=True, cwd=ROOT, timeout=120,
+            )
+            report1 = json.loads(result1.stdout)
+            result2 = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json", "--evidence-dir", evidence_dir],
+                capture_output=True, text=True, cwd=ROOT, timeout=120,
+            )
+            report2 = json.loads(result2.stdout)
+            assert report1["go"] == report2["go"]
+            assert report1["checks"] == report2["checks"]
+            assert report1["content_sha256"] == report2["content_sha256"]
 
     def test_stderr_is_empty(self):
-        result = _run_gate_subprocess(("--json",))
-        assert result.stderr.strip() == "", f"Unexpected stderr: {result.stderr[:200]}"
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100)
+            result = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json", "--evidence-dir", evidence_dir],
+                capture_output=True, text=True, cwd=ROOT, timeout=120,
+            )
+            assert result.stderr.strip() == "", f"Unexpected stderr: {result.stderr[:200]}"
 
     def test_exit_code_zero_on_go(self):
         with tempfile.TemporaryDirectory() as evidence_dir:
@@ -553,3 +643,44 @@ class TestPromotionGateSubprocess:
             report = json.loads(result.stdout)
             assert report["go"] is False
             assert report["shadow_rejected"] == 1
+
+    def test_explicit_competition_id_overrides_evidence_inference(self):
+        """--competition-id is authoritative, not inferred from evidence."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=100,
+                            extra={"source": "runtime", "competition_id": "cmrexplicit"})
+            result = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json",
+                 "--evidence-dir", evidence_dir,
+                 "--competition-id", "cmrexplicit"],
+                capture_output=True,
+                text=True,
+                cwd=ROOT,
+                timeout=120,
+            )
+            report = json.loads(result.stdout)
+            assert report["active_competition_id"] == "cmrexplicit"
+            assert report["go"] is True
+
+    def test_untagged_active_evidence_no_go_with_explicit_competition_id(self):
+        """Untagged evidence matching the explicit competition ID triggers NO_GO."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(ep, "cmraaaaaaaa", accepted=True, count=10,
+                            extra={"source": "runtime", "competition_id": "cmruntagged"})
+            _write_evidence(ep, "cmrbbbbbbbb", accepted=True, count=3,
+                            extra={"source": None, "competition_id": "cmruntagged"})
+            result = subprocess.run(
+                [sys.executable, GATE_SCRIPT, "--json",
+                 "--evidence-dir", evidence_dir,
+                 "--competition-id", "cmruntagged",
+                 "--min-samples", "5"],
+                capture_output=True,
+                text=True,
+                cwd=ROOT,
+                timeout=120,
+            )
+            report = json.loads(result.stdout)
+            assert report["go"] is False
+            assert "runtime_provenance" in report["reason"]
