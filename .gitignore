@@ -59,6 +59,9 @@ data/retrospective_*.json
 data/self_improve.log
 data/optimizations.jsonl
 
+# Safety gate artifacts
+data/safety_gate/
+
 # Generated hand histories / reports
 hand_logs/*.jsonl
 reports/
