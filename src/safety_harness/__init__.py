@@ -9,11 +9,19 @@ from src.safety_harness.decision_context import (
     Rejection,
     RejectionReason,
 )
+from src.safety_harness.runtime_guard import (
+    GuardEvidence,
+    GuardRejectionError,
+    RuntimeSafetyGuard,
+)
 
 __all__ = [
     "ActionIntent",
     "ActionKind",
     "DecisionContext",
+    "GuardEvidence",
+    "GuardRejectionError",
     "Rejection",
     "RejectionReason",
+    "RuntimeSafetyGuard",
 ]
