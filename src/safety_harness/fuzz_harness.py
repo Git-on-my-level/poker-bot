@@ -87,21 +87,21 @@ def adversarial_contexts(
     """
     rng = random.Random(seed)
     for i in range(count):
-        rng.jumpahead(i * 13 + 1)
+        sub_rng = random.Random(rng.getrandbits(258))
         style = i % 6
 
         if style == 0:
-            yield rand_context(rng, my_stack=1e-10, to_call=1e6, min_amount=1e6, max_amount=0)
+            yield rand_context(sub_rng, my_stack=1e-10, to_call=1e6, min_amount=1e6, max_amount=0)
         elif style == 1:
-            yield rand_context(rng, my_stack=1e6, to_call=0, min_amount=0, max_amount=1e6)
+            yield rand_context(sub_rng, my_stack=1e6, to_call=0, min_amount=0, max_amount=1e6)
         elif style == 2:
-            yield rand_context(rng, my_stack=1.0, to_call=99999.0)
+            yield rand_context(sub_rng, my_stack=1.0, to_call=99999.0)
         elif style == 3:
-            yield rand_context(rng, to_call=0.0)
+            yield rand_context(sub_rng, to_call=0.0)
         elif style == 4:
-            yield rand_context(rng, my_stack=0.0, to_call=0.0)
+            yield rand_context(sub_rng, my_stack=0.0, to_call=0.0)
         else:
-            yield rand_context(rng)
+            yield rand_context(sub_rng)
 
 
 def valid_contexts(
@@ -110,9 +110,9 @@ def valid_contexts(
     """Yield contexts where min_amount <= max_amount <= stack."""
     rng = random.Random(seed)
     for i in range(count):
-        rng.jumpahead(i * 17 + 2)
-        stack = round(rng.uniform(10, 20000), 2)
-        mx = round(rng.uniform(2, stack), 2)
-        mn = round(rng.uniform(2, mx), 2)
-        tc = round(rng.uniform(0, stack), 2)
-        yield rand_context(rng, my_stack=stack, to_call=tc, min_amount=mn, max_amount=mx)
+        sub_rng = random.Random(rng.getrandbits(258))
+        stack = round(sub_rng.uniform(10, 20000), 2)
+        mx = round(sub_rng.uniform(2, stack), 2)
+        mn = round(sub_rng.uniform(2, mx), 2)
+        tc = round(sub_rng.uniform(0, stack), 2)
+        yield rand_context(sub_rng, my_stack=stack, to_call=tc, min_amount=mn, max_amount=mx)
