@@ -71,6 +71,16 @@ DEFAULTS: Dict[str, Any] = {
         "deep_stack_threshold": 50,
         "short_stack_max_group": 4,
         "deep_stack_max_group": 6,              # overridden by YAML config
+        "absolute_max_facing_bb_for_premium": 30.0,
+        "short_stack_no_open_fold_bb": 15.0,
+        "commitment_plan_required_bb": 25.0,
+        "short_stack_open_jam_max_group": 2,
+    },
+
+    "tournament_proxy": {
+        "enabled": False,
+        "virtual_stack_chips": 333,
+        "target_big_blind_chips": 10,
     },
 
     "postflop": {
@@ -213,7 +223,8 @@ DEFAULTS: Dict[str, Any] = {
         "enabled": True,
         "min_stack_multiple": 1.0,
         "max_risk_pct_big_stack": 0.20,
-        "risk_pct_by_stack_multiple": {"3": 0.18, "4": 0.12, "5": 0.08},
+        "risk_pct_by_stack_multiple": {"1.5": 0.14, "2": 0.12, "3": 0.18, "4": 0.12, "5": 0.08},
+        "max_cumulative_risk_pct": 0.25,
         "max_facing_bb_big_stack": 25.0,
         "premium_preflop_hands": ["AA", "KK"],
         "allow_postflop_relative_strength": ["NUTS"],

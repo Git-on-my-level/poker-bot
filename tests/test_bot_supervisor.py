@@ -47,8 +47,11 @@ def test_find_bot_process_returns_none_for_only_bash_wrapper(monkeypatch):
 
 
 def test_material_loss_threshold_scales_with_stack():
-    assert bot_supervisor._material_loss_threshold(1_000) == 50
-    assert bot_supervisor._material_loss_threshold(16_146) == 807.3000000000001
+    # Single-hand alerts should ignore routine 50-chip noise near the starting stack,
+    # while still scaling for large stacks.  Drawdown alerts catch repeated smaller
+    # losses over the time window.
+    assert bot_supervisor._material_loss_threshold(1_000) == 75
+    assert bot_supervisor._material_loss_threshold(16_146) == 1130.22
 
 
 def test_supervisor_default_profile_is_canonical_v4():
@@ -259,6 +262,13 @@ def test_decision_context_for_table_is_bounded_and_prefers_last_non_fold(monkeyp
     assert "ctx=turn call" in ctx
     assert "eq=0.58" in ctx
     assert "calling down" in ctx
+
+
+def test_board_pair_trap_flags_overpair_not_underpair_or_trips():
+    assert bot_supervisor._is_board_pair_trap(["Kh", "Ks"], ["7s", "Qd", "7h"])
+    assert not bot_supervisor._is_board_pair_trap(["5h", "5s"], ["Jh", "Qh", "4s", "Qc", "3d"])
+    assert not bot_supervisor._is_board_pair_trap(["7c", "7d"], ["7s", "Qd", "7h"])
+    assert not bot_supervisor._is_board_pair_trap(["Ad", "Jc"], ["Ts", "4s", "6c", "4h", "Ks"])
 
 
 def test_board_pair_trap_pattern_dedupes_by_event_set():

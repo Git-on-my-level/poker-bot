@@ -15,10 +15,17 @@ from src.decision_engine import (
     _fast_fallback,
     _clamp_action,
     _validate_amount,
+    _apply_free_check_guard,
     _apply_risk_overlay,
+    _apply_proxy_action_realizability,
     DEADLINE_SAFETY_SECONDS,
 )
 from src.strategy_profile import StrategyProfile
+from src.tournament_context import (
+    apply_policy_stack_context,
+    build_decision_context,
+    service_only_decision,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +367,207 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertTrue(len(result.message) > 0)
         self.assertTrue(len(result.reasoning) > 0)
 
+    def test_playground_proxy_stack_context_matches_real_tournament_context(self):
+        real_tournament = _make_preflop_state(
+            my_stack=333,
+            stack=333,
+            bb=10,
+            initial_chips=1000,
+            total_chips=333,
+            _terminal_bust_is_terminal=True,
+            _terminal_rebuy_allowed=False,
+        )
+        playground_proxy = _make_preflop_state(
+            my_stack=10000,
+            stack=10000,
+            bb=10,
+            initial_chips=1000,
+            total_chips=10000,
+            _tournament_proxy_enabled=True,
+            _proxy_stack_chips=333,
+            _terminal_bust_is_terminal=True,
+            _terminal_rebuy_allowed=False,
+        )
+
+        real_ctx = build_decision_context(real_tournament)
+        proxy_ctx = build_decision_context(apply_policy_stack_context(playground_proxy))
+
+        self.assertEqual(real_ctx.stack.hero_stack_bb, proxy_ctx.stack.hero_stack_bb)
+        self.assertEqual(real_ctx.stack.stack_bucket, proxy_ctx.stack.stack_bucket)
+        self.assertEqual(real_ctx.terminal.bust_is_terminal, proxy_ctx.terminal.bust_is_terminal)
+        self.assertEqual(real_ctx.policy_input_hash, proxy_ctx.policy_input_hash)
+        self.assertNotIn("10000", proxy_ctx.policy_input_hash)
+
+    def test_policy_hash_includes_normalized_stack_multiple_inputs(self):
+        """Policy hashes must change when a risk-overlay input changes."""
+        short_stack = _make_preflop_state(
+            my_stack=333, stack=333, total_chips=333, initial_chips=1000,
+        )
+        protected_stack = _make_preflop_state(
+            my_stack=333, stack=333, total_chips=2000, initial_chips=1000,
+        )
+
+        short_context = build_decision_context(short_stack)
+        protected_context = build_decision_context(protected_stack)
+
+        self.assertNotEqual(short_context.policy_input_hash, protected_context.policy_input_hash)
+
+    def test_proxy_context_overrides_policy_stack_without_mutating_real_stack(self):
+        state = _make_preflop_state(
+            my_stack=10000,
+            stack=10000,
+            bb=10,
+            _tournament_proxy_enabled=True,
+            _proxy_stack_chips=333,
+        )
+
+        adjusted = apply_policy_stack_context(state)
+
+        self.assertEqual(adjusted["real_my_stack"], 10000)
+        self.assertEqual(adjusted["real_total_chips"], 10000)
+        self.assertEqual(adjusted["total_chips"], 333)
+        self.assertEqual(adjusted["my_stack"], 333)
+        self.assertEqual(adjusted["stack"], 333)
+        self.assertEqual(adjusted["max_raise"], 333)
+        self.assertEqual(adjusted["_proxy_fidelity"], "amount_scaled_only")
+
+    def test_proxy_normalizes_total_chips_before_risk_overlay(self):
+        """Equivalent proxy and Tournament stacks cannot choose different risk actions.
+
+        The real Playground bankroll is execution/telemetry-only.  In particular,
+        it must not make a virtual 333-chip proxy appear to be a 10x stack in
+        the shared risk overlay while the equivalent Tournament state is below
+        the overlay's stack-multiple activation threshold.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+            }
+        }
+        tournament = _make_postflop_state(
+            street="turn", my_stack=333, stack=333, total_chips=333,
+            initial_chips=1000, to_call=100, current_bet=100,
+            allowed_actions=["fold", "call"],
+        )
+        playground_proxy = _make_postflop_state(
+            street="turn", my_stack=10000, stack=10000, total_chips=10000,
+            initial_chips=1000, to_call=100, current_bet=100,
+            allowed_actions=["fold", "call"], _tournament_proxy_enabled=True,
+            _proxy_stack_chips=333,
+        )
+
+        normalized_proxy = apply_policy_stack_context(playground_proxy)
+        candidate = Decision(action="call", amount=100, confidence=0.70, reasoning="shared call")
+        tournament_result = _apply_risk_overlay(candidate, tournament, tournament["allowed_actions"], profile)
+        proxy_result = _apply_risk_overlay(candidate, normalized_proxy, normalized_proxy["allowed_actions"], profile)
+
+        self.assertEqual(tournament_result.action, "call")
+        self.assertEqual(proxy_result.action, tournament_result.action)
+
+    def test_service_only_policy_is_check_fold_not_full_engine(self):
+        can_check = _make_postflop_state(to_call=0, allowed_actions=["fold", "check", "raise"])
+        facing_bet = _make_postflop_state(to_call=15, allowed_actions=["fold", "call", "raise"])
+
+        self.assertEqual(service_only_decision(can_check).action, "check")
+        fold_decision = service_only_decision(facing_bet)
+        self.assertEqual(fold_decision.action, "fold")
+        self.assertIn("SERVICE_ONLY", fold_decision.reasoning)
+
+    def test_decide_uses_proxy_effective_stack_for_short_stack_preflop(self):
+        profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
+        state = _make_preflop_state(
+            hole_cards=["Qh", "Ts"],
+            position="BTN",
+            pot=15,
+            current_bet=0,
+            to_call=0,
+            my_stack=10000,
+            stack=10000,
+            bb=10,
+            max_raise=10000,
+            allowed_actions=["fold", "check", "raise", "all-in"],
+            _tournament_proxy_enabled=True,
+            _proxy_stack_chips=220,
+            _terminal_bust_is_terminal=True,
+            _terminal_rebuy_allowed=False,
+        )
+
+        result = DecisionEngine(profile=profile).decide(state)
+
+        self.assertNotEqual(result.action, "raise")
+
+    def test_proxy_all_in_with_unaffordable_call_never_emits_illegal_raise(self):
+        """Table 81874: min raise/to-call above stack must not escape as a raise."""
+        state = {
+            "_tournament_proxy_enabled": True,
+            "_proxy_fidelity": "amount_scaled_only",
+            "my_stack": 333,
+            "stack": 333,
+            "real_my_stack": 333,
+            "min_raise": 666,
+            "max_raise": 333,
+            "to_call": 666,
+        }
+        result = _apply_proxy_action_realizability(
+            Decision(action="all_in", amount=1665, confidence=0.995, reasoning="incident"),
+            state,
+            ["fold", "call", "raise", "all-in"],
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertEqual(result.amount, 0)
+
+    def test_proxy_clamped_raise_with_no_legal_raise_never_escapes(self):
+        """The post-validator proxy raise mutator must retain legal bounds."""
+        state = {
+            "_tournament_proxy_enabled": True,
+            "_proxy_fidelity": "amount_scaled_only",
+            "my_stack": 333,
+            "stack": 333,
+            "real_my_stack": 333,
+            "min_raise": 666,
+            "max_raise": 333,
+            "to_call": 666,
+        }
+        result = _apply_proxy_action_realizability(
+            Decision(action="raise", amount=1665, confidence=0.995, reasoning="incident"),
+            state,
+            ["fold", "call", "raise", "all-in"],
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertEqual(result.amount, 0)
+
+    def test_proxy_unrealizable_all_in_is_scaled_not_real_stack_jam(self):
+        profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
+        data = profile.data
+        data["risk_overlay"]["enabled"] = False
+        profile = StrategyProfile(data=data)
+        state = _make_preflop_state(
+            hole_cards=["Ah", "Ad"],
+            position="CO",
+            pot=15,
+            current_bet=0,
+            to_call=0,
+            my_stack=10000,
+            stack=10000,
+            bb=10,
+            max_raise=10000,
+            allowed_actions=["fold", "raise", "all-in"],
+            _tournament_proxy_enabled=True,
+            _proxy_stack_chips=120,
+            _terminal_bust_is_terminal=True,
+            _terminal_rebuy_allowed=False,
+        )
+
+        result = DecisionEngine(profile=profile).decide(state)
+
+        self.assertNotEqual(result.action, "all-in")
+        self.assertLessEqual(result.amount, 120)
+
     def test_preflop_profile_open_sizes_survive_engine_chip_conversion(self):
         self.engine._profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
 
@@ -384,6 +592,72 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(btn.amount, 22)
         self.assertEqual(co.action, "raise")
         self.assertEqual(co.amount, 23)
+
+    def test_free_check_guard_converts_zero_cost_fold_to_check(self):
+        decision = Decision(action="fold", amount=0, confidence=0.41, reasoning="outside range")
+        state = _make_preflop_state(to_call=0, current_bet=0)
+
+        result = _apply_free_check_guard(
+            decision,
+            state,
+            ["fold", "check", "raise", "all-in"],
+        )
+
+        self.assertEqual(result.action, "check")
+        self.assertEqual(result.amount, 0)
+        self.assertIn("free-check guard", result.reasoning)
+        self.assertGreaterEqual(result.confidence, 0.55)
+
+    def test_free_check_guard_preserves_paid_fold(self):
+        decision = Decision(action="fold", amount=0, confidence=0.70, reasoning="raise-war fold")
+        state = _make_preflop_state(to_call=58, current_bet=58)
+
+        result = _apply_free_check_guard(
+            decision,
+            state,
+            ["fold", "call", "raise", "all-in"],
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertEqual(result.reasoning, "raise-war fold")
+
+    def test_decide_applies_free_check_guard_to_engine_fold(self):
+        state = _make_preflop_state(
+            hole_cards=["3h", "Jd"],
+            position="MP",
+            current_bet=0,
+            to_call=0,
+            allowed_actions=["fold", "check", "raise", "all-in"],
+        )
+
+        with patch.object(
+            self.engine,
+            "_route_decision",
+            return_value=Decision(action="fold", amount=0, confidence=0.42, reasoning="outside range"),
+        ):
+            result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "check")
+        self.assertEqual(result.amount, 0)
+
+    def test_decide_preserves_paid_engine_fold(self):
+        state = _make_preflop_state(
+            hole_cards=["6h", "7h"],
+            position="CO",
+            current_bet=15,
+            to_call=15,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+
+        with patch.object(
+            self.engine,
+            "_route_decision",
+            return_value=Decision(action="fold", amount=0, confidence=0.70, reasoning="raise-war fold"),
+        ):
+            result = self.engine.decide(state)
+
+        self.assertEqual(result.action, "fold")
+        self.assertNotIn("free-check guard", result.reasoning)
 
     def test_decide_postflop_returns_action_decision(self):
         state = _make_postflop_state()
@@ -726,6 +1000,487 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "call")
 
+    def test_risk_overlay_blocks_cumulative_non_nutted_commitment(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.50,
+                "max_facing_bb_big_stack": 100.0,
+                "max_cumulative_risk_pct": 0.12,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        state = _make_postflop_state(
+            hole_cards=["Ks", "Kh"],
+            board=["4s", "5s", "8h", "Ts"],
+            street="turn",
+            pot=1834,
+            current_bet=703,
+            to_call=703,
+            my_stack=10024,
+            bb=10,
+            initial_chips=1000,
+            total_chips=10587,
+            allowed_actions=["fold", "call"],
+        )
+        state["hero_invested_this_hand"] = 549
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=703, confidence=0.75, reasoning="strong but non-nutted", relative_strength="STRONG", hand_equity=0.72),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("cumulative_risk", result.reasoning)
+
+    def test_risk_overlay_preserves_nuts_despite_cumulative_commitment(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.50,
+                "max_facing_bb_big_stack": 100.0,
+                "max_cumulative_risk_pct": 0.12,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        state = _make_postflop_state(
+            street="river",
+            pot=6300,
+            current_bet=4231,
+            to_call=4231,
+            my_stack=4231,
+            initial_chips=1000,
+            total_chips=4370,
+            allowed_actions=["fold", "call"],
+        )
+        state["hero_invested_this_hand"] = 139
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=4231, confidence=0.95, reasoning="call nuts", relative_strength="NUTS", hand_equity=0.89),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "call")
+
+    def test_risk_overlay_preserves_high_equity_made_hand_call_despite_cumulative_commitment(self):
+        """A cumulative cap cannot fold a near-certain made hand at a payable price.
+
+        Regression from Playground S7 table cmrdr04x: T9 made a straight and
+        the overlay folded 92 into 215 after earlier value bets because its
+        cumulative-risk calculation exceeded the virtual-stack cap.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+            }
+        }
+        state = _make_postflop_state(
+            hole_cards=["Ts", "9d"],
+            board=["Js", "7c", "8h", "3s", "2d"],
+            street="river",
+            pot=215,
+            current_bet=92,
+            to_call=92,
+            my_stack=333,
+            initial_chips=333,
+            total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+        state["hero_invested_this_hand"] = 301
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=92, confidence=0.99, reasoning="made straight", relative_strength="STRONG", hand_equity=0.9955),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "call")
+        self.assertNotIn("risk overlay: fold", result.reasoning)
+
+    def test_risk_overlay_downgrades_high_equity_all_in_to_call_before_cumulative_cap(self):
+        """Exact S7 regression: jam path must become a payable call, not a fold."""
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+            }
+        }
+        state = _make_postflop_state(
+            hole_cards=["Ts", "9d"],
+            board=["Js", "7c", "8h", "3s", "2d"],
+            street="river", pot=215, current_bet=92, to_call=92,
+            my_stack=333, initial_chips=333, total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+        state["hero_invested_this_hand"] = 301
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=333, confidence=0.99, reasoning="made straight", hand_equity=0.9955),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "call")
+        self.assertEqual(result.amount, 92)
+        self.assertIn("high-equity", result.reasoning)
+
+    def test_risk_overlay_keeps_catastrophic_high_equity_call_capped(self):
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+            }
+        }
+        state = _make_postflop_state(
+            street="river", pot=500, current_bet=200, to_call=200,
+            my_stack=333, initial_chips=333, total_chips=333,
+            allowed_actions=["fold", "call"],
+        )
+        state["hero_invested_this_hand"] = 150
+
+        result = _apply_risk_overlay(
+            Decision(action="call", amount=200, confidence=0.90, reasoning="high equity but too much stack", hand_equity=0.95),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("risk overlay", result.reasoning)
+
+    def test_risk_overlay_downgrades_medium_equity_jam_to_call_above_pot_odds(self):
+        """A postflop jam candidate with equity clearly above pot odds but
+        below the is_strong_postflop_candidate floor (0.70) must become a
+        bounded legal call, not a fold.
+
+        Regression from Playground S7 table cmrftcy8: A9 on 824-9 turn,
+        0.67 equity facing 36 into 119 (23% pot odds needed). The jam-or-fold
+        path sets relative_strength=None, so the 0.70 floor excluded it from
+        all guards and the cumulative cap folded a massively +EV call.
+
+        EV of call: 0.67*119 - 0.33*36 = +68.1 chips. Folding was a clear leak.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+                "proactive_no_call_min_equity": 0.70,
+            }
+        }
+        state = _make_postflop_state(
+            hole_cards=["9s", "As"],
+            board=["8d", "2c", "4d", "9h"],
+            street="turn", pot=119, current_bet=36, to_call=36,
+            my_stack=333, initial_chips=333, total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+        state["hero_invested_this_hand"] = 301
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=333, confidence=0.845,
+                     reasoning="JAM: EHS 0.67 >= 0.55 (SPR 2.8)",
+                     relative_strength=None, hand_equity=0.6725),
+            state, state["allowed_actions"], profile,
+        )
+
+        # Must become a bounded call, not a fold
+        self.assertEqual(result.action, "call")
+        self.assertEqual(result.amount, 36)
+
+    def test_risk_overlay_medium_equity_guard_does_not_save_low_equity(self):
+        """A jam candidate with equity below the pot-odds-plus-margin threshold
+        must still be folded by the cumulative cap. The guard only rescues
+        genuinely profitable calls."""
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+                "proactive_no_call_min_equity": 0.70,
+            }
+        }
+        # Pot 100, to_call 50 => pot odds = 33%. Margin 15% => need 48%.
+        # 0.35 equity is below 48%, so this must fold.
+        state = _make_postflop_state(
+            street="turn", pot=100, current_bet=50, to_call=50,
+            my_stack=333, initial_chips=333, total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+        state["hero_invested_this_hand"] = 200
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=333, confidence=0.6,
+                     reasoning="JAM: weak jam",
+                     relative_strength=None, hand_equity=0.35),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+
+    def test_risk_overlay_medium_equity_guard_respects_stack_pct_cap(self):
+        """A medium-equity jam candidate where the call exceeds the
+        preserve_call_max_stack_pct must still fold — the guard must not
+        rescue catastrophic calls."""
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+                "proactive_no_call_min_equity": 0.70,
+            }
+        }
+        # to_call 200 into stack 333 => 60% of stack > 40% cap
+        # Equity 0.65 is well above pot odds, but call is not affordable.
+        state = _make_postflop_state(
+            street="turn", pot=200, current_bet=200, to_call=200,
+            my_stack=333, initial_chips=333, total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+        )
+        state["hero_invested_this_hand"] = 150
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=333, confidence=0.8,
+                     reasoning="JAM: jam it",
+                     relative_strength=None, hand_equity=0.65),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+
+    def test_risk_overlay_does_not_fold_preflop_open_raise_by_cumulative_cap(self):
+        """A standard preflop open-raise must not be folded by the cumulative-risk cap.
+
+        Regression from Playground S7 live play (2026-07-11): QQ, JJ, TT, AK,
+        AQ, AJs, KTs, and similar premium/speculative hands were folded preflop
+        406 times because the cumulative-risk cap (25%) triggered on normal
+        raise sizing. With a proxy stack of 333 and a 3bb raise to 30 chips,
+        cumulative_risk = 30/333 = 9% — well under cap. But when totalCommittedChips
+        carried blinds/ante from earlier in the hand, the cumulative exceeded 25%
+        and the overlay folded QQ/JJ/TT/AK/AQ instead of raising.
+
+        The cumulative cap exists to prevent *postflop* over-commitment to
+        speculative draws/medium hands — it must not destroy preflop raises.
+        Only AA/KK were exempted (premium_preflop_hands), leaving every other
+        playable hand unable to raise preflop.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        # QQ from UTG, proxy stack 333, standard 3bb raise to 30.
+        # hero_invested_this_hand=70 (blinds + prior cumulative carryover from
+        # Arena totalCommittedChips, observed in live logs).
+        # cumulative = (70 + 30) / 333 = 30% > 25% cap → was folded.
+        state = _make_preflop_state(
+            hole_cards=["Qh", "Qc"],
+            position="UTG",
+            num_players=4,
+            pot=5,
+            current_bet=1,
+            to_call=1,
+            my_stack=333,
+            bb=1,
+            initial_chips=333,
+            total_chips=333,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            max_raise=333,
+        )
+        state["hero_invested_this_hand"] = 70
+
+        result = _apply_risk_overlay(
+            Decision(action="raise", amount=30, confidence=0.90,
+                     reasoning="Open-raise QQ"),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "raise")
+        self.assertNotIn("cumulative_risk", result.reasoning)
+
+    def test_risk_overlay_does_not_fold_preflop_threebet_by_cumulative_cap(self):
+        """A preflop 3-bet must not be folded by the cumulative-risk cap.
+
+        Regression from Playground S7: 99/AQ/JTs 3-bets were folded 126 times.
+        The 3-bet sizing (~60-90 chips on a 200-333 stack) plus committed blinds
+        exceeded the 25% cumulative cap, folding legitimate 3-bets.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        # 99 3-bet facing a 3bb open. pot=40, to_call=30, my_stack=333.
+        # hero_invested=10 (SB), 3-bet to 90. cumulative=(10+90)/333=30%.
+        # risk_pct=90/333=27%, but the risk_pct guard has stack_multiple ramp:
+        # at stack_multiple=1.0 the risk ramp doesn't apply (min is 1.5),
+        # so risk_pct=27% > max_risk_pct=20% would also block.
+        # Use a realistic 3-bet size: 3x the open = 90 chips.
+        # With my_stack=500 and 3-bet to 90: risk_pct=18% < 20%.
+        # cumulative=(10+90)/500=20% -- under cap.
+        # With invested=130: cumulative=(130+90)/500=44% > 25%.
+        state = _make_preflop_state(
+            hole_cards=["9c", "9h"],
+            position="MP",
+            num_players=4,
+            pot=40,
+            current_bet=30,
+            to_call=30,
+            my_stack=500,
+            bb=10,
+            initial_chips=500,
+            total_chips=500,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            max_raise=500,
+        )
+        state["hero_invested_this_hand"] = 130
+
+        result = _apply_risk_overlay(
+            Decision(action="raise", amount=90, confidence=0.85,
+                     reasoning="3-bet 99"),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "raise")
+
+    def test_risk_overlay_does_not_fold_preflop_premium_all_in_by_cumulative_cap(self):
+        """A preflop all-in of a premium hand (JJ/AKs/TT/QQ) must not be folded.
+
+        Regression from Playground S7 live play (2026-07-11 post 13:30 fix):
+        the cumulative-risk cap still folded preflop *all-ins* of JJ, AKs,
+        and TT in the jam-fold zone (SPR ~2, 40bb effective). These are
+        top-3% hands that the jam-fold module correctly identifies as shove-
+        worthy; folding them facing a 3bb raise is a catastrophic EV leak.
+
+        ``premium_preflop_hands`` in the canonical PVP profile must cover the
+        standard "never fold preflop" set (AA/KK/QQ/JJ/TT/AKs/AKo/AQs), not
+        just AA/KK. The cap retains its bankroll-protection purpose for
+        genuinely speculative hands (JTs, 98s, etc.).
+        """
+        # Use the canonical production profile, not a hand-rolled config.
+        canonical = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
+        profile = canonical.data
+
+        # JJ facing a 3bb raise, 40bb (80 chip) stack — jam-fold zone.
+        # This mirrors the live fold: cumulative_risk=100% cap=25%.
+        state = _make_preflop_state(
+            hole_cards=["Js", "Jh"],
+            position="CO",
+            num_players=2,
+            pot=5,
+            current_bet=3,
+            to_call=30,
+            my_stack=80,
+            bb=10,
+            initial_chips=1000,
+            total_chips=1000,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            max_raise=80,
+        )
+        state["hero_invested_this_hand"] = 0
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=80, confidence=0.90,
+                     reasoning="3-bet JJ group 1 [amount->all-in]"),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertNotEqual(result.action, "fold",
+            "JJ preflop all-in must not be folded by cumulative cap in the "
+            "canonical PVP profile — this is a top-3% hand")
+
+    def test_risk_overlay_still_folds_preflop_all_in_above_cumulative_cap(self):
+        """Preflop all-ins above the cumulative cap must still be folded.
+
+        The fix exempts normal preflop raises, but a preflop all-in that risks
+        the entire stack on a non-premium hand must remain capped — this is
+        the overlay's core bankroll-protection purpose for preflop.
+        """
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "max_facing_bb_big_stack": 25.0,
+                "max_cumulative_risk_pct": 0.25,
+                "premium_preflop_hands": ["AA", "KK"],
+                "allow_postflop_relative_strength": ["NUTS"],
+            }
+        }
+        # Non-premium hand all-in preflop. JTs is not AA/KK.
+        state = _make_preflop_state(
+            hole_cards=["Jh", "Th"],
+            position="BTN",
+            num_players=2,
+            pot=5,
+            current_bet=1,
+            to_call=0,
+            my_stack=333,
+            bb=1,
+            initial_chips=333,
+            total_chips=333,
+            allowed_actions=["fold", "raise", "all-in"],
+            max_raise=333,
+        )
+        state["hero_invested_this_hand"] = 0
+
+        result = _apply_risk_overlay(
+            Decision(action="all_in", amount=333, confidence=0.60,
+                     reasoning="Open-jam JTs"),
+            state, state["allowed_actions"], profile,
+        )
+
+        self.assertEqual(result.action, "fold")
+        self.assertIn("cumulative_risk", result.reasoning)
+
     def test_tournament_overlay_preserves_low_risk_aggression(self):
         state = _make_preflop_state(
             hole_cards=["Kd", "Kc"],
@@ -906,6 +1661,97 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "check")
         self.assertIn("check instead of proactive raise", result.reasoning)
+
+    def test_risk_overlay_never_folds_strong_zero_call_when_check_unavailable(self):
+        """S5 regression: J9 straight EHS=.905, to_call=0 was converted to fold."""
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "allow_postflop_relative_strength": ["NUTS"],
+                "proactive_no_call_strong_relative_strength": ["STRONG"],
+                "proactive_no_call_min_equity": 0.70,
+            }
+        }
+        state = _make_postflop_state(
+            street="river",
+            hole_cards=["9c", "Jh"],
+            board=["Ts", "8d", "2c", "Qh", "7s"],
+            to_call=0,
+            current_bet=0,
+            pot=450,
+            my_stack=1205,
+            total_chips=1288,
+            initial_chips=1000,
+            allowed_actions=["fold", "raise"],
+            min_raise=80,
+            max_raise=1205,
+        )
+
+        result = _apply_risk_overlay(
+            Decision(
+                action="raise",
+                amount=500,
+                confidence=0.90,
+                reasoning="Overbet strong hand on river vs station",
+                hand_equity=0.905,
+                relative_strength="STRONG",
+                spr=2.7,
+            ),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertNotEqual(result.action, "fold")
+        self.assertEqual(result.action, "raise")
+
+    def test_risk_overlay_calls_instead_of_folding_strong_facing_price(self):
+        """S5 regression: K9 strong turn raise became fold facing a payable price."""
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "allow_postflop_relative_strength": ["NUTS"],
+                "proactive_no_call_strong_relative_strength": ["STRONG"],
+                "proactive_no_call_min_equity": 0.70,
+            }
+        }
+        state = _make_postflop_state(
+            street="turn",
+            hole_cards=["Kd", "9d"],
+            board=["Ks", "9c", "2h", "4s"],
+            to_call=54,
+            current_bet=54,
+            pot=260,
+            my_stack=1301,
+            total_chips=1382,
+            initial_chips=1000,
+            allowed_actions=["fold", "call", "raise"],
+            min_raise=108,
+            max_raise=1301,
+        )
+
+        result = _apply_risk_overlay(
+            Decision(
+                action="raise",
+                amount=300,
+                confidence=0.86,
+                reasoning="Check-raise strong hand OOP vs station",
+                hand_equity=0.7967,
+                relative_strength="STRONG",
+                spr=2.5,
+            ),
+            state,
+            state["allowed_actions"],
+            profile,
+        )
+
+        self.assertEqual(result.action, "call")
+        self.assertEqual(result.amount, 54)
+        self.assertIn("call instead of proactive raise", result.reasoning)
 
     def test_bet_sizing_resolves_player_count_alias_for_num_opponents(self):
         engine = DecisionEngine()

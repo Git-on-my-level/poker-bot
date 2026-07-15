@@ -149,7 +149,11 @@ def _pvp_should_not_fold(
         if strength == RelativeStrength.MEDIUM and equity >= 0.20:
             return True
         if strength == RelativeStrength.WEAK and street != "river" and equity >= 0.15:
-            return True
+            # V31: do not let sunk-cost logic force weak/no-robust-draw hands to
+            # keep adding chips. This path caused build-then-abandon losses.
+            if _has_robust_draw(ctx.draws):
+                return True
+            return False
     
     if invested >= 0.60:
         if street == "river":
@@ -338,7 +342,12 @@ def _equity_realization_cushion(ctx: PipelineContext, street: str, pot: float, t
     if strength == RelativeStrength.WEAK and (bet_frac >= 0.35 or num_players >= 3):
         base = float(_profile_get(profile, "postflop.realization.weak_no_draw_cushion", 0.12) or 0.0)
         if num_players >= 3:
-            base += float(_profile_get(profile, "postflop.realization.multiway_weak_extra_cushion", 0.00) or 0.0)
+            raw_extra = _profile_get(profile, "postflop.realization.multiway_weak_extra_cushion", 0.08)
+            try:
+                extra = float(raw_extra) if isinstance(raw_extra, (int, float, str)) else 0.08
+            except (TypeError, ValueError):
+                extra = 0.08
+            base += extra
         return base
     return 0.0
 
@@ -376,6 +385,7 @@ def _should_contain_non_nutted_investment(
     ctx: PipelineContext,
     my_stack: float,
     to_call: float = 0.0,
+    proposed_raise: float = 0.0,
     cap_ratio: float = 0.18,
 ) -> bool:
     """True when another aggressive/calling chip should be avoided.
@@ -388,7 +398,11 @@ def _should_contain_non_nutted_investment(
     if _has_robust_draw(ctx.draws):
         return False
     invested = _hero_invested_this_hand(ctx, my_stack)
-    return (invested + max(float(to_call), 0.0)) / max(float(my_stack), 1.0) >= cap_ratio
+    if invested <= 0:
+        return False
+    return (
+        invested + max(float(to_call), 0.0) + max(float(proposed_raise), 0.0)
+    ) / max(float(my_stack), 1.0) >= cap_ratio
 
 
 def _thin_value_allowed(ctx: PipelineContext, street: str, num_players: int, is_dry: bool) -> bool:
@@ -409,7 +423,18 @@ def _thin_value_allowed(ctx: PipelineContext, street: str, num_players: int, is_
     return ctx.hand_equity >= showdown_min_ehs
 
 
-def _bluff_policy_gate_triggered(ctx: PipelineContext, gate_name: str, pot: float, to_call: float, street: str) -> bool:
+def _bluff_policy_gate_triggered(
+    ctx: PipelineContext,
+    gate_name: str,
+    pot: float,
+    to_call: float,
+    street: str,
+    *,
+    my_stack: float = 0.0,
+    equity: float = 0.0,
+    raw_eq_needed: float = 0.0,
+    proposed_raise: float = 0.0,
+) -> bool:
     """Risk-bounded extra bluff opportunity gate.
 
     Competition-agnostic on purpose: Playground is where we test the same
@@ -437,8 +462,36 @@ def _bluff_policy_gate_triggered(ctx: PipelineContext, gate_name: str, pot: floa
     if bet_frac > max_bet_frac:
         return False
 
+    if raw_eq_needed > 0 and equity < raw_eq_needed:
+        return False
+
+    if my_stack > 0 and _should_contain_non_nutted_investment(ctx, my_stack, to_call, proposed_raise):
+        return False
+
+    table_state = ctx._table_state or {}
+    initial = float(table_state.get("initial_chips", table_state.get("initialChips", 0)) or 0)
+    total = float(table_state.get("total_chips", table_state.get("totalChips", 0)) or 0)
+    no_bluff_stack_multiple = float(_profile_get(
+        profile,
+        "optimizer.bluff_policy.risk_caps.no_bluff_if_stack_multiple_ge",
+        0.0,
+    ) or 0.0)
+    if initial > 0 and total > 0 and no_bluff_stack_multiple > 0:
+        if (total / initial) >= no_bluff_stack_multiple:
+            return False
+
+    max_stack_risk = float(_profile_get(
+        profile,
+        "optimizer.bluff_policy.risk_caps.max_stack_at_risk_per_bluff",
+        0.0,
+    ) or 0.0)
+    if my_stack > 0 and max_stack_risk > 0:
+        invested = _hero_invested_this_hand(ctx, my_stack)
+        if (invested + max(to_call, 0.0) + max(proposed_raise, 0.0)) / max(my_stack, 1.0) >= max_stack_risk:
+            return False
+
     no_river_pure = bool(_profile_get(profile, "optimizer.bluff_policy.risk_caps.no_river_pure_bluff", True))
-    if no_river_pure and street == "river" and gate_name in {"weak_blocker_flop_freq", "air_draw_facing_bet_freq"}:
+    if no_river_pure and street == "river":
         return False
 
     return random.random() < min(max(gate, 0.0), 0.30)
@@ -1135,6 +1188,8 @@ def _stage_relative_strength(ctx: PipelineContext, num_players: int,
     premium_equity = p.get("equity.premium_equity_override", 0.85) if p else 0.85
     strong_equity = p.get("equity.strong_equity_override", 0.75) if p else 0.75
     weak_floor = p.get("equity.weak_equity_floor", 0.20) if p else 0.20
+    medium_equity_floor = p.get("equity.medium_equity_floor", 0.50) if p else 0.50
+    high_equity_made_floor = p.get("equity.high_equity_made_floor", 0.68) if p else 0.68
 
     # 1. Absolute monster hand classes are never downgraded into bluff-catchers.
     # Quads/straight flushes can face large bets without the generic risk overlay
@@ -1162,6 +1217,38 @@ def _stage_relative_strength(ctx: PipelineContext, num_players: int,
     # 5. Very low equity overrides — if equity < 20%, at best WEAK
     if equity < weak_floor and base_strength.value > RelativeStrength.WEAK.value:
         base_strength = RelativeStrength.WEAK
+
+    # 5b. Low-equity made-hand cap. Marginal pairs/top-pair shapes can look
+    # MEDIUM by hand class while range equity says they are not value hands.
+    # Keep them as bluff-catchers/check-backs until they clear a real 50% floor.
+    from collections import Counter
+    board_suits = [c[-1].lower() for c in (board or []) if isinstance(c, str) and len(c) >= 2]
+    completed_suits = {suit for suit, count in Counter(board_suits).items() if count >= 3}
+    flush_completed_with_blocker = bool(completed_suits) and not _flush_completed_without_blocker(hole_cards or [], board or [])
+    if (
+        equity < medium_equity_floor
+        and base_strength.value > RelativeStrength.WEAK.value
+        and not has_combo_draw
+        and not has_strong_draw
+        and not flush_completed_with_blocker
+        and ctx.rank_category not in (
+            RankCategory.STRAIGHT_FLUSH,
+            RankCategory.QUADS,
+            RankCategory.FULL_HOUSE,
+        )
+    ):
+        base_strength = RelativeStrength.WEAK
+
+    # 5c. High-equity made-hand floor. This is the narrow inverse of the
+    # low-equity cap above: do not route pair+ hands with strong modeled equity
+    # through WEAK fold/check paths, but only floor to MEDIUM (not STRONG) so
+    # we avoid the reverted broad global-strong-threshold aggression shift.
+    if (
+        equity >= high_equity_made_floor
+        and base_strength.value < RelativeStrength.MEDIUM.value
+        and ctx.rank_category != RankCategory.HIGH_CARD
+    ):
+        base_strength = RelativeStrength.MEDIUM
 
     # 6. Moderate equity with overcards/backdoor — bump AIR up to WEAK
     #    Overcards like AQ on T72r have ~50% equity but look like "high card"
@@ -1488,6 +1575,29 @@ def _action_facing_bet(
     eq_needed = ctx.adjusted_equity_needed
     has_strong_draw = ctx.draws.get("flush_draw", False) or ctx.draws.get("straight_draw", False)
     has_combo_draw = ctx.draws.get("combo_draw", False)
+    p = ctx._profile
+
+    strong_equity = p.get("equity.strong_equity_override", 0.75) if p else 0.75
+    high_equity_made_floor = p.get("equity.high_equity_made_floor", 0.68) if p else 0.68
+    ai_threshold = p.get("decision_engine.all_in_threshold_facing", 0.55) if p else 0.55
+    call_pct_of_stack = to_call / (my_stack + to_call) if (my_stack + to_call) > 0 else 1.0
+    catastrophic_call = call_pct_of_stack >= 0.85 and equity < ai_threshold
+    is_made_hand = ctx.rank_category != RankCategory.HIGH_CARD
+    is_monster_made = ctx.rank_category in (
+        RankCategory.STRAIGHT,
+        RankCategory.FLUSH,
+        RankCategory.FULL_HOUSE,
+        RankCategory.QUADS,
+        RankCategory.STRAIGHT_FLUSH,
+    )
+    is_high_equity_made = is_made_hand and equity >= high_equity_made_floor
+    if to_call > 0 and not catastrophic_call and (is_monster_made or is_high_equity_made):
+        if _can_bet(allowed_actions) and (is_monster_made or equity >= strong_equity):
+            return ("raise", 0, 0.78, "Raise strong made hand/high-equity value hand cannot fold facing bet")
+        if "call" in allowed_actions:
+            return ("call", int(to_call), 0.72, "Call high-equity made hand; no fold facing ordinary price")
+        if _can_shove(allowed_actions) and (is_monster_made or equity >= strong_equity):
+            return ("all_in", int(my_stack), 0.76, "All-in with strong made hand when call unavailable")
 
     # --- NUTS: Raise for value — IRON VIPER: NEVER slowplay, always fast-play ---
     if strength == RelativeStrength.NUTS:
@@ -1576,6 +1686,12 @@ def _action_facing_bet(
             effective_eq_needed = ctx.equity_needed  # raw pot odds, no implied discount
         else:
             effective_eq_needed = eq_needed  # adjusted for implied odds
+
+        if street == "river" and to_call > 0 and equity < effective_eq_needed:
+            if "fold" in allowed_actions:
+                return ("fold", 0, 0.62,
+                        f"PVP medium river fold below raw pot odds "
+                        f"(EHS {equity:.2f} < needed {effective_eq_needed:.2f})")
 
         # Against stations with low SPR: shove with any medium hand
         # (they call with worse, and we avoid being outplayed later)
@@ -1811,12 +1927,32 @@ def _action_facing_bet(
             # in low-risk facing-bet spots and with the same tournament profile.
             if num_players <= 2 and _can_bet(allowed_actions):
                 if has_strong_draw or has_combo_draw:
-                    if _bluff_policy_gate_triggered(ctx, "weak_draw_facing_bet_freq", pot, to_call, street):
+                    if _bluff_policy_gate_triggered(
+                        ctx,
+                        "weak_draw_facing_bet_freq",
+                        pot,
+                        to_call,
+                        street,
+                        my_stack=my_stack,
+                        equity=equity,
+                        raw_eq_needed=ctx.equity_needed or eq_needed,
+                        proposed_raise=max(float(min_raise or 0), pot * 0.60),
+                    ):
                         logger.info("V26: POLICY SEMI-BLUFF RAISE (WEAK+draw, facing bet) spr=%.1f", ctx.spr)
                         return ("raise", 0, 0.58,
                                 "V26: policy-gated semi-bluff raise with weak hand + draw facing bet")
                 elif street in ("flop", "turn") and equity >= 0.22:
-                    if _bluff_policy_gate_triggered(ctx, "weak_blocker_flop_freq", pot, to_call, street):
+                    if _bluff_policy_gate_triggered(
+                        ctx,
+                        "weak_blocker_flop_freq",
+                        pot,
+                        to_call,
+                        street,
+                        my_stack=my_stack,
+                        equity=equity,
+                        raw_eq_needed=ctx.equity_needed or eq_needed,
+                        proposed_raise=max(float(min_raise or 0), pot * 0.60),
+                    ):
                         logger.info("V26: POLICY BLUFF RAISE (WEAK blocker, facing bet) spr=%.1f", ctx.spr)
                         return ("raise", 0, 0.48,
                                 "V26: policy-gated bluff-raise weak hand facing bet")
@@ -1831,6 +1967,13 @@ def _action_facing_bet(
                     return ("fold", 0, 0.70,
                             f"V22: Fold weak hand below raw pot odds "
                             f"(EHS {equity:.2f} < needed {raw_eq_needed:.2f})")
+
+            # Cumulative containment has priority over generic realization: once
+            # a non-nutted WEAK hand has already built a pot, do not add chips
+            # just because the next call is individually close.
+            if to_call > 0 and _should_contain_non_nutted_investment(ctx, my_stack, to_call, cap_ratio=0.18):
+                if "fold" in allowed_actions:
+                    return ("fold", 0, 0.66, f"V31: Fold weak {street} after investment containment")
 
             # General realization policy for marginal/no-draw calls.
             # Raw pot odds are not enough for PVP AIR/WEAK no-draw floats because
@@ -1868,6 +2011,9 @@ def _action_facing_bet(
                                 return ("fold", 0, 0.55, "PVP-V3: Fold weak river to big bet")
                     # Call small-moderate bets (showdown value)
                     elif "call" in allowed_actions:
+                        if _should_contain_non_nutted_investment(ctx, my_stack, to_call, cap_ratio=0.18):
+                            if "fold" in allowed_actions:
+                                return ("fold", 0, 0.66, "V31: Fold weak river after investment containment")
                         return ("call", int(to_call), 0.45, "PVP-V3: Call weak river (showdown value)")
                 # Checked to us: check (don't bluff weak)
                 if "check" in allowed_actions:
@@ -1885,9 +2031,15 @@ def _action_facing_bet(
                                 return ("fold", 0, 0.55, "PVP-V3: Fold weak turn to big bet (no draw)")
                     # Call moderate bets (up to 80% pot) — can improve
                     elif "call" in allowed_actions:
+                        if _should_contain_non_nutted_investment(ctx, my_stack, to_call, cap_ratio=0.18):
+                            if "fold" in allowed_actions:
+                                return ("fold", 0, 0.66, "V31: Fold weak turn after investment containment")
                         return ("call", int(to_call), 0.42, "PVP-V3: Call weak turn (can improve)")
                 # With draws: always call reasonable bets
                 elif to_call > 0 and has_draw_w and "call" in allowed_actions:
+                    if _should_contain_non_nutted_investment(ctx, my_stack, to_call, cap_ratio=0.25):
+                        if "fold" in allowed_actions:
+                            return ("fold", 0, 0.62, "V31: Fold weak draw turn after investment containment")
                     return ("call", int(to_call), 0.50, "PVP-V3: Call weak turn with draw")
 
             # Flop: only fold to huge bets without robust draws; moderate weak
@@ -1905,6 +2057,9 @@ def _action_facing_bet(
                         return ("fold", 0, 0.50, "PVP-V3: Fold weak to huge flop bet (no draw)")
                 # Call everything else — implied odds + can hit
                 if to_call > 0 and "call" in allowed_actions:
+                    if _should_contain_non_nutted_investment(ctx, my_stack, to_call, cap_ratio=0.22):
+                        if "fold" in allowed_actions:
+                            return ("fold", 0, 0.60, "V31: Fold weak flop after investment containment")
                     return ("call", int(to_call), 0.40, "PVP-V3: Call weak flop (implied odds)")
 
         p = ctx._profile
@@ -2025,7 +2180,17 @@ def _action_facing_bet(
                                     "V20: Semi-bluff raise with air + draw facing bet (PVP fold equity)")
 
             if num_players <= 2 and _can_bet(allowed_actions) and (has_strong_draw or has_combo_draw):
-                if _bluff_policy_gate_triggered(ctx, "air_draw_facing_bet_freq", pot, to_call, street):
+                if _bluff_policy_gate_triggered(
+                    ctx,
+                    "air_draw_facing_bet_freq",
+                    pot,
+                    to_call,
+                    street,
+                    my_stack=my_stack,
+                    equity=equity,
+                    raw_eq_needed=ctx.equity_needed or eq_needed,
+                    proposed_raise=max(float(min_raise or 0), pot * 0.60),
+                ):
                     logger.info("V26: POLICY SEMI-BLUFF RAISE (AIR+draw, facing bet) spr=%.1f", ctx.spr)
                     return ("raise", 0, 0.52,
                             "V26: policy-gated semi-bluff raise with air + draw facing bet")
@@ -2248,6 +2413,8 @@ def _action_checked_to(
             RankCategory.STRAIGHT_FLUSH,
         ):
             if street == "river":
+                if ctx.hand_equity < 0.50 and "check" in allowed_actions:
+                    return ("check", 0, 0.63, "Check medium river hand below thin value equity floor")
                 if ctx.should_overbet and _can_bet(allowed_actions):
                     return ("raise", 0, 0.85, "V16: Overbet made hand (TP+) on river")
                 if _can_bet(allowed_actions):
@@ -2292,9 +2459,13 @@ def _action_checked_to(
                 return ("check", 0, 0.60, "Check-back turn per multi-street plan (c-bet→check→call river)")
 
         # Value bet medium hands on the river — stations call with much worse
-        if street == "river" and num_players <= 3:
+        if street == "river" and num_players <= 3 and ctx.hand_equity >= 0.50:
             if _can_bet(allowed_actions):
                 return ("raise", 0, 0.70, "Thin value bet medium hand on river vs station")
+            if "check" in allowed_actions:
+                return ("check", 0, 0.60, "Check medium river hand (bet unavailable)")
+        if street == "river" and ctx.hand_equity < 0.50 and "check" in allowed_actions:
+            return ("check", 0, 0.60, "Check medium river hand below thin value equity floor")
 
         # Value bet medium hands on turn — stations call with worse
         # V16: Lowered threshold from 60% to 45%. V15 was an over-correction that
@@ -2332,7 +2503,11 @@ def _action_checked_to(
         is_pvp_ct = _is_pvp_mode(ctx._profile)
         if not is_ip and is_pvp_ct and ctx.hand_equity >= 0.35 and _can_bet(allowed_actions):
             # Made hand (pair+): donk-bet flop/turn for value
-            if ctx.rank_category.value >= RankCategory.PAIR.value:
+            # RankCategory is ordered strongest-to-weakest (PAIR=8,
+            # HIGH_CARD=9), so pair-or-better uses <= rather than >=.
+            # Keep this shared hand-category invariant independent of venue;
+            # table size/effective stack are handled by the surrounding policy.
+            if ctx.rank_category.value <= RankCategory.PAIR.value:
                 if street in ("flop", "turn"):
                     return ("raise", 0, 0.55, "V18: Donk-bet medium made hand OOP (value)")
                 if street == "river":

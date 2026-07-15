@@ -69,8 +69,19 @@ def update_drawdown_baseline(
     old = load_drawdown_baseline(comp_id, root)
     now = utcnow_iso()
 
+    reset_active = _monitored_session_reset_active(old)
     previous_high = _baseline(old.get("high_water_chips"), old.get("baseline_chips"))
-    current_high = _baseline(total_chips, session_start_chips, high_water_chips, start_baseline_chips)
+    # A human-authorized monitored go-live may intentionally reset an active
+    # Tournament session below Arena's immutable initial stack. In that state,
+    # initialChips/start_baseline must not immediately re-inflate the durable
+    # baseline and re-trip the halt before the bot can play. Future chip gains
+    # still raise the high-water normally through total/session/peak chips.
+    current_high = _baseline(
+        total_chips,
+        session_start_chips,
+        high_water_chips,
+        None if reset_active else start_baseline_chips,
+    )
     high_water = max(previous_high, current_high)
     baseline = max(_baseline(old.get("baseline_chips")), high_water)
     try:
@@ -91,6 +102,9 @@ def update_drawdown_baseline(
         "last_session_start_chips": session_start_chips,
         "last_start_baseline_chips": start_baseline_chips,
     }
+    if reset_active:
+        payload["monitored_session_baseline_reset"] = True
+        payload["monitored_session_reset_source"] = old.get("source") or old.get("monitored_session_reset_source")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str))
@@ -158,6 +172,25 @@ def _baseline(*values: Any) -> float:
     return max(nums) if nums else 0.0
 
 
+def _monitored_session_reset_active(baseline: dict[str, Any] | None) -> bool:
+    """Return true when an audited operator reset should override initialChips.
+
+    This is intentionally narrow: it only recognizes explicit monitored go-live
+    reset records, not arbitrary low baselines. The reset keeps an authorized
+    Tournament restart from being re-halted solely because Arena reports its
+    immutable initialChips=1000 while the monitored session restarts at the
+    remaining stack.
+    """
+    if not isinstance(baseline, dict):
+        return False
+    source = str(baseline.get("source") or baseline.get("monitored_session_reset_source") or "")
+    return bool(
+        baseline.get("monitored_session_baseline_reset")
+        or source == "hermes_2h_sandbox_gate_user_authorized_reset"
+        or source == "hermes.autonomous_golive_baseline_reset"
+    )
+
+
 def is_halted(comp_id: str, halt_dir: Path | str | None = None) -> tuple[bool, str]:
     path = halt_file_for(comp_id, halt_dir)
     clear_path = clear_file_for(comp_id, halt_dir)
@@ -202,7 +235,12 @@ def record_halt(comp: dict[str, Any], reason: str, metrics: dict[str, Any], *, h
         try:
             old = json.loads(path.read_text())
             payload["created_at"] = old.get("created_at", payload["created_at"])
-            payload["previous"] = old
+            # Bound the nested ``previous`` chain to avoid unbounded halt-file
+            # growth on repeated re-trips (production S6 reached 14.3 MB / 751
+            # nesting levels).  Keep at most one prior payload; the append-only
+            # events.jsonl log already preserves the full re-trip history.
+            old_trimmed = {k: v for k, v in old.items() if k != "previous"}
+            payload["previous"] = old_trimmed
         except Exception:
             pass
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -238,11 +276,12 @@ def maybe_trip_drawdown_halt(
         halt_dir=halt_dir,
         source=source,
     )
+    reset_active = _monitored_session_reset_active(durable)
     baseline = _baseline(
         session_start_chips,
         high_water_chips,
-        start_baseline_chips,
-        configured_start_baseline(config),
+        None if reset_active else start_baseline_chips,
+        None if reset_active else configured_start_baseline(config),
         durable.get("baseline_chips"),
         durable.get("high_water_chips"),
     )

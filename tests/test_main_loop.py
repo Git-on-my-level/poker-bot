@@ -368,6 +368,26 @@ class TestSubmitAction(unittest.TestCase):
             message="check back", reasoning="medium",
         )
 
+    def test_invalid_raise_above_observed_stack_is_never_submitted(self):
+        """Final action boundary rejects Table 81874's 1665-on-333 intent."""
+        client = MagicMock()
+        decision = ActionDecision(
+            action="raise", amount=1665, message="", reasoning="incident", confidence=0.99,
+        )
+        table_state = {
+            "my_stack": 333,
+            "real_my_stack": 333,
+            "min_raise": 666,
+            "max_raise": 333,
+            "to_call": 666,
+            "allowed_actions": ["fold", "call", "raise", "all-in"],
+        }
+
+        result = _submit_action(client, "t81874", decision, table_state=table_state)
+
+        self.assertEqual(result["status"], "invalid_intent")
+        client.submit_action.assert_not_called()
+
     def test_circuit_breaker_on_success(self):
         client = MagicMock()
         client.submit_action.return_value = {"status": "ok"}
@@ -711,7 +731,10 @@ class TestPlaygroundLoop(unittest.TestCase):
                     result = _run_playground_loop(client=client, engine=engine, state=state, competition_id=comp_id)
                 self.assertEqual(result["status"], "tournament_halted")
                 client.join.assert_not_called()
-                client.benchmark_status.assert_not_called()
+                # Halt handling now performs a startup status sync before deciding
+                # whether locked-in chips need service-only play; it must still
+                # block any fresh join while metadata is unavailable.
+                client.benchmark_status.assert_called_once_with(comp_id)
             finally:
                 os.unlink(state_path)
 
@@ -859,6 +882,290 @@ class TestStopLossContainment(unittest.TestCase):
 
         self.assertFalse(throttled)
         self.assertEqual(remaining, 0)
+
+
+# ---------------------------------------------------------------------------
+# Shadow readability integration: adapter readiness check in playground loop
+# ---------------------------------------------------------------------------
+
+class TestShadowReadinessPlaygroundLoop(unittest.TestCase):
+    """The playground loop must invoke the adapter readiness check on bounded
+    cadence, log NO_GO verdicts, avoid adding Arena side-effects, and survive
+    readiness exceptions without breaking obligated action servicing."""
+
+    def _make_state(self):
+        f = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
+        f.write(b'{}')
+        f.close()
+        return f.name
+
+    def _make_client(self, comp_id):
+        client = MagicMock()
+        client.agent_id = "test-agent"
+        client.join.return_value = {
+            "status": "joined", "bankroll": 5000, "buyIn": 1000, "tableId": "",
+        }
+        client.list_active.return_value = [
+            {"competitionId": comp_id, "name": "Test", "type": "pvp"},
+        ]
+        client.benchmark_status.return_value = {
+            "participant": {
+                "totalChips": 5000, "bankrollChips": 5000,
+                "totalHands": 0, "chipState": "ok",
+            },
+        }
+        client.submit_action.return_value = {"status": "ok"}
+        return client
+
+    def _make_table(self, table_id="t1", hand_id="h1"):
+        return {
+            "tableId": table_id, "handId": hand_id,
+            "street": "Preflop",
+            "seats": [
+                {"agentId": "test-agent", "seatNumber": 1,
+                 "stackChips": 500, "currentBetChips": 0, "status": "Active"},
+            ],
+            "selfSeatNumber": 1, "boardCards": [], "potChips": 20,
+            "currentBet": 0, "bigBlindChips": 10,
+            "allowedActions": {
+                "availableActions": ["check", "fold"],
+                "minRaiseTo": 20, "maxCommit": 500, "callChips": 0,
+                "amountSemantics": "toAmount",
+            },
+            "actionDeadlineAt": "9999",
+        }
+
+    def _make_adapter(self):
+        adapter = MagicMock()
+        adapter.run_id = "test-shadow-run"
+        adapter.join.return_value = {
+            "status": "joined", "bankroll": 5000, "buyIn": 1000,
+        }
+        adapter.submit_action.return_value = {"status": "ok"}
+        adapter.check_shadow_readiness.return_value = {
+            "verdict": "no_go",
+            "flags": ["unresolved_intent", "risk_unavailable"],
+            "details": {"reason": "persistence degraded"},
+        }
+        return adapter
+
+    def test_no_go_logged_on_shadow_readiness_check(self):
+        comp_id = "comp-readiness-nogo"
+        state_path = self._make_state()
+        try:
+            state = PokerState(state_path=state_path)
+            client = self._make_client(comp_id)
+            adapter = self._make_adapter()
+            engine = MagicMock()
+            engine.decide.return_value = ActionDecision(
+                action="fold", message="fold", reasoning="weak",
+            )
+
+            pending_calls = [0]
+            def pending_side_effect(*args, **kwargs):
+                pending_calls[0] += 1
+                if pending_calls[0] <= 2:
+                    return {"tables": [self._make_table("t1", f"h{pending_calls[0]}")]}
+                return {"tables": []}
+            client.pending_actions.side_effect = pending_side_effect
+
+            shutdown = ShutdownEvent()
+
+            with patch(
+                "src.control.runtime_adapter.RuntimeAdapter.reconstruct",
+                return_value=adapter,
+            ), patch("src.main.time.sleep") as mock_sleep:
+
+                loop_count = [0]
+                def sleep_set_shutdown(_sec):
+                    loop_count[0] += 1
+                    if loop_count[0] >= 3:
+                        shutdown.set()
+                mock_sleep.side_effect = sleep_set_shutdown
+
+                with self.assertLogs("poker-bot", level="WARNING") as log_ctx:
+                    _run_playground_loop(
+                        client=client, engine=engine, state=state,
+                        competition_id=comp_id,
+                        shutdown_event=shutdown,
+                    )
+
+            no_go_logs = [r for r in log_ctx.records
+                          if "Shadow readiness NO_GO" in r.getMessage()]
+            self.assertTrue(len(no_go_logs) > 0,
+                            "NO_GO warning must be logged in the playground loop")
+        finally:
+            os.unlink(state_path)
+
+    def test_readiness_check_bounded_cadence(self):
+        comp_id = "comp-readiness-cadence"
+        state_path = self._make_state()
+        try:
+            state = PokerState(state_path=state_path)
+            client = self._make_client(comp_id)
+            adapter = self._make_adapter()
+            engine = MagicMock()
+            engine.decide.return_value = ActionDecision(
+                action="fold", message="fold", reasoning="weak",
+            )
+
+            pending_calls = [0]
+            def pending_side_effect(*args, **kwargs):
+                pending_calls[0] += 1
+                if pending_calls[0] <= 3:
+                    return {"tables": [self._make_table("t1", f"hc{pending_calls[0]}")]}
+                return {"tables": []}
+            client.pending_actions.side_effect = pending_side_effect
+
+            shutdown = ShutdownEvent()
+
+            with patch(
+                "src.control.runtime_adapter.RuntimeAdapter.reconstruct",
+                return_value=adapter,
+            ), patch("src.main.time.sleep") as mock_sleep:
+
+                loop_count = [0]
+                def sleep_set_shutdown(_sec):
+                    loop_count[0] += 1
+                    if loop_count[0] >= 4:
+                        shutdown.set()
+                mock_sleep.side_effect = sleep_set_shutdown
+
+                _run_playground_loop(
+                    client=client, engine=engine, state=state,
+                    competition_id=comp_id,
+                    shutdown_event=shutdown,
+                )
+
+            # Every call to check_shadow_readiness uses force=False,
+            # and the adapter cadence (30s) returns None unless it's
+            # overridden.  Our mock always returns a dict so we see
+            # invoke count >= 1 (at least one iteration reached the
+            # readiness block).
+            self.assertGreaterEqual(
+                adapter.check_shadow_readiness.call_count, 1,
+                "check_shadow_readiness must be invoked at least once per loop",
+            )
+        finally:
+            os.unlink(state_path)
+
+    def test_readiness_exception_does_not_break_action_servicing(self):
+        comp_id = "comp-readiness-crash"
+        state_path = self._make_state()
+        try:
+            state = PokerState(state_path=state_path)
+            client = self._make_client(comp_id)
+            adapter = self._make_adapter()
+            # check_shadow_readiness raises on every call
+            adapter.check_shadow_readiness.side_effect = RuntimeError("simulated DB crash")
+
+            engine = MagicMock()
+            engine.decide.return_value = ActionDecision(
+                action="raise", amount=50, message="value", reasoning="strong",
+                confidence=0.85,
+            )
+
+            pending_calls = [0]
+            def pending_side_effect(*args, **kwargs):
+                pending_calls[0] += 1
+                if pending_calls[0] <= 2:
+                    return {"tables": [self._make_table("t1", f"hx{pending_calls[0]}")]}
+                return {"tables": []}
+            client.pending_actions.side_effect = pending_side_effect
+
+            shutdown = ShutdownEvent()
+
+            with patch(
+                "src.control.runtime_adapter.RuntimeAdapter.reconstruct",
+                return_value=adapter,
+            ), patch("src.main.time.sleep") as mock_sleep:
+
+                loop_count = [0]
+                def sleep_set_shutdown(_sec):
+                    loop_count[0] += 1
+                    if loop_count[0] >= 3:
+                        shutdown.set()
+                mock_sleep.side_effect = sleep_set_shutdown
+
+                _run_playground_loop(
+                    client=client, engine=engine, state=state,
+                    competition_id=comp_id,
+                    shutdown_event=shutdown,
+                )
+
+            # Action servicing must still work despite readiness crash
+            self.assertGreater(
+                adapter.submit_action.call_count, 0,
+                "submit_action must still be called even when readiness raises",
+            )
+            # The loop must have completed normally (stopped, not crashed)
+            self.assertGreater(
+                adapter.check_shadow_readiness.call_count, 0,
+                "check_shadow_readiness must have been invoked before crash",
+            )
+        finally:
+            os.unlink(state_path)
+
+    def test_readiness_check_adds_no_arena_side_effects(self):
+        """Readiness evaluation is read-only — zero Arena API calls."""
+        comp_id = "comp-readiness-silent"
+        state_path = self._make_state()
+        try:
+            state = PokerState(state_path=state_path)
+            client = self._make_client(comp_id)
+            adapter = self._make_adapter()
+            engine = MagicMock()
+            engine.decide.return_value = ActionDecision(
+                action="fold", message="fold", reasoning="weak",
+            )
+
+            pending_calls = [0]
+            def pending_side_effect(*args, **kwargs):
+                pending_calls[0] += 1
+                if pending_calls[0] <= 2:
+                    return {"tables": [self._make_table("t1", "hs")]}
+                return {"tables": []}
+            client.pending_actions.side_effect = pending_side_effect
+
+            shutdown = ShutdownEvent()
+
+            with patch(
+                "src.control.runtime_adapter.RuntimeAdapter.reconstruct",
+                return_value=adapter,
+            ), patch("src.main.time.sleep") as mock_sleep:
+
+                loop_count = [0]
+                def sleep_set_shutdown(_sec):
+                    loop_count[0] += 1
+                    if loop_count[0] >= 3:
+                        shutdown.set()
+                mock_sleep.side_effect = sleep_set_shutdown
+
+                _run_playground_loop(
+                    client=client, engine=engine, state=state,
+                    competition_id=comp_id,
+                    shutdown_event=shutdown,
+                )
+
+            # The mock adapter's submit_action delegates, not the client.
+            # Readiness check itself must not call client.submit_action or
+            # client.join.  Any calls through the adapter are counted as
+            # adapter calls, not Arena calls — this confirms separation.
+            join_calls = [c for c in client.mock_calls
+                          if c[0] == "join"]
+            # join is called through adapter.join(), not client.join()
+            self.assertEqual(
+                len(join_calls), 0,
+                "client.join must not be called — join goes through adapter seam",
+            )
+            submit_calls = [c for c in client.mock_calls
+                            if c[0] == "submit_action"]
+            self.assertEqual(
+                len(submit_calls), 0,
+                "client.submit_action must not be called — submit goes through adapter seam",
+            )
+        finally:
+            os.unlink(state_path)
 
 
 if __name__ == "__main__":

@@ -379,16 +379,43 @@ def _card_rank(card: str) -> str:
     return card[:-1] if isinstance(card, str) and len(card) > 1 else str(card)
 
 
+_RANK_ORDER = {r: i for i, r in enumerate(["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"], start=2)}
+
+
+def _rank_value(rank: str) -> int:
+    return _RANK_ORDER.get(str(rank), 0)
+
+
 def _is_board_pair_trap(hole: list, board: list) -> bool:
-    if not board or len(board) < 3:
+    """Return whether a loss matches the high-pair-on-paired-board trap class.
+
+    The alert is meant for spots like KK on Q77: our premium pocket pair may
+    look strong but is vulnerable to trips/full house on a paired board.  Do not
+    label every loss on a paired board as a trap; underpairs like 55 on QJ4Q3
+    are ordinary weak-hand losses, and non-pocket hands need separate leak
+    classification.
+    """
+    if not board or len(board) < 3 or len(hole) < 2:
         return False
-    hole_ranks = {_card_rank(c) for c in hole}
+    hole_ranks = [_card_rank(c) for c in hole]
     board_ranks: dict[str, int] = {}
     for c in board:
         r = _card_rank(c)
         board_ranks[r] = board_ranks.get(r, 0) + 1
     paired = {r for r, cnt in board_ranks.items() if cnt >= 2}
-    return bool(paired and not (hole_ranks & paired))
+    if not paired:
+        return False
+    # Trips/full-house candidates that match the board pair are not the
+    # overpair-trap pattern this watchdog tag is meant to identify.
+    if set(hole_ranks) & paired:
+        return False
+    # Restrict the tag to pocket-pair overpairs.  This avoids noisy false tags
+    # on weak underpairs / ace-high hands that merely reached a paired board.
+    if hole_ranks[0] != hole_ranks[1]:
+        return False
+    pair_value = _rank_value(hole_ranks[0])
+    board_high = max((_rank_value(r) for r in board_ranks), default=0)
+    return pair_value > board_high
 
 
 def _truncate(text: object, limit: int = 90) -> str:
@@ -585,13 +612,13 @@ def _clear_bust_alert(comp_id: str) -> None:
 
 
 def _material_loss_threshold(prev_stack: float) -> float:
-    """Alert only for losses material to the current bankroll.
+    """Alert only for single-hand losses material to the current bankroll.
 
-    The old fixed >50-chip threshold was calibrated to a 1k starting stack and
-    false-alarmed at 16k+ chips. Use 5% of current stack, with 50 chips as a
-    floor for early-season stacks.
+    Keep single-hand BIG LOSS pages for genuinely large events; repeated smaller
+    losses are handled by the drawdown-window alert.  This avoids noisy 50-chip
+    pages near a 1k stack while still scaling for larger stacks.
     """
-    return max(50.0, float(prev_stack or 0) * 0.05)
+    return max(75.0, float(prev_stack or 0) * 0.07)
 
 
 def check_large_hand_losses(comp_id: str, client, comp_name: str | None = None) -> list[str]:
@@ -726,15 +753,36 @@ def check_timeout_bleed(comp_id: str) -> dict:
 
 
 def start_bot(comp_id: str, comp_name: str) -> tuple[bool, int | None]:
-    """Start a bot process for a competition."""
+    """Start a bot process for a competition.
+
+    A Tournament hard halt blocks new play, but if Arena already has chips locked
+    in active tables we must still run the bot to answer pending actions; leaving
+    it dead burns blinds/timeouts.  src.main respects the halt by skipping joins
+    and only servicing existing locked tables in that state.
+    """
     if is_tournament({"id": comp_id, "name": comp_name}):
         halted, reason = is_halted(comp_id, HALT_DIR)
         if halted:
+            allow_locked_service = False
+            try:
+                status = get_client().benchmark_status(comp_id)
+                participant = (status.get("participant") or {}) if isinstance(status, dict) else {}
+                allow_locked_service = (
+                    participant.get("chipState") == "locked_in_play"
+                    and float(participant.get("tableChips", 0) or 0) > 0
+                )
+            except Exception as exc:
+                print(f"Could not verify locked Tournament chips for {comp_name} ({comp_id}): {exc}")
+            if not allow_locked_service:
+                print(
+                    f"🛑 HALTED: refusing to start Tournament bot for {comp_name} ({comp_id}) — "
+                    f"{reason}; human investigation/clear required"
+                )
+                return False, None
             print(
-                f"🛑 HALTED: refusing to start Tournament bot for {comp_name} ({comp_id}) — "
-                f"{reason}; human investigation/clear required"
+                f"🛑 HALTED but locked chips remain for {comp_name} ({comp_id}); "
+                "starting service-only bot to prevent blind/timeout bleed"
             )
-            return False, None
 
     PID_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -845,6 +893,28 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
 
         halted, halt_reason = is_halted(cid, HALT_DIR) if is_tournament(comp) else (False, "")
         if halted:
+            locked_service_needed = False
+            try:
+                status = client.benchmark_status(cid)
+                participant = (status.get("participant") or {}) if isinstance(status, dict) else {}
+                locked_service_needed = (
+                    participant.get("chipState") == "locked_in_play"
+                    and float(participant.get("tableChips", 0) or 0) > 0
+                )
+            except Exception:
+                locked_service_needed = False
+            if locked_service_needed and not alive and do_heal:
+                ok, pid = start_bot(cid, cname)
+                if ok:
+                    actions_taken.append(
+                        f"✅ SERVICE-ONLY RESTARTED halted {cname} locked chips (PID {pid})"
+                    )
+                    alive = True
+                else:
+                    alerts.append(
+                        f"🔴 CRITICAL: halted {cname} has locked chips but service-only restart FAILED"
+                    )
+                continue
             alerts.append(
                 f"🛑 HALTED: {cname} ({cid}) — {halt_reason}; "
                 "refusing auto-heal/restart until explicit human clear"

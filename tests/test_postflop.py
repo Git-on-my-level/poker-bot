@@ -241,6 +241,81 @@ class TestPvpPotOddsGate:
         assert amount == 0
         assert "realization cushion" in reasoning
 
+    def test_pvp_weak_multiway_underpair_no_draw_needs_larger_realization_cushion(self):
+        # Regression for Tournament S6 tbl 1158: 55 opened UTG, then called 45
+        # into 144 on QJ4 multiway with no robust draw. This is not a
+        # hand-specific ban on 55; it is the general WEAK/TRASH no-draw multiway
+        # under-realization class that should require a larger cushion than raw
+        # pot odds.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.42,
+            raw_needed=45 / (144 + 45),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.hand_tier = HandTier.TRASH
+        ctx.rank_category = RankCategory.PAIR
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=144,
+            to_call=45,
+            my_stack=995,
+            num_players=3,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=False,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=90,
+            max_raise=995,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "realization cushion" in reasoning
+
+    def test_pvp_weak_multiway_no_draw_high_equity_can_continue(self):
+        # Anti-overfit preservation: the guard should not become a blanket fold
+        # for all WEAK/no-draw multiway hands. Clear high-equity candidates can
+        # still continue at ordinary prices.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.52,
+            raw_needed=45 / (144 + 45),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.hand_tier = HandTier.WEAK
+        ctx.rank_category = RankCategory.PAIR
+
+        action, amount, _confidence, _reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=144,
+            to_call=45,
+            my_stack=995,
+            num_players=3,
+            street="flop",
+            allowed_actions=["fold", "call"],
+            is_ip=False,
+            is_wet=True,
+            is_dry=False,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=90,
+            max_raise=995,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 45
+
     def test_pvp_weak_flop_real_draw_still_can_continue(self):
         # The realization cushion should not kill legitimate robust-draw continues.
         ctx = self._ctx(
@@ -306,6 +381,278 @@ class TestPvpPotOddsGate:
         assert action == "check"
         assert amount == 0
         assert "paired board" in reasoning
+
+    def test_pvp_oop_high_card_cannot_enter_pair_plus_value_bet_path(self):
+        """High-card is numerically worse than PAIR and must not be value-bet.
+
+        Regression for Tournament S6 AKo on J-8-3-Q: the reversed RankCategory
+        comparison sent A-high into V18's pair+ OOP value-bet branch.
+        """
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.3533,
+            raw_needed=0.0,
+            adjusted_needed=0.0,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.HIGH_CARD
+        ctx.hand_tier = HandTier.WEAK
+        ctx._table_state.update({"hole_cards": ["Kh", "Ad"], "board": ["8d", "3c", "Jh", "Qd"]})
+
+        action, amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=95,
+            my_stack=826,
+            num_players=2,
+            street="turn",
+            allowed_actions=["check", "raise"],
+            is_ip=False,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=826,
+            bb=10,
+        )
+
+        assert action == "check"
+        assert amount == 0
+        assert "V18" not in reasoning
+
+    def test_pvp_oop_pair_remains_eligible_for_pair_plus_value_bet_path(self):
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.41,
+            raw_needed=0.0,
+            adjusted_needed=0.0,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx.hand_tier = HandTier.WEAK
+
+        action, _amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=95,
+            my_stack=826,
+            num_players=2,
+            street="turn",
+            allowed_actions=["check", "raise"],
+            is_ip=False,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=20,
+            max_raise=826,
+            bb=10,
+        )
+
+        assert action == "raise"
+        assert "value" in reasoning.lower()
+
+    def test_relative_strength_caps_low_equity_made_hand_below_medium(self):
+        # S5 regression: QJ/KQ low-equity made hands were tagged MEDIUM and
+        # routed into value/showdown paths. Equity below 50% should cap at WEAK.
+        ctx = PipelineContext()
+        ctx.rank_category = RankCategory.PAIR
+        ctx.hand_tier = HandTier.MARGINAL
+        ctx.hand_equity = 0.314
+        ctx.draws = {}
+        ctx._profile = None
+
+        _stage_relative_strength(ctx, num_players=2, hole_cards=["Kc", "Qh"], board=["Ks", "7d", "2c", "9h"])
+
+        assert ctx.relative_strength == RelativeStrength.WEAK
+
+    def test_relative_strength_promotes_high_equity_medium_to_strong(self):
+        ctx = PipelineContext()
+        ctx.rank_category = RankCategory.PAIR
+        ctx.hand_tier = HandTier.MARGINAL
+        ctx.hand_equity = 0.76
+        ctx.draws = {}
+        ctx._profile = None
+
+        _stage_relative_strength(ctx, num_players=2, hole_cards=[], board=[])
+
+        assert ctx.relative_strength == RelativeStrength.STRONG
+
+    def test_high_equity_made_pair_is_floored_to_medium_not_weak(self):
+        # Balanced EV pass: made pair with strong modeled equity should not be
+        # routed through WEAK fold/check paths. This is narrower than lowering
+        # the global STRONG threshold because it only floors made hands to MEDIUM.
+        ctx = PipelineContext()
+        ctx.rank_category = RankCategory.PAIR
+        ctx.hand_tier = HandTier.WEAK
+        ctx.hand_equity = 0.70
+        ctx.draws = {}
+        ctx._profile = None
+
+        _stage_relative_strength(ctx, num_players=2, hole_cards=["Ad", "3d"], board=["9h", "Qs", "Th", "Ac"])
+
+        assert ctx.relative_strength.value >= RelativeStrength.MEDIUM.value
+
+    def test_high_equity_made_floor_does_not_override_flush_trap(self):
+        # Same floor must not reopen value lines on a completed flush board when
+        # our pair/two-pair hand lacks the flush blocker.
+        ctx = PipelineContext()
+        ctx.rank_category = RankCategory.PAIR
+        ctx.hand_tier = HandTier.WEAK
+        ctx.hand_equity = 0.70
+        ctx.draws = {}
+        ctx._profile = None
+
+        _stage_relative_strength(ctx, num_players=2, hole_cards=["Ad", "Kh"], board=["As", "9s", "2s", "4d"])
+
+        assert ctx.relative_strength == RelativeStrength.WEAK
+
+    def test_relative_strength_low_equity_cap_preserves_monsters(self):
+        ctx = PipelineContext()
+        ctx.rank_category = RankCategory.QUADS
+        ctx.hand_tier = HandTier.PREMIUM
+        ctx.hand_equity = 0.40
+        ctx.draws = {}
+        ctx._profile = None
+
+        _stage_relative_strength(ctx, num_players=2, hole_cards=["Ah", "Ad"], board=["As", "Ac", "2d", "7h"])
+
+        assert ctx.relative_strength == RelativeStrength.NUTS
+
+    def test_pvp_medium_river_folds_when_showdown_call_fails_pot_odds(self):
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.314,
+            raw_needed=120 / (240 + 120),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=240,
+            to_call=120,
+            my_stack=1000,
+            num_players=2,
+            street="river",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=240,
+            max_raise=1000,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "pot odds" in reasoning
+
+    def test_strong_made_hand_facing_bet_never_folds_to_ordinary_price(self):
+        # Balanced EV pass: invariant below the risk overlay. Even if bucketing
+        # leaves a straight in WEAK, the facing-bet action selector must not fold
+        # made monsters to an ordinary callable price.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.905,
+            raw_needed=900 / (450 + 900),
+            adjusted_needed=0.12,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.STRAIGHT
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=450,
+            to_call=900,
+            my_stack=1205,
+            num_players=2,
+            street="river",
+            allowed_actions=["fold", "call", "raise"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=180,
+            max_raise=1205,
+            bb=10,
+        )
+
+        assert action != "fold"
+        assert action in {"raise", "call", "all_in"}
+        assert "strong made" in reasoning or "value" in reasoning
+
+    def test_high_equity_pair_facing_bet_does_not_fold_when_call_legal(self):
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.70,
+            raw_needed=300 / (260 + 300),
+            adjusted_needed=0.18,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=260,
+            to_call=300,
+            my_stack=1300,
+            num_players=2,
+            street="turn",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=160,
+            max_raise=1300,
+            bb=10,
+        )
+
+        assert action == "call"
+        assert amount == 300
+        assert "strong made" in reasoning or "high-equity" in reasoning
+
+    def test_checked_to_medium_river_low_equity_pair_checks_not_value_raises(self):
+        ctx = self._ctx(
+            RelativeStrength.MEDIUM,
+            equity=0.314,
+            raw_needed=0.0,
+            adjusted_needed=0.0,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+
+        action, amount, _confidence, reasoning = _action_checked_to(
+            ctx=ctx,
+            pot=500,
+            my_stack=1000,
+            num_players=2,
+            street="river",
+            allowed_actions=["check", "raise"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=False,
+            is_preflop_raiser=False,
+            bluff_prob=0.0,
+            min_raise=100,
+            max_raise=1000,
+            bb=10,
+        )
+
+        assert action == "check"
+        assert amount == 0
+        assert "thin value" in reasoning or "low equity" in reasoning
 
     def test_pvp_medium_single_draw_folds_to_large_flop_price(self):
         # Historical medium-pot bleed pattern: a MEDIUM hand with only a single
@@ -482,6 +829,93 @@ class TestPvpPotOddsGate:
         assert action == "raise"
         assert "investment containment" not in reasoning
 
+    def test_pvp_weak_turn_build_then_abandon_guard_stops_more_chips(self):
+        # S5 table cmr7c53...: after a flop weak bluff-raise, V26 added a
+        # second weak turn bluff-raise with 88 on T-4-2-Jdd. The general rule
+        # is cumulative non-nutted investment containment, not a table-id guard.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.30,
+            raw_needed=0.26,
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx._table_state.update({
+            "hole_cards": ["8c", "8s"],
+            "board": ["4h", "Td", "2d", "Jd"],
+            "hero_invested_this_hand": 255,
+            "my_stack": 1467,
+            "initial_chips": 1000,
+            "total_chips": 1540,
+        })
+
+        with patch("src.postflop.random.random", return_value=0.0):
+            action, amount, _confidence, reasoning = _action_facing_bet(
+                ctx=ctx,
+                pot=241,
+                to_call=85,
+                my_stack=1467,
+                num_players=2,
+                street="turn",
+                allowed_actions=["fold", "call", "raise"],
+                is_ip=True,
+                is_wet=True,
+                is_dry=False,
+                is_paired=False,
+                is_preflop_raiser=True,
+                bluff_prob=0.0,
+                min_raise=170,
+                max_raise=1467,
+                bb=10,
+            )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "investment containment" in reasoning
+
+    def test_pvp_weak_river_showdown_call_blocked_after_cumulative_investment(self):
+        # S5 table cmr6xkh...: weak pair called flop/turn/river on paired A board.
+        # Once a non-nutted weak hand has already invested heavily, river pot
+        # odds alone are not enough to add more chips.
+        ctx = self._ctx(
+            RelativeStrength.WEAK,
+            equity=0.2929,
+            raw_needed=184 / (463 + 184),
+            adjusted_needed=0.20,
+            draws={},
+        )
+        ctx.rank_category = RankCategory.PAIR
+        ctx._table_state.update({
+            "hole_cards": ["8s", "7s"],
+            "board": ["6c", "Ac", "8d", "Ah", "Qh"],
+            "hero_invested_this_hand": 207,
+            "my_stack": 1886,
+        })
+
+        action, amount, _confidence, reasoning = _action_facing_bet(
+            ctx=ctx,
+            pot=463,
+            to_call=184,
+            my_stack=1886,
+            num_players=2,
+            street="river",
+            allowed_actions=["fold", "call"],
+            is_ip=True,
+            is_wet=False,
+            is_dry=True,
+            is_paired=True,
+            is_preflop_raiser=True,
+            bluff_prob=0.0,
+            min_raise=368,
+            max_raise=1886,
+            bb=10,
+        )
+
+        assert action == "fold"
+        assert amount == 0
+        assert "investment containment" in reasoning
+
     def test_pvp_air_flop_no_draw_needs_realization_cushion(self):
         # Regression shape for Tournament S4 tbl 3150: naked broadway air called
         # a moderate flop bet with only a razor-thin raw-pot-odds edge.  In PVP,
@@ -526,7 +960,7 @@ class TestPvpPotOddsGate:
             adjusted_needed=0.20,
             draws={},
         )
-        assert _equity_realization_cushion(weak, "flop", pot=100, to_call=40, num_players=6) == 0.12
+        assert _equity_realization_cushion(weak, "flop", pot=100, to_call=40, num_players=6) == 0.20
 
         air = self._ctx(
             RelativeStrength.AIR,

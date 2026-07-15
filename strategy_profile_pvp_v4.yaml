@@ -287,6 +287,7 @@ pot_odds:
   implied_odds_pot_fraction: 0.47
   implied_odds_stack_fraction: 0.28
 preflop:
+  absolute_max_facing_bb_for_premium: 30.0
   deep_stack_max_group: 5
   deep_stack_threshold: 50
   fourbet_multiplier: 2.4
@@ -308,26 +309,53 @@ preflop:
   preflop_open_size: 2.2
   preflop_threebet_multiplier: 2.8
   short_stack_max_group: 4
+  short_stack_no_open_fold_bb: 25.0
+  commitment_plan_required_bb: 25.0
+  short_stack_open_jam_max_group: 2
   short_stack_threshold: 20
   threebet_multiplier: 2.8
   vpip_target_rock: 0.26
   vpip_target_station: 0.34
   vpip_target_tag: 0.24
 pvp_mode: true
+tournament_proxy:
+  enabled: true
+  virtual_stack_chips: 333
+  target_big_blind_chips: 10
 risk_overlay:
   enabled: true
   min_stack_multiple: 1.0
   max_risk_pct_big_stack: 0.20
   risk_pct_by_stack_multiple:
+    '1.5': 0.14
+    '2': 0.12
     '3': 0.18
     '4': 0.12
     '5': 0.08
+  max_cumulative_risk_pct: 0.25
   max_facing_bb_big_stack: 25.0
+  # Premium preflop hands exempted from the cumulative-risk cap. These are
+  # the standard "never fold preflop" set — top-tier pairs and big aces that
+  # are correct open-raises, 3-bets, and jam-fold shoves at any stack depth.
+  # Evidence (Playground S7, 2026-07-11): with only [AA, KK] here, the cap
+  # folded preflop all-ins of JJ, AKs, TT in the jam-fold zone (SPR ~2, 40bb
+  # effective) — top-3% hands. This set preserves the cap's bankroll-
+  # protection purpose for genuinely speculative hands (JTs, 98s, KTs, etc.).
   premium_preflop_hands:
   - AA
   - KK
+  - QQ
+  - JJ
+  - TT
+  - AKs
+  - AKo
+  - AQs
   allow_postflop_relative_strength:
   - NUTS
+  # Sunk prior bets must not make the cumulative-risk overlay fold a near-certain
+  # made hand at a payable price; protects calls only, never proactive jams.
+  preserve_high_equity_call_floor: 0.85
+  preserve_high_equity_call_max_stack_pct: 0.40
   proactive_no_call_strong_relative_strength:
   - STRONG
   - NUTS

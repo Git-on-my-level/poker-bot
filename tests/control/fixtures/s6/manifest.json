@@ -1,0 +1,48 @@
+{
+  "corpus_version": "1.0",
+  "competition_id": "cmrcbvhfm02g26d18t989n9f4",
+  "competition_name": "[Poker] Tournament S6",
+  "competition_kind": "tournament",
+  "description": "Content-addressed S6 replay corpus.",
+  "checkpoints": {
+    "peak_chips": 1246,
+    "peak_at_decision_index_1": 652,
+    "final_decision_count": 1127,
+    "last_local_decision_stack": 402,
+    "complete": true,
+    "telemetry_gap_after_last_decision": true,
+    "suspension_drawdown_threshold_623_first_decision_index_1": 884,
+    "first_suspension_table_history_stack": 607,
+    "final_table_history_trough_stack": 2
+  },
+  "files": {
+    "local_decisions.jsonl": {
+      "sha256": "de49d99dc1d0f1027a845daa103da5f97c36b3421234ee784ef82b03b93dbba1",
+      "size_bytes": 705053,
+      "source_paths": [
+        "hand_logs/run_20260709.jsonl",
+        "hand_logs/run_20260710.jsonl"
+      ]
+    },
+    "recent_tables.csv": {
+      "sha256": "32b048245010e2b07ce2fbdd8b3a1db08990391c0e7cb1ae5b5a46bbaffb182f",
+      "size_bytes": 260972,
+      "source_paths": [
+        "hand_logs/run_20260709.jsonl",
+        "hand_logs/run_20260710.jsonl"
+      ]
+    }
+  },
+  "minimum_evidence_fields": [
+    "timestamp",
+    "competition_id",
+    "hand_id",
+    "table_id",
+    "street",
+    "hole_cards",
+    "board",
+    "action_taken",
+    "amount",
+    "my_stack"
+  ]
+}

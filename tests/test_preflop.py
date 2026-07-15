@@ -473,6 +473,33 @@ class TestWideVPIP:
 # ===========================================================================
 
 class TestPVPTournamentPreflopRiskGuards:
+    def test_pvp_short_stack_marginal_open_folds_instead_of_raise_fold_bleed(self):
+        d = decide(
+            "QTs",
+            Position.BTN,
+            PotState.UNOPENED,
+            big_blinds=22.0,
+            profile=_pvp_profile(),
+            freezeout_mode=True,
+        )
+
+        assert d.action == ActionType.FOLD
+        assert "commitment plan" in d.reasoning
+
+    def test_pvp_short_stack_premium_open_commits_instead_of_small_open(self):
+        d = decide(
+            "AKs",
+            Position.CO,
+            PotState.UNOPENED,
+            big_blinds=12.0,
+            profile=_pvp_profile(),
+            freezeout_mode=True,
+        )
+
+        assert d.action == ActionType.ALL_IN
+        assert d.amount == 12.0
+        assert "open-jam" in d.reasoning
+
     def test_pvp_deep_stack_does_not_add_dominated_suited_ace_vs_large_raise(self):
         """Regression: Tournament S4 A2s called 13.5BB from CO and bled 160 chips."""
         d = decide(
@@ -505,6 +532,31 @@ class TestPVPTournamentPreflopRiskGuards:
             Position.CO,
             PotState.FACING_RAISE,
             big_blinds=163.7,
+            raise_size_bb=3.0,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.RAISE
+
+    def test_pvp_kk_folds_to_absurd_500bb_raise_war_ceiling(self):
+        # Playground S6 table cmr6xj2... proved the AA/KK exemption must not be
+        # unbounded.  Even premiums should not call/jam into 500BB raise wars.
+        d = decide(
+            "KK",
+            Position.BB,
+            PotState.FACING_RAISE,
+            big_blinds=538.0,
+            raise_size_bb=500.5,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.FOLD
+        assert "premium ceiling" in d.reasoning or "raise-war guard" in d.reasoning
+
+    def test_pvp_aa_still_threebets_normal_open_under_premium_ceiling(self):
+        d = decide(
+            "AA",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=200.0,
             raise_size_bb=3.0,
             profile=_pvp_profile(),
         )

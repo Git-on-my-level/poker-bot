@@ -42,6 +42,7 @@ from src.strategy_profile import StrategyProfile
 from src.jam_fold import jam_or_fold, is_jam_fold_zone, compute_spr as _compute_jam_spr
 from src.hand_logger import log_decision_from_decision
 from src.player_count import resolve_num_players
+from src.tournament_context import apply_policy_stack_context, service_only_decision
 # Lazy imports for preflop, postflop, bet_sizing, chat — avoid circular imports
 # (postflop.py imports Decision from this module)
 
@@ -460,6 +461,139 @@ def _hole_notation_from_state(table_state: Dict[str, Any]) -> str:
     return r1 + r2 + ("s" if suited else "o")
 
 
+def _apply_free_check_guard(
+    decision: Decision,
+    table_state: Dict[str, Any],
+    allowed_actions: List[str],
+) -> Decision:
+    """Prefer a legal zero-cost check over folding.
+
+    Folding when ``to_call == 0`` and check is legal is dominated: checking
+    realizes free equity and cannot increase stack exposure. Keep this as a
+    final engine-level invariant so it covers preflop/postflop fallbacks and
+    risk-overlay outputs without widening call/raise/all-in ranges.
+    """
+    action = decision.action.lower().replace("-", "_")
+    if action != "fold":
+        return decision
+
+    allowed_lower = {_normalize_to_internal(a) for a in allowed_actions}
+    if "check" not in allowed_lower:
+        return decision
+
+    raw_to_call = table_state.get("to_call", None)
+    if raw_to_call is None:
+        raw_to_call = table_state.get("current_bet", 0)
+    try:
+        to_call = float(raw_to_call or 0)
+    except (TypeError, ValueError):
+        return decision
+    if to_call > 0:
+        return decision
+
+    return replace(
+        decision,
+        action="check",
+        amount=0,
+        confidence=max(decision.confidence, 0.55),
+        reasoning=(
+            f"{decision.reasoning} "
+            "[free-check guard: check instead of fold when to_call=0]"
+        ),
+    )
+
+
+def _apply_proxy_action_realizability(
+    decision: Decision,
+    table_state: Dict[str, Any],
+    allowed_actions: List[str],
+) -> Decision:
+    """Keep Playground proxy execution bounded to the virtual stack.
+
+    The pure policy may say "all-in" because it sees a virtual Tournament stack.
+    On a deep Playground account, submitting Arena's real all-in would wager the
+    *real* stack, not the proxy stack. Convert those proactive all-ins to a
+    capped raise/call/fold adapter action unless the proxy stack is fully
+    realizable. This preserves one shared policy while keeping the sandbox a
+    safe Tournament proxy.
+    """
+    if not table_state.get("_tournament_proxy_enabled"):
+        return decision
+    if table_state.get("_proxy_fidelity") == "fully_realizable":
+        return decision
+    action = decision.action.lower().replace("-", "_")
+    if action != "all_in":
+        # Some paths clamp virtual all-in to a max-stack raise before this
+        # adapter runs. Preserve an explicit audit marker and bounded amount.
+        if action == "raise":
+            try:
+                proxy_stack = int(float(table_state.get("my_stack", table_state.get("stack", 0)) or 0))
+                amount = int(float(decision.amount or 0))
+            except (TypeError, ValueError):
+                return decision
+            if proxy_stack > 0 and amount >= proxy_stack:
+                max_raise = int(float(table_state.get("max_raise", proxy_stack) or proxy_stack))
+                min_raise = int(float(table_state.get("min_raise", 0) or 0))
+                to_call = int(float(table_state.get("to_call", 0) or 0))
+                capped_amount = min(proxy_stack, max_raise)
+                if capped_amount >= min_raise:
+                    return replace(
+                        decision,
+                        amount=capped_amount,
+                        reasoning=(
+                            f"{decision.reasoning} "
+                            "[proxy-scaled: virtual stack commitment executed as capped raise]"
+                        ),
+                    )
+                if "call" in {_normalize_to_internal(a) for a in allowed_actions} and to_call <= capped_amount:
+                    return replace(decision, action="call", amount=to_call)
+                return replace(decision, action="fold", amount=0)
+        return decision
+
+    allowed = {_normalize_to_internal(a) for a in allowed_actions}
+    proxy_stack = int(float(table_state.get("my_stack", table_state.get("stack", decision.amount or 0)) or 0))
+    max_raise = int(float(table_state.get("max_raise", proxy_stack) or proxy_stack))
+    min_raise = int(float(table_state.get("min_raise", 0) or 0))
+    to_call = int(float(table_state.get("to_call", 0) or 0))
+
+    if "raise" in allowed:
+        # A virtual stack cap is not itself a legal raise if the observed
+        # minimum commitment is larger.  Do not reintroduce an invalid amount
+        # after the earlier validator has run.
+        amount = min(proxy_stack, max_raise)
+        if amount >= min_raise:
+            return replace(
+                decision,
+                action="raise",
+                amount=amount,
+                reasoning=(
+                    f"{decision.reasoning} "
+                    "[proxy-scaled: virtual all-in executed as capped raise; "
+                    "real all-in is not a safe proxy action]"
+                ),
+            )
+    if "call" in allowed and to_call <= proxy_stack:
+        return replace(
+            decision,
+            action="call",
+            amount=to_call,
+            reasoning=(
+                f"{decision.reasoning} "
+                "[proxy-scaled: virtual all-in downgraded to call; "
+                "real all-in is not a safe proxy action]"
+            ),
+        )
+    return replace(
+        decision,
+        action="fold",
+        amount=0,
+        reasoning=(
+            f"{decision.reasoning} "
+            "[proxy-scaled: virtual all-in not safely executable]"
+        ),
+    )
+
+
 def _apply_risk_overlay(
     decision: Decision,
     table_state: Dict[str, Any],
@@ -520,14 +654,254 @@ def _apply_risk_overlay(
     risk_pct = risk_amount / max(stack, 1.0)
     facing_bb = to_call / bb if bb > 0 and to_call > 0 else 0.0
 
-    if risk_pct < max_risk_pct and facing_bb < max_facing_bb:
-        return decision
-
     street = str(table_state.get("street", "")).lower()
     hand = _hole_notation_from_state(table_state)
     preflop_premium = street == "preflop" and hand.upper() in premium_hands
     postflop_nutted = (decision.relative_strength or "").upper() in postflop_allow
     if preflop_premium or postflop_nutted:
+        return decision
+
+    # Previous money is sunk: the cumulative-investment cap must not turn a
+    # high-confidence, non-all-in postflop call into a fold.  Keep this narrow:
+    # it protects only a payable call with an exceptional current equity model,
+    # never raises/jams or preflop decisions.  This prevents the overlay from
+    # folding made straights/sets merely because earlier value bets already
+    # crossed its virtual-stack budget.
+    equity = decision.hand_equity
+    try:
+        equity_f = float(equity) if equity is not None else None
+    except (TypeError, ValueError):
+        equity_f = None
+    preserve_call_floor = float(overlay_cfg.get("preserve_high_equity_call_floor", 0.85))
+    preserve_call_max_stack_pct = float(overlay_cfg.get("preserve_high_equity_call_max_stack_pct", 0.40))
+    preserve_high_equity_call = (
+        street != "preflop"
+        and action == "call"
+        and to_call > 0
+        and equity_f is not None
+        and equity_f >= preserve_call_floor
+        and risk_pct <= preserve_call_max_stack_pct
+    )
+    if preserve_high_equity_call:
+        return decision
+
+    # Jam/raise candidates facing a bet need the same protection, but never by
+    # preserving the oversized proactive action.  Convert an exceptional-
+    # equity low-price stack-off candidate to the legal call *before* sunk
+    # investment is evaluated.  This retains the overlay's anti-spew purpose
+    # while preventing a made straight/set from becoming a fold merely because
+    # previous value bets crossed the virtual-stack cumulative budget.
+    if (
+        street != "preflop"
+        and action in {"raise", "bet", "all_in"}
+        and to_call > 0
+        and equity_f is not None
+        and equity_f >= preserve_call_floor
+        and (to_call / max(stack, 1.0)) <= preserve_call_max_stack_pct
+        and "call" in allowed_lower
+    ):
+        reason = (
+            f"risk overlay: high-equity call instead of {action}; "
+            f"equity={equity_f:.2f} to_call={to_call:.0f}"
+        )
+        logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+        return replace(
+            decision,
+            action="call",
+            amount=int(to_call),
+            confidence=max(decision.confidence, 0.80),
+            reasoning=f"{decision.reasoning} [{reason}]",
+        )
+
+    # Classify strong postflop candidate shapes before the cumulative cap.
+    # Prior value investment is sunk: a strong hand must be mapped to a legal
+    # zero-price check or bounded facing-price call, rather than being folded
+    # before the existing risk-action downgrade logic can run.  This does not
+    # preserve a raise/jam and leaves marginal hands under the cumulative cap.
+    rel = (decision.relative_strength or "").upper()
+    strong_rels = {
+        str(s).upper()
+        for s in overlay_cfg.get("proactive_no_call_strong_relative_strength", ["STRONG", "NUTS"])
+    }
+    min_equity = float(overlay_cfg.get("proactive_no_call_min_equity", 0.70))
+    is_strong_postflop_candidate = (
+        street != "preflop"
+        and action in {"raise", "bet", "all_in"}
+        and (rel in strong_rels or (equity_f is not None and equity_f >= min_equity))
+    )
+    # Work out whether a normal risk/cumulative guard would otherwise fold this
+    # candidate.  Strong-hand downgrades are only needed in those blocked shapes;
+    # they must not replace ordinary low-risk value bets/checks.
+    invested_for_mapping = 0.0
+    for key in ("hero_invested_this_hand", "heroInvestedThisHand", "invested_this_hand", "our_total_invested", "our_current_bet"):
+        if key in table_state:
+            try:
+                invested_for_mapping = max(0.0, float(table_state.get(key) or 0.0))
+            except (TypeError, ValueError):
+                invested_for_mapping = 0.0
+            break
+    cumulative_cap_for_mapping = float(overlay_cfg.get("max_cumulative_risk_pct", 0.0) or 0.0)
+    cumulative_risk_for_mapping = (invested_for_mapping + risk_amount) / max(stack, 1.0)
+    cumulative_blocked = cumulative_cap_for_mapping > 0 and cumulative_risk_for_mapping >= cumulative_cap_for_mapping
+    max_spr = float(overlay_cfg.get("proactive_no_call_max_spr", 3.0))
+    candidate_spr = decision.spr
+    if candidate_spr is None:
+        pot_for_spr = float(table_state.get("pot", 0) or 0)
+        candidate_spr = stack / pot_for_spr if pot_for_spr > 0 else None
+    ramp_starts = []
+    if isinstance(risk_ramp, dict):
+        for multiple in risk_ramp:
+            try:
+                ramp_starts.append(float(multiple))
+            except (TypeError, ValueError):
+                continue
+    # High-SPR no-price preservation targets the elevated-stack ramp, where a
+    # tightened preservation cap can otherwise turn strong value into a fold.
+    # At the base stack multiple, retain normal value-bet behavior.
+    elevated_stack_ramp = stack_multiple >= min(ramp_starts) if ramp_starts else stack_multiple >= min_stack_multiple
+    high_spr_risk_blocked = (
+        elevated_stack_ramp
+        and (risk_pct >= max_risk_pct or facing_bb >= max_facing_bb)
+        and candidate_spr is not None
+        and float(candidate_spr) > max_spr
+    )
+    if (
+        is_strong_postflop_candidate
+        and to_call <= 0
+        and "check" in allowed_lower
+        and (cumulative_blocked or high_spr_risk_blocked)
+        # Preserve value bets from very-high-equity hands (>= preserve_call_floor).
+        # A set/straight/flush at 85%+ equity should bet for value, not be
+        # downgraded to a free check.  Only medium-strong hands (0.70–0.85)
+        # that the cap would otherwise fold need the check-downgrade.
+        and not (equity_f is not None and equity_f >= preserve_call_floor)
+    ):
+        reason = (
+            f"risk overlay: check instead of proactive {action}; "
+            f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} to_call=0"
+        )
+        logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+        return replace(
+            decision, action="check", amount=0,
+            confidence=max(decision.confidence, 0.70),
+            reasoning=f"{decision.reasoning} [{reason}]",
+        )
+    if (
+        is_strong_postflop_candidate
+        and to_call > 0
+        and "call" in allowed_lower
+        and cumulative_blocked
+    ):
+        reason = (
+            f"risk overlay: call instead of proactive {action}; "
+            f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} "
+            f"to_call={to_call:.0f} rel={rel or '?'} equity={equity_f if equity_f is not None else '?'}"
+        )
+        logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+        return replace(
+            decision, action="call", amount=int(to_call),
+            confidence=max(decision.confidence, 0.72),
+            reasoning=f"{decision.reasoning} [{reason}]",
+        )
+
+    # Medium-equity postflop jam/raise candidate facing a bet that is clearly
+    # +EV to call (equity well above pot-odds threshold) but below the
+    # is_strong_postflop_candidate floor (default 0.70).  Without this guard
+    # the cumulative cap folds a profitable call — the exact A9-on-9-high-turn
+    # leak from Playground S7 (0.67 equity facing 23% pot odds = +68 chip EV).
+    #
+    # This mirrors the very-high-equity raise->call downgrade (L684) but uses a
+    # pot-odds-aware equity floor instead of the absolute 0.85 floor, so only
+    # genuinely profitable calls survive.  The oversized jam is never preserved.
+    pot_for_odds = float(table_state.get("pot", 0) or 0)
+    if pot_for_odds > 0 and to_call > 0:
+        # Raw pot-odds threshold: fraction of (pot + to_call) we must win.
+        pot_odds_needed = to_call / (pot_for_odds + to_call)
+        # Require a comfortable margin above raw pot odds so that only clearly
+        # profitable calls survive — not marginal break-even spots.
+        medium_equity_call_margin = float(
+            overlay_cfg.get("medium_equity_call_margin_above_odds", 0.15)
+        )
+        medium_equity_threshold = pot_odds_needed + medium_equity_call_margin
+        if (
+            street != "preflop"
+            and action in {"raise", "bet", "all_in"}
+            and equity_f is not None
+            and equity_f < min_equity  # gap zone: not covered by strong guards
+            and equity_f < preserve_call_floor  # not covered by the 0.85 guard
+            and equity_f >= medium_equity_threshold
+            and (to_call / max(stack, 1.0)) <= preserve_call_max_stack_pct
+            and "call" in allowed_lower
+        ):
+            reason = (
+                f"risk overlay: profitable call instead of {action}; "
+                f"equity={equity_f:.2f} pot_odds={pot_odds_needed:.0%} "
+                f"to_call={to_call:.0f}"
+            )
+            logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+            return replace(
+                decision,
+                action="call",
+                amount=int(to_call),
+                confidence=max(decision.confidence, 0.72),
+                reasoning=f"{decision.reasoning} [{reason}]",
+            )
+
+    # Very-high-equity postflop value raises/bets/all-ins (>= preserve_call_floor)
+    # must not be folded or downgraded by the cumulative-risk cap.  A set, straight,
+    # or flush at 85%+ equity should bet/raise for value; folding it because prior
+    # streets already invested chips is a sunk-cost fallacy that destroys EV.
+    # This is the equity-based bypass for raises/all-ins only.  Calls are already
+    # gated by preserve_high_equity_call above, which enforces a max-stack-pct
+    # guard so catastrophic calls are still folded.
+    very_high_equity_postflop = (
+        street != "preflop"
+        and equity_f is not None
+        and equity_f >= preserve_call_floor
+        and action in {"raise", "bet", "all_in"}
+    )
+    if very_high_equity_postflop:
+        return decision
+
+    cumulative_cap = float(overlay_cfg.get("max_cumulative_risk_pct", 0.0) or 0.0)
+    if cumulative_cap > 0:
+        invested = 0.0
+        for key in ("hero_invested_this_hand", "heroInvestedThisHand", "invested_this_hand", "our_total_invested", "our_current_bet"):
+            if key in table_state:
+                try:
+                    invested = max(0.0, float(table_state.get(key) or 0.0))
+                except (TypeError, ValueError):
+                    invested = 0.0
+                break
+        cumulative_risk_pct = (invested + risk_amount) / max(stack, 1.0)
+        # Preflop non-all-in raises (open-raises and 3-bets) are the core
+        # mechanism of preflop poker strategy.  The cumulative-risk cap exists
+        # to prevent *postflop* over-commitment to speculative draws and medium
+        # hands; applying it to a standard 3bb preflop open-raise or a 3-bet
+        # folds QQ/JJ/TT/AK/AQ/JTs — every playable hand except AA/KK (which
+        # are already exempted via ``premium_preflop_hands``).  Preflop all-ins
+        # on non-premium hands are still capped below, preserving the overlay's
+        # bankroll-protection purpose.
+        preflop_non_allin_raise = (
+            street == "preflop"
+            and action in {"raise", "bet"}
+        )
+        if not preflop_non_allin_raise:
+            if cumulative_risk_pct >= cumulative_cap and "fold" in allowed_lower:
+                reason = (
+                    f"risk overlay: fold instead of {action}; cumulative_risk={cumulative_risk_pct:.0%} "
+                    f"cap={cumulative_cap:.0%} stack_multiple={stack_multiple:.2f} hand={hand or '?'}"
+                )
+                logger.warning("RISK_OVERLAY_BLOCK %s", reason)
+                return replace(
+                    decision,
+                    action="fold",
+                    amount=0,
+                    confidence=max(decision.confidence, 0.80),
+                    reasoning=f"{decision.reasoning} [{reason}]",
+                )
+
+    if risk_pct < max_risk_pct and facing_bb < max_facing_bb:
         return decision
 
     # Do not turn proactive strong value into a fold when there is no price to
@@ -611,6 +985,32 @@ def _apply_risk_overlay(
                 confidence=max(decision.confidence, 0.70),
                 reasoning=f"{decision.reasoning} [{reason}]",
             )
+
+        # If check is not available in a zero-call strong-value spot, keep the
+        # original proactive action. Converting a 70%+ / STRONG hand to fold
+        # when no call is required is dominated and caused the S5 J9 straight
+        # regression.
+        return decision
+
+    is_strong_facing_price = (
+        to_call > 0
+        and action in {"raise", "bet", "all_in"}
+        and (rel in strong_rels or (equity_f is not None and equity_f >= min_equity))
+    )
+    if is_strong_facing_price and "call" in allowed_lower:
+        reason = (
+            f"risk overlay: call instead of proactive {action}; "
+            f"stack_multiple={stack_multiple:.2f} risk_pct={risk_pct:.0%} "
+            f"to_call={to_call:.0f} rel={rel or '?'} equity={equity_f if equity_f is not None else '?'}"
+        )
+        logger.warning("RISK_OVERLAY_DOWNGRADE %s", reason)
+        return replace(
+            decision,
+            action="call",
+            amount=int(to_call),
+            confidence=max(decision.confidence, 0.72),
+            reasoning=f"{decision.reasoning} [{reason}]",
+        )
 
     if "fold" not in allowed_lower:
         return decision
@@ -772,8 +1172,15 @@ class DecisionEngine:
         table_state["_exploit_table"] = self._exploit_table
         table_state["_strategy_profile"] = self._profile
         table_state["_num_pending_tables"] = num_pending_tables
+        table_state = apply_policy_stack_context(table_state)
 
-        # Extract allowed actions
+        # Governance guard runs before the strategy pipeline.  SERVICE_ONLY is
+        # check/fold-only containment and must never execute the full engine.
+        if str(table_state.get("_governance_state", "active")).lower() == "service_only":
+            decision = service_only_decision(table_state)
+            log_decision_from_decision(table_state, decision)
+            return self._build_action_decision(decision, table_state)
+
         if allowed_actions is None:
             allowed_actions = table_state.get("allowed_actions") or ["fold", "check", "call", "raise", "all-in"]
         allowed_actions = list(allowed_actions)
@@ -789,6 +1196,8 @@ class DecisionEngine:
             decision = _clamp_action(decision, allowed_actions, table_state)
             decision = _validate_amount(decision, table_state)
             decision = _apply_risk_overlay(decision, table_state, allowed_actions, self._profile)
+            decision = _apply_proxy_action_realizability(decision, table_state, allowed_actions)
+            decision = _apply_free_check_guard(decision, table_state, allowed_actions)
             log_decision_from_decision(table_state, decision)
             return self._build_action_decision(decision, table_state)
 
@@ -808,6 +1217,8 @@ class DecisionEngine:
 
         # --- Shared risk overlay: preserve alpha, cap large stack commitments ---
         decision = _apply_risk_overlay(decision, table_state, allowed_actions, self._profile)
+        decision = _apply_proxy_action_realizability(decision, table_state, allowed_actions)
+        decision = _apply_free_check_guard(decision, table_state, allowed_actions)
 
         log_decision_from_decision(table_state, decision)
         return self._build_action_decision(decision, table_state)
@@ -868,6 +1279,19 @@ class DecisionEngine:
             # Count limp callers
             num_limpers = table_state.get("num_limpers", 0)
 
+            # Derive freezeout_mode from normalized terminal context so the
+            # preflop raise-fold bleed guard only fires in freezeout/tournament
+            # survival spots, not in cash-like Playground testing.
+            freezeout_mode = False
+            ctx = table_state.get("_decision_context")
+            if ctx is not None:
+                terminal = getattr(ctx, "terminal", None)
+                if terminal is not None:
+                    freezeout_mode = bool(
+                        getattr(terminal, "bust_is_terminal", False)
+                        or not getattr(terminal, "rebuy_allowed", True)
+                    )
+
             preflop_dec = preflop_mod.decide(
                 hand_notation=hand_notation,
                 position=position,
@@ -876,13 +1300,14 @@ class DecisionEngine:
                 raise_size_bb=raise_size_bb,
                 num_limpers=num_limpers,
                 profile=self._profile,
+                freezeout_mode=freezeout_mode,
             )
 
             # Convert PreflopDecision to Decision
             action_str = preflop_dec.action.value.lower()
-            # Preflop raise amount is in BB — convert to chips
+            # Preflop raise/all-in amount is in BB — convert to chips
             amount = 0
-            if action_str in ("raise",) and preflop_dec.amount is not None:
+            if action_str in ("raise", "all_in") and preflop_dec.amount is not None:
                 amount = int(preflop_dec.amount * bb)
 
             # Compute SPR for preflop

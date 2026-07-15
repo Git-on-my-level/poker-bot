@@ -130,7 +130,20 @@ def circuit_breaker_active(state: dict[str, Any], cid: str) -> tuple[bool, str]:
     return False, ""
 
 
+def circuit_breaker_seen_for_reason(state: dict[str, Any], cid: str, reason: str) -> bool:
+    """Return whether this competition already has this risk pause recorded.
+
+    The watchdog contract is silent-when-healthy/silent-when-known.  A repeated
+    supervisor risk line may still renew the pause window so joins stay blocked,
+    but it should not page Telegram every 5 minutes or every renewed 6-hour
+    window for an already-known condition.
+    """
+    breaker = state.get("circuit_breakers", {}).get(cid, {}) if isinstance(state, dict) else {}
+    return str(breaker.get("reason") or "") == str(reason or "")
+
+
 def trip_circuit_breaker(state: dict[str, Any], cid: str, reason: str, *, pause_seconds: int = CIRCUIT_BREAKER_PAUSE_SECONDS) -> str:
+    already_seen = circuit_breaker_seen_for_reason(state, cid, reason)
     until = int(utcnow().timestamp()) + int(pause_seconds)
     state.setdefault("circuit_breakers", {})[cid] = {
         "tripped_at": utcnow().isoformat(),
@@ -139,12 +152,72 @@ def trip_circuit_breaker(state: dict[str, Any], cid: str, reason: str, *, pause_
         "reason": reason,
         "action": "pause future join/rebuy attempts; manual review required before clearing",
     }
+    if already_seen:
+        return ""
     return f"🧯 CIRCUIT BREAKER: paused join/rebuy for {cid} until {state['circuit_breakers'][cid]['pause_join_until']} — {reason}"
 
 
 def should_trip_circuit_from_supervisor(out: str) -> bool:
     text = out.upper()
     return any(token in text for token in ["DRAWDOWN", "BIG LOSS", "BOARD-PAIR TRAP", "BUSTED"])
+
+
+def supervisor_output_mentions_comp(out: str, comp: dict[str, Any]) -> bool:
+    """Return whether a combined supervisor report targets this competition."""
+    text = out or ""
+    cid = str(comp.get("id") or comp.get("competitionId") or "")
+    name = str(comp.get("name") or "")
+    return bool((cid and cid in text) or (name and name in text))
+
+
+def supervisor_output_is_hard_halt_signal(out: str, comp: dict[str, Any]) -> bool:
+    """Only mirror explicit hard-risk supervisor signals for this competition.
+
+    Supervisor stdout is a multi-line combined report.  A Playground `BUSTED`
+    line must not turn a separate Tournament soft `DRAWDOWN` line into a durable
+    `TOURNAMENT_DRAWDOWN_50` halt.  Evaluate hard tokens only on lines that name
+    this exact competition id/name.
+    """
+    cid = str(comp.get("id") or comp.get("competitionId") or "")
+    name = str(comp.get("name") or "")
+    hard_tokens = ["TOURNAMENT_DRAWDOWN_50", "HARD HALT", "BUSTED"]
+    for line in (out or "").splitlines():
+        mentions_comp = bool((cid and cid in line) or (name and name in line))
+        if mentions_comp and any(token in line.upper() for token in hard_tokens):
+            return True
+    return False
+
+
+def filter_known_supervisor_halts(out: str, comps: list[dict[str, Any]]) -> str:
+    """Drop supervisor lines that only restate already-durable halt files.
+
+    bot_supervisor correctly refuses to auto-heal halted tournaments, but the
+    all-games cron should not page every tick for a halt/bust we already know
+    about.  Keep unrelated supervisor lines intact.
+    """
+    if not out:
+        return ""
+
+    filtered: list[str] = []
+    removed_known_halt = False
+    for line in out.splitlines():
+        is_known_halt = False
+        if "HALTED" in line.upper():
+            for comp in comps:
+                cid = str(comp.get("id") or comp.get("competitionId") or "")
+                name = str(comp.get("name") or "")
+                if ((cid and cid in line) or (name and name in line)) and is_halted(cid, HALT_DIR)[0]:
+                    is_known_halt = True
+                    break
+        if is_known_halt:
+            removed_known_halt = True
+            continue
+        filtered.append(line)
+
+    remaining = [line for line in filtered if line.strip()]
+    if removed_known_halt and len(remaining) == 1 and "POKER BOT ALERT" in remaining[0].upper():
+        return ""
+    return "\n".join(filtered).strip()
 
 
 def write_bundle(fp: str, report: str, evidence: dict[str, Any]) -> Path:
@@ -265,14 +338,19 @@ def maybe_join_pvp(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> 
     cid = comp["id"]
     halted, halt_reason = is_halted(cid, HALT_DIR)
     if halted:
-        return [
-            f"🛑 JOIN PAUSED / HALTED for {comp.get('name')} ({cid}): {halt_reason}; "
-            "human investigation/clear required"
-        ]
+        # Existing durable halts are state, not new incidents/actions.  Keep
+        # blocking joins, but stay silent so known busts do not page forever.
+        state.setdefault("known_halts", {})[cid] = {
+            "name": comp.get("name"),
+            "reason": halt_reason,
+            "last_seen_at": utcnow().isoformat(),
+        }
+        return []
 
     active, reason = circuit_breaker_active(state, cid)
     if active:
-        return [f"🧯 JOIN PAUSED for {comp.get('name')} ({cid}): {reason}"]
+        # Active timed pauses have already been reported when tripped.
+        return []
     entries = state.setdefault("pvp_entries", {})
     entry = entries.setdefault(cid, {})
     messages: list[str] = []
@@ -298,53 +376,11 @@ def maybe_join_pvp(client: Any, comp: dict[str, Any], state: dict[str, Any]) -> 
             )
         return messages
 
-    if entry.get("join_attempted"):
-        return messages
-
-    entry["join_attempted"] = True
-    entry["join_attempted_at"] = utcnow().isoformat()
-    try:
-        result = client.join(cid)
-        entry["join_result"] = result
-        p_after = participant_status(client, cid)
-        messages.append(f"🎟️ JOIN ATTEMPTED for {comp.get('name')}: result={json.dumps(result, default=str)[:500]}")
-        messages.append(
-            f"Post-join status: chipState={p_after.get('chipState')} "
-            f"totalChips={p_after.get('totalChips')} hands={p_after.get('totalHands')} "
-            f"rebuyCount={p_after.get('rebuyCount')}"
-        )
-    except Exception as exc:
-        entry["join_error"] = f"{type(exc).__name__}: {exc}"
-        body = getattr(exc, "body", None)
-        if getattr(exc, "status_code", None) == 402 and isinstance(body, dict):
-            try:
-                req = body.get("paymentRequirements") or {}
-                entry["payment_requirements"] = _payment_summary(req)
-                tx, paid_join = pay_and_retry_join(client, cid, body)
-                entry["payment_tx"] = {"txHash": tx.get("txHash"), "explorerUrl": tx.get("explorerUrl")}
-                entry["paid_join_result"] = paid_join
-                p_after = participant_status(client, cid)
-                messages.append(
-                    f"💸 Paid entry for {comp.get('name')}: amount={req.get('amount')} "
-                    f"{req.get('currency')} sponsored={req.get('sponsored')} tx={tx.get('txHash')}"
-                )
-                messages.append(
-                    f"🎟️ JOIN RETRIED for {comp.get('name')}: result={json.dumps(paid_join, default=str)[:500]}"
-                )
-                messages.append(
-                    f"Post-paid-join status: chipState={p_after.get('chipState')} "
-                    f"totalChips={p_after.get('totalChips')} hands={p_after.get('totalHands')} "
-                    f"rebuyCount={p_after.get('rebuyCount')}"
-                )
-                return messages
-            except Exception as pay_exc:
-                entry["payment_error"] = f"{type(pay_exc).__name__}: {pay_exc}"
-                messages.append(
-                    f"🔴 JOIN PAYMENT FAILED for {comp.get('name')} ({cid}): "
-                    f"{type(pay_exc).__name__}: {pay_exc}"
-                )
-                return messages
-        messages.append(f"🔴 JOIN FAILED for {comp.get('name')} ({cid}): {type(exc).__name__}: {exc}")
+    # Discovery is monitoring, not admission authority. A human-approved release
+    # invokes the canonical supervisor/explicit join path; this watchdog only
+    # reports an unregistered live game and never spends funds or joins.
+    if first_seen:
+        messages[-1] += " — admission requires explicit release approval"
     return messages
 
 
@@ -402,6 +438,71 @@ def incident_kind(text: str) -> str:
     return "incident"
 
 
+def _chart_label(comp: dict[str, Any]) -> str:
+    name = str(comp.get("name") or comp.get("id") or "competition")
+    season = comp.get("seasonNumber") or comp.get("season") or "?"
+    if "playground" in name.lower():
+        prefix = "Playground"
+    elif "tournament" in name.lower():
+        prefix = "Tournament"
+    else:
+        prefix = name.replace("[Poker]", "").strip() or "Poker"
+    return f"{prefix} S{season}"
+
+
+def _active_registered_pvp_comps(comps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        c for c in comps
+        if c.get("registered") and c.get("kind") in {"playground", "tournament"} and c.get("id")
+    ]
+
+
+def render_watchdog_equity_charts(comps: list[dict[str, Any]]) -> list[str]:
+    """Render current Playground/Tournament charts for an emitted alert.
+
+    This runs only after incident dedupe says a Telegram alert will be emitted,
+    so timestamped chart paths do not poison the fingerprint and create repeat
+    pages.  Failures are returned as text instead of blocking the alert.
+    """
+    chart_script = Path.home() / ".hermes" / "skills" / "poker-bot" / "arena-chip-stack-chart" / "scripts" / "arena_chip_stack_chart.py"
+    if not chart_script.exists():
+        return [f"⚠️ Equity chart generation skipped: script missing at {chart_script}"]
+    python = str(PYTHON if PYTHON.exists() else sys.executable)
+    lines: list[str] = []
+    for comp in _active_registered_pvp_comps(comps):
+        cid = str(comp.get("id"))
+        label = _chart_label(comp)
+        try:
+            proc = subprocess.run(
+                [python, str(chart_script), "--competition-id", cid, "--outdir", "reports/watchdog_charts"],
+                cwd=str(ROOT),
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+        except Exception as exc:
+            lines.append(f"⚠️ {label} equity chart failed: {type(exc).__name__}: {exc}")
+            continue
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip().splitlines()[-1:] or ["unknown error"]
+            lines.append(f"⚠️ {label} equity chart failed: {err[0][:160]}")
+            continue
+        png = ""
+        csv = ""
+        for out_line in (proc.stdout or "").splitlines():
+            if out_line.startswith("PNG "):
+                png = out_line.removeprefix("PNG ").strip()
+            elif out_line.startswith("CSV "):
+                csv = out_line.removeprefix("CSV ").strip()
+        if png:
+            lines.append(f"📈 {label} equity chart: MEDIA:{png}")
+            if csv:
+                lines.append(f"CSV: {csv}")
+        else:
+            lines.append(f"⚠️ {label} equity chart produced no PNG")
+    return lines
+
+
 def apply_supervisor_risk_halts(out: str, comps: list[dict[str, Any]], state: dict[str, Any]) -> list[str]:
     """Convert supervisor bankroll-risk signals into durable Tournament halts.
 
@@ -418,6 +519,11 @@ def apply_supervisor_risk_halts(out: str, comps: list[dict[str, Any]], state: di
             continue
         cid = comp["id"]
         if comp.get("kind") == "tournament":
+            if not supervisor_output_is_hard_halt_signal(out, comp):
+                continue
+            already_halted, _halt_reason = is_halted(cid, HALT_DIR)
+            if already_halted:
+                continue
             path = record_halt(
                 comp,
                 "TOURNAMENT_DRAWDOWN_50: supervisor reported bankroll-risk incident; halt further Tournament play pending human investigation",
@@ -471,10 +577,15 @@ def main() -> int:
     messages.extend(hard_halt_messages)
     if should_trip_circuit_from_supervisor(out):
         for comp in evidence.get("active_competitions", []):
-            if comp.get("registered") and comp.get("kind") == "playground":
+            if (
+                comp.get("registered")
+                and comp.get("kind") == "playground"
+                and supervisor_output_mentions_comp(out, comp)
+            ):
                 messages.append(trip_circuit_breaker(state, comp["id"], "supervisor reported bankroll-risk incident"))
-    if out:
-        messages.append(out)
+    filtered_out = filter_known_supervisor_halts(out, evidence.get("active_competitions", []))
+    if filtered_out:
+        messages.append(filtered_out)
     if code != 0:
         messages.append(f"🔴 SUPERVISOR FAILED exit={code}: {err[:500] or 'no stderr'}")
 
@@ -494,12 +605,17 @@ def main() -> int:
 
     mark_emitted(state, fp)
     bundle = write_bundle(fp, report_body, evidence)
+    chart_lines = render_watchdog_equity_charts(evidence.get("active_competitions", []))
     save_json(STATE_PATH, state)
-    print("\n".join([
+    output_lines = [
         f"🚨 All Games Watchdog ({ts()}):",
         report_body,
         f"Incident bundle: {bundle}",
-    ]))
+    ]
+    if chart_lines:
+        output_lines.append("Equity charts:")
+        output_lines.extend(chart_lines)
+    print("\n".join(output_lines))
     return 0
 
 

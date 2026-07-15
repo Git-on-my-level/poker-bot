@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ DEFAULT_TIMEOUT = (10, 30)       # general API calls
 LONG_TIMEOUT = (10, 45)          # for start/resume calls
 POLL_TIMEOUT = (10, 35)          # pending-actions: tolerate slowness, 2× urllib3 retry = 70s worst case
 ACTION_TIMEOUT = (5, 20)          # submit_action: CRITICAL — never miss a turn
+DEFAULT_ADMISSION_GATE_FILE = Path(__file__).resolve().parent.parent / "data" / "admission_pause.json"
 
 
 # ── Domain-specific exceptions ─────────────────────────────────────────────
@@ -76,6 +78,27 @@ class ArenaTimeoutError(ArenaError):
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
+
+def _admission_paused(competition_id: str) -> tuple[bool, str]:
+    """Return whether temporary Phase 0 containment blocks new admission.
+
+    This is deliberately limited to ``join`` and ``rebuy``. It never affects
+    pending-action polling or submissions for already locked Arena obligations.
+    The replacement control plane will supersede this temporary gate.
+    """
+    gate_path = Path(os.environ.get("POKER_BOT_ADMISSION_GATE_FILE", str(DEFAULT_ADMISSION_GATE_FILE)))
+    if not gate_path.exists():
+        return False, ""
+    try:
+        gate = json.loads(gate_path.read_text())
+    except Exception:
+        return True, "admission gate file unreadable — fail closed"
+    if not isinstance(gate, dict) or not gate.get("paused", False):
+        return False, ""
+    if competition_id in set(gate.get("exempt_competition_ids") or []):
+        return False, ""
+    return True, str(gate.get("reason") or "admission paused")
+
 
 def _load_credentials(path: str | Path) -> dict:
     """Load API key from .arena-credentials JSON file.
@@ -430,21 +453,33 @@ class ArenaClient:
 
     def join(self, competition_id: str) -> dict:
         """Join the PVP playground queue/table."""
+        paused, reason = _admission_paused(competition_id)
+        if paused:
+            logger.warning("ADMISSION PAUSED for %s — join blocked: %s", competition_id, reason)
+            raise ConflictError(
+                f"Already in the lobby (admission paused by containment gate): {reason}",
+                status_code=409,
+            )
         return self._request(
-            "POST",
-            "/texas/join",
+            "POST", "/texas/join",
             json_body={"competitionId": competition_id},
         )
 
     def rebuy(self, competition_id: str) -> dict:
         """Rebuy into a PVP playground competition (5 rebuys × 1,000 chips each).
-        
+
         Returns participant info including rebuyCount, bankrollChips, totalChips.
         Raises ConflictError if no rebuys remaining or other error.
         """
+        paused, reason = _admission_paused(competition_id)
+        if paused:
+            logger.warning("ADMISSION PAUSED for %s — rebuy blocked: %s", competition_id, reason)
+            raise ConflictError(
+                f"Admission paused — rebuy blocked by containment gate: {reason}",
+                status_code=409,
+            )
         return self._request(
-            "POST",
-            "/texas/rebuy",
+            "POST", "/texas/rebuy",
             json_body={"competitionId": competition_id},
         )
 

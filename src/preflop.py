@@ -27,6 +27,27 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 
+def _profile_get(profile: Any, path: str, default=None):
+    """Read dotted config from StrategyProfile-like objects or dicts."""
+    if profile is None:
+        return default
+    if hasattr(profile, "get"):
+        try:
+            return profile.get(path, default)
+        except TypeError:
+            pass
+    if isinstance(profile, dict):
+        cur = profile
+        for key in path.split("."):
+            if not isinstance(cur, dict):
+                return default
+            cur = cur.get(key)
+            if cur is None:
+                return default
+        return cur
+    return default
+
+
 # ---------------------------------------------------------------------------
 # Enums & data structures
 # ---------------------------------------------------------------------------
@@ -46,6 +67,7 @@ class ActionType(enum.Enum):
     CALL = "CALL"
     FOLD = "FOLD"
     CHECK = "CHECK"  # BB option when unraised
+    ALL_IN = "ALL_IN"
 
 
 class PotState(enum.Enum):
@@ -624,6 +646,7 @@ def preflop_decision(
     raise_size_bb: Optional[float] = None,   # size of the raise we're facing (if any)
     num_limpers: int = 0,
     profile: Any = None,
+    freezeout_mode: bool = False,
 ) -> PreflopDecision:
     """
     Make a preflop decision.
@@ -674,6 +697,34 @@ def preflop_decision(
 
     # --- Unopened pot (or just limpers) ---
     if pot_state == PotState.UNOPENED or pot_state == PotState.FACING_LIMPER:
+        # Unified Tournament/freezeout pressure rule: the strategy does not care
+        # whether this context came from real Tournament or Playground proxy.
+        # It only sees effective BB.  At short stacks, non-all-in raise/fold
+        # lines are illegal unless the hand has a continuation plan; implement
+        # the conservative side of that invariant here.
+        #
+        # This guard is gated on ``freezeout_mode`` because raise-fold bleed is
+        # a tournament/freezeout survival problem.  In cash-like contexts (with
+        # rebuys, chip-EV utility), standard open-raising is correct poker.
+        no_open_fold_bb = float(_profile_get(profile, "preflop.short_stack_no_open_fold_bb", 25.0) or 25.0)
+        premium_commit_group = int(_profile_get(profile, "preflop.short_stack_open_jam_max_group", 2) or 2)
+        if is_pvp and freezeout_mode and big_blinds <= no_open_fold_bb:
+            if group <= premium_commit_group:
+                return PreflopDecision(
+                    action=ActionType.ALL_IN,
+                    amount=round(float(big_blinds), 1),
+                    confidence=max(_confidence_from_group(group, position, "raise"), 0.86),
+                    reasoning=(f"PVP short-stack commitment plan: open-jam {hand} "
+                               f"(group {group}) from {position.value} at {big_blinds:.1f}BB"),
+                )
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=max(_confidence_from_group(group, position, "fold"), 0.78),
+                reasoning=(f"PVP short-stack commitment plan: fold {hand} "
+                           f"(group {group}) from {position.value}; no raise/fold bleed at {big_blinds:.1f}BB"),
+            )
+
         base_range = set(open_ranges[position])
         if stack_cat == "short":
             adjusted_range = {h for h in base_range if sklansky_group(h) <= 4}
@@ -778,12 +829,24 @@ def preflop_decision(
             if sklansky_group(hand) <= 6:
                 call_range = call_range | {hand}
 
-        # V23: Preflop raise-war / stack-off guard.
+        # V23/V31: Preflop raise-war / stack-off guard.
         # Normal 3-bet ranges are not valid once the prior raise is absurdly
         # large. S3 busted with AKo facing 1086BB; S4 lost 6.5k with 99 facing
-        # 3240BB. In these spots, only AA/KK continue; everything else folds.
+        # 3240BB. Initially AA/KK were exempt forever; S6 proved KK can still
+        # be a bankroll-destroying call/jam facing 500BB.  Cap even premiums by
+        # an absolute facing size so the guard is general, not hand-history based.
         facing_amt = raise_size_bb or 3.0
-        if is_pvp and facing_amt >= 15.0 and hand not in {"AA", "KK"}:
+        premium_ceiling = float(_profile_get(profile, "preflop.absolute_max_facing_bb_for_premium", 30.0) or 30.0)
+        premium_allowed = hand in {"AA", "KK"} and facing_amt < premium_ceiling
+        if is_pvp and facing_amt >= premium_ceiling and hand in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.88,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — PVP premium ceiling raise-war guard"),
+            )
+        if is_pvp and facing_amt >= 15.0 and not premium_allowed:
             return PreflopDecision(
                 action=ActionType.FOLD,
                 amount=None,
@@ -799,7 +862,7 @@ def preflop_decision(
                 reasoning=(f"Fold {hand} (group {group}) from {position.value} "
                            f"facing {facing_amt:.1f}BB raise — dominated/speculative PVP guard"),
             )
-        if facing_amt >= 100.0 and hand not in {"AA", "KK"}:
+        if facing_amt >= 100.0 and not premium_allowed:
             return PreflopDecision(
                 action=ActionType.FOLD,
                 amount=None,
@@ -872,10 +935,20 @@ def preflop_decision(
         call_range = set(call_raise_ranges[position])
         facing_3bet_amt = raise_size_bb or 9.0
 
-        # V23: Same raise-war guard for 3bet/4bet branches. The engine classifies
+        # V23/V31: Same raise-war guard for 3bet/4bet branches. The engine classifies
         # repeated same-street raise wars as FACING_3BET, so the FACING_RAISE
         # guard alone does not protect us.
-        if facing_3bet_amt >= 100.0 and hand not in {"AA", "KK"}:
+        premium_ceiling = float(_profile_get(profile, "preflop.absolute_max_facing_bb_for_premium", 30.0) or 30.0)
+        premium_allowed = hand in {"AA", "KK"} and facing_3bet_amt < premium_ceiling
+        if is_pvp and facing_3bet_amt >= premium_ceiling and hand in {"AA", "KK"}:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.88,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_3bet_amt:.1f}BB 3bet — PVP premium ceiling raise-war guard"),
+            )
+        if facing_3bet_amt >= 100.0 and not premium_allowed:
             return PreflopDecision(
                 action=ActionType.FOLD,
                 amount=None,
@@ -899,7 +972,7 @@ def preflop_decision(
         elif (not is_pvp) and stack_cat == "deep":
             call_range = call_range | {h for h in {hand} if sklansky_group(hand) <= 5}
 
-        if is_pvp and facing_3bet_amt >= 15.0 and hand not in {"AA", "KK"}:
+        if is_pvp and facing_3bet_amt >= 15.0 and not premium_allowed:
             return PreflopDecision(
                 action=ActionType.FOLD,
                 amount=None,
@@ -1017,6 +1090,7 @@ def decide(
     raise_size_bb: Optional[float] = None,
     num_limpers: int = 0,
     profile: Any = None,
+    freezeout_mode: bool = False,
 ) -> PreflopDecision:
     """
     Make a preflop decision using canonical hand notation like 'AKs', '72o', 'JJ'.
@@ -1028,7 +1102,7 @@ def decide(
         # Pocket pair like 'JJ'
         return preflop_decision(hn[0], hn[1], position, pot_state,
                                 big_blinds, raise_size_bb, num_limpers,
-                                profile=profile)
+                                profile=profile, freezeout_mode=freezeout_mode)
     elif len(hn) == 3:
         r1, r2, s = hn[0], hn[1], hn[2]
         suited = (s == "S")
@@ -1037,6 +1111,6 @@ def decide(
         card2 = r2 + "s" if suited else r2 + "d"
         return preflop_decision(card1, card2, position, pot_state,
                                 big_blinds, raise_size_bb, num_limpers,
-                                profile=profile)
+                                profile=profile, freezeout_mode=freezeout_mode)
     else:
         raise ValueError(f"Invalid hand notation: {hand_notation}")

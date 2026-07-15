@@ -350,7 +350,7 @@ class TestSubmitActionWithGuard:
         assert result["status"] == "ok"
         mock_client.submit_action.assert_called_once()
 
-    def test_shadow_mode_logs_reject_still_submits(self, mock_client):
+    def test_shadow_mode_records_reject_and_final_boundary_blocks_submission(self, mock_client):
         from src.main import _submit_action
 
         with patch.dict(os.environ, {"SAFETY_HARNESS_MODE": "shadow"}, clear=True):
@@ -360,11 +360,8 @@ class TestSubmitActionWithGuard:
                 offending_decision(),
                 table_state=TABLE_81874_STATE,
             )
-        assert result["status"] == "ok"
-        mock_client.submit_action.assert_called_once()
-        call_kwargs = mock_client.submit_action.call_args.kwargs
-        assert call_kwargs["action"] == "raise"
-        assert call_kwargs["amount"] == 1665
+        assert result["status"] == "invalid_intent"
+        mock_client.submit_action.assert_not_called()
 
     def test_enforce_mode_blocks_submission(self, mock_client):
         from src.main import _submit_action

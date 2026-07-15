@@ -43,7 +43,13 @@ BASE_PROFILE = {
 def _patch_optimizer_io(monkeypatch, profile=None, state=None, chips=4100):
     saved = {}
     profile = copy.deepcopy(profile or BASE_PROFILE)
-    state = copy.deepcopy(state or {"changes": [], "last_chips": chips})
+    state = copy.deepcopy(state or {
+        "changes": [],
+        "last_chips": chips,
+        "chip_history": [
+            {"table": i, "stack": chips + (i % 2)} for i in range(5)
+        ],
+    })
 
     monkeypatch.setattr(optimizer, "load_yaml", lambda: profile)
     monkeypatch.setattr(optimizer, "save_yaml", lambda p: saved.setdefault("profile", copy.deepcopy(p)))

@@ -561,6 +561,7 @@ def _submit_action(
 
         if action_lower in ("raise", "bet", "all_in"):
             amount = action_decision.amount if action_decision.amount > 0 else None
+
         logger.debug(
             "DEBUG submit: table=%s action=%s amount=%s msg=%r reason=%r",
             table_id, action, amount,
@@ -584,6 +585,29 @@ def _submit_action(
                 if circuit_breaker:
                     circuit_breaker.record_error()
                 return {"status": "guard_blocked", "error": str(guard_exc)}
+
+        # Final execution invariant: shadow evidence above is retained, but no
+        # post-policy/proxy mutation may reach Arena with a commitment above the
+        # real observed stack or outside the current legal raise bounds. Reject;
+        # never rewrite it to a different poker action at this boundary.
+        if table_state is not None and action_lower in ("raise", "bet", "all_in"):
+            try:
+                real_stack = float(table_state.get("real_my_stack", table_state.get("my_stack", table_state.get("stack", 0))) or 0)
+                requested = float(amount) if amount is not None else -1.0
+                min_raise = float(table_state.get("min_raise", 0) or 0)
+                max_raise = float(table_state.get("max_raise", real_stack) or real_stack)
+            except (TypeError, ValueError):
+                return {"status": "invalid_intent", "error": "unparseable final action bounds"}
+            if requested <= 0 or requested > real_stack:
+                return {
+                    "status": "invalid_intent",
+                    "error": f"commitment {requested} exceeds real observed stack {real_stack}",
+                }
+            if action_lower in ("raise", "bet") and (requested < min_raise or requested > max_raise):
+                return {
+                    "status": "invalid_intent",
+                    "error": f"raise {requested} outside legal bounds [{min_raise}, {max_raise}]",
+                }
 
         if adapter is not None:
             try:
