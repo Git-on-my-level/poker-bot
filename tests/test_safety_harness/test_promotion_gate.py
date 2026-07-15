@@ -91,6 +91,30 @@ class TestPromotionGateGO:
             assert report.missing_context_files == 0
             assert "GO" in report.reason
 
+    def test_explicit_competition_ignores_other_competition_rejections(self):
+        """A new release is gated only by evidence from its own competition."""
+        with tempfile.TemporaryDirectory() as evidence_dir:
+            ep = Path(evidence_dir)
+            _write_evidence(
+                ep, "cmractive", accepted=True, count=100,
+                extra={"competition_id": "active-comp"},
+            )
+            _write_evidence(
+                ep, "cmrother", accepted=False, count=3,
+                extra={"competition_id": "other-comp"},
+            )
+            from src.safety_harness.promotion_gate import PromotionGate
+            gate = PromotionGate(
+                evidence_dir=evidence_dir, min_clean_samples=100,
+                competition_id="active-comp",
+            )
+            with patch.object(gate, "_project_root", ROOT):
+                report = gate.assess()
+            assert report.go is True
+            assert report.shadow_accepted == 100
+            assert report.shadow_rejected == 0
+            assert report.missing_context_files == 0
+
     def test_go_above_min_threshold(self):
         with tempfile.TemporaryDirectory() as evidence_dir:
             _write_evidence(Path(evidence_dir), "cmraaaaaaaa", accepted=True, count=150)

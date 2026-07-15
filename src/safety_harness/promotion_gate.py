@@ -201,21 +201,46 @@ class PromotionGate:
             _find_active_playground_run(runtime_real)
         )
 
+        live_comp = _load_live_competition_id(self._project_root)
+        # A monitor snapshot may be stale across seasons.  Use it only when it
+        # names a competition represented in the runtime evidence; otherwise
+        # infer from the evidence being assessed.
+        live_comp_present = any(data.get("competition_id", "") == live_comp for data in runtime_shadow)
         resolved_comp = (
             self._competition_id
-            or _load_live_competition_id(self._project_root)
+            or (live_comp if live_comp_present else "")
             or report.active_competition_id
         )
         if resolved_comp and resolved_comp != report.active_competition_id:
             report.active_competition_id = resolved_comp
 
         active_comp = report.active_competition_id
+        # Promotion is release/competition scoped. Historical evidence from a
+        # different competition may be retained in the same immutable directory,
+        # but it must not poison a clean new-season canary.
+        scoped_runtime_shadow = [
+            data for data in runtime_shadow
+            if not active_comp or data.get("competition_id", "") == active_comp
+        ]
+        report.shadow_accepted = sum(data.get("accepted") is True for data in scoped_runtime_shadow)
+        report.shadow_rejected = sum(data.get("accepted") is not True for data in scoped_runtime_shadow)
+        report.missing_context_files = sum(
+            not _check_context_bounds(data) for data in scoped_runtime_shadow
+        )
+        # A runtime action without a competition identity cannot be assigned to
+        # a release, so it remains a fail-closed context failure.
+        report.missing_context_files += sum(
+            not data.get("competition_id", "") for data in runtime_shadow
+        )
+        scoped_real = [data for data in scoped_runtime_shadow if data.get("accepted") is True]
+        _scoped_comp, report.active_table_id = _find_active_playground_run(scoped_real)
+
         provenance_failures = 0
         for data in untagged_shadow:
-            if not _check_context_bounds(data):
-                report.missing_context_files += 1
             cid = data.get("competition_id", "")
             if cid and active_comp and cid == active_comp:
+                if not _check_context_bounds(data):
+                    report.missing_context_files += 1
                 provenance_failures += 1
         report.untagged_files = provenance_failures
 
