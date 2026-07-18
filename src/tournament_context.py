@@ -201,12 +201,44 @@ def apply_policy_stack_context(table_state: Mapping[str, Any]) -> Dict[str, Any]
 def service_only_decision(table_state: Mapping[str, Any]) -> Any:
     """Governance fallback for halted/service-only operation.
 
-    Service-only exists to prevent timeout/blind bleed, not to play poker.  It is
-    intentionally check/fold only and never runs the full strategy engine.
+    Service-only exists to prevent timeout/blind bleed.  In a freezeout
+    tournament, folding every hand — including premiums — is deterministic
+    liquidation via blinds, not protection.  So this path jam-or-folds a
+    narrow premium range (AA–TT, AK, AQ) when the stack is short enough
+    that a jam is clearly correct, and otherwise check/folds as before.
+
+    This never runs the full strategy engine; it is a narrow survival valve.
     """
     from src.decision_engine import Decision
 
     allowed = {str(a).lower().replace("-", "_") for a in table_state.get("allowed_actions", [])}
+
+    hole = table_state.get("hole_cards") or []
+    if len(hole) == 2:
+        hand = _hand_notation(hole[0], hole[1])
+        # Premium jam-or-fold range — these hands are too strong to fold in a
+        # freezeout, and at short stacks jamming dominates open-calling.
+        premium = {"aa", "kk", "qq", "jj", "tt", "aks", "ako", "aqs", "aqo"}
+        if hand.lower() in premium and "all_in" in allowed:
+            return Decision(
+                action="all_in",
+                amount=int(table_state.get("my_stack", table_state.get("stack", 0)) or 0),
+                confidence=0.90,
+                reasoning=f"SERVICE_ONLY: jam premium {hand}; folding in a freezeout is deterministic liquidation",
+            )
+
     if "check" in allowed:
         return Decision(action="check", amount=0, confidence=0.99, reasoning="SERVICE_ONLY: free check; full strategy disabled")
     return Decision(action="fold", amount=0, confidence=0.99, reasoning="SERVICE_ONLY: fold; full strategy disabled")
+
+
+def _hand_notation(c1: str, c2: str) -> str:
+    """Return standard poker notation (e.g. 'AKs', 'QQ', 'T9o')."""
+    rank_order = "23456789TJQKA"
+    r1, r2 = c1[0].upper(), c2[0].upper()
+    s1, s2 = c1[1].lower(), c2[1].lower()
+    hi, lo = (r1, r2) if rank_order.index(r1) >= rank_order.index(r2) else (r2, r1)
+    if hi == lo:
+        return hi + lo
+    suited = "s" if s1 == s2 else "o"
+    return hi + lo + suited

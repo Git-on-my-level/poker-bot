@@ -691,6 +691,18 @@ def _apply_risk_overlay(
     # investment is evaluated.  This retains the overlay's anti-spew purpose
     # while preventing a made straight/set from becoming a fold merely because
     # previous value bets crossed the virtual-stack cumulative budget.
+    #
+    # But at low SPR we are already committed: jamming captures fold equity
+    # and avoids letting the villain dictate river sizing.  Do not downgrade
+    # a jam at SPR <= proactive_no_call_max_spr — that is a stack-off zone.
+    candidate_spr = decision.spr
+    if candidate_spr is None:
+        pot_for_spr_early = float(table_state.get("pot", 0) or 0)
+        candidate_spr = stack / pot_for_spr_early if pot_for_spr_early > 0 else None
+    low_spr_stackoff = (
+        candidate_spr is not None
+        and float(candidate_spr) <= float(overlay_cfg.get("proactive_no_call_max_spr", 3.0))
+    )
     if (
         street != "preflop"
         and action in {"raise", "bet", "all_in"}
@@ -699,6 +711,7 @@ def _apply_risk_overlay(
         and equity_f >= preserve_call_floor
         and (to_call / max(stack, 1.0)) <= preserve_call_max_stack_pct
         and "call" in allowed_lower
+        and not low_spr_stackoff
     ):
         reason = (
             f"risk overlay: high-equity call instead of {action}; "
@@ -791,6 +804,7 @@ def _apply_risk_overlay(
         and to_call > 0
         and "call" in allowed_lower
         and cumulative_blocked
+        and not low_spr_stackoff
     ):
         reason = (
             f"risk overlay: call instead of proactive {action}; "

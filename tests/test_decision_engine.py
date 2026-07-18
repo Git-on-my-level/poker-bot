@@ -476,6 +476,29 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertEqual(fold_decision.action, "fold")
         self.assertIn("SERVICE_ONLY", fold_decision.reasoning)
 
+    def test_service_only_jams_premium_instead_of_folding_to_death(self):
+        """In a freezeout, folding AK with 21 chips is deterministic liquidation."""
+        facing_bet_premium = _make_postflop_state(
+            hole_cards=["Kd", "Ad"],
+            to_call=10,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            my_stack=21,
+        )
+        result = service_only_decision(facing_bet_premium)
+        self.assertEqual(result.action, "all_in")
+        self.assertEqual(result.amount, 21)
+
+    def test_service_only_still_folds_trash(self):
+        """Non-premium hands still fold in service-only mode."""
+        facing_bet_trash = _make_postflop_state(
+            hole_cards=["2d", "7h"],
+            to_call=10,
+            allowed_actions=["fold", "call", "raise", "all-in"],
+            my_stack=50,
+        )
+        result = service_only_decision(facing_bet_trash)
+        self.assertEqual(result.action, "fold")
+
     def test_decide_uses_proxy_effective_stack_for_short_stack_preflop(self):
         profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
         state = _make_preflop_state(
@@ -519,6 +542,65 @@ class TestDecisionEngine(unittest.TestCase):
 
         self.assertEqual(result.action, "fold")
         self.assertEqual(result.amount, 0)
+
+    def test_risk_overlay_preserves_low_spr_jam_at_high_equity(self):
+        """At SPR <= 3, the overlay must not downgrade a high-equity jam to a call.
+
+        Tournament S7 bust: 6♠6♥ at 92% equity, SPR 0.5, risk overlay
+        downgraded the jam to a call.  The villain then shoved and we lost
+        fold equity + pot control.  Low SPR = committed zone = jam, not call.
+        """
+        from src.decision_engine import Decision as D
+        decision = D(
+            action="all_in", amount=3222, confidence=0.92,
+            reasoning="JAM: EHS 0.92", hand_equity=0.9157, spr=0.5,
+        )
+        state = {
+            "street": "river",
+            "my_stack": 3323, "stack": 3323, "total_chips": 5352,
+            "initial_chips": 1000,
+            "to_call": 3222, "pot": 6873, "bb": 10,
+            "allowed_actions": ["fold", "call", "raise", "all-in"],
+        }
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+                "max_cumulative_risk_pct": 0.25,
+                "proactive_no_call_max_spr": 3.0,
+            }
+        }
+        result = _apply_risk_overlay(decision, state, state["allowed_actions"], profile)
+        self.assertEqual(result.action, "all_in")
+
+    def test_risk_overlay_still_downgrades_high_spr_jam_to_call(self):
+        """At high SPR the overlay should still cap a big jam to a call."""
+        decision = Decision(
+            action="all_in", amount=2000, confidence=0.88,
+            reasoning="JAM: EHS 0.88", hand_equity=0.88, spr=15.0,
+        )
+        state = {
+            "street": "turn",
+            "my_stack": 5000, "stack": 5000, "total_chips": 5000,
+            "initial_chips": 1000,
+            "to_call": 800, "pot": 1600, "bb": 10,
+            "allowed_actions": ["fold", "call", "raise", "all-in"],
+        }
+        profile = {
+            "risk_overlay": {
+                "enabled": True,
+                "min_stack_multiple": 1.0,
+                "max_risk_pct_big_stack": 0.20,
+                "preserve_high_equity_call_floor": 0.85,
+                "preserve_high_equity_call_max_stack_pct": 0.40,
+                "proactive_no_call_max_spr": 3.0,
+            }
+        }
+        result = _apply_risk_overlay(decision, state, state["allowed_actions"], profile)
+        self.assertEqual(result.action, "call")
 
     def test_proxy_clamped_raise_with_no_legal_raise_never_escapes(self):
         """The post-validator proxy raise mutator must retain legal bounds."""
@@ -1115,7 +1197,13 @@ class TestDecisionEngine(unittest.TestCase):
         self.assertNotIn("risk overlay: fold", result.reasoning)
 
     def test_risk_overlay_downgrades_high_equity_all_in_to_call_before_cumulative_cap(self):
-        """Exact S7 regression: jam path must become a payable call, not a fold."""
+        """At HIGH SPR the jam path must become a payable call, not a fold.
+
+        The previous version of this test used SPR ~1.5 which is now
+        correctly treated as a low-SPR committed zone where the jam is
+        preserved.  This variant uses SPR ~15 to verify the high-SPR
+        downgrade still works.
+        """
         profile = {
             "risk_overlay": {
                 "enabled": True,
@@ -1125,24 +1213,25 @@ class TestDecisionEngine(unittest.TestCase):
                 "max_cumulative_risk_pct": 0.25,
                 "preserve_high_equity_call_floor": 0.85,
                 "preserve_high_equity_call_max_stack_pct": 0.40,
+                "proactive_no_call_max_spr": 3.0,
             }
         }
         state = _make_postflop_state(
             hole_cards=["Ts", "9d"],
             board=["Js", "7c", "8h", "3s", "2d"],
-            street="river", pot=215, current_bet=92, to_call=92,
-            my_stack=333, initial_chips=333, total_chips=333,
+            street="river", pot=100, current_bet=40, to_call=40,
+            my_stack=1500, initial_chips=1000, total_chips=1500,
             allowed_actions=["fold", "call", "raise", "all-in"],
         )
-        state["hero_invested_this_hand"] = 301
+        state["hero_invested_this_hand"] = 60
 
         result = _apply_risk_overlay(
-            Decision(action="all_in", amount=333, confidence=0.99, reasoning="made straight", hand_equity=0.9955),
+            Decision(action="all_in", amount=1500, confidence=0.99, reasoning="made straight", hand_equity=0.9955, spr=15.0),
             state, state["allowed_actions"], profile,
         )
 
         self.assertEqual(result.action, "call")
-        self.assertEqual(result.amount, 92)
+        self.assertEqual(result.amount, 40)
         self.assertIn("high-equity", result.reasoning)
 
     def test_risk_overlay_keeps_catastrophic_high_equity_call_capped(self):
