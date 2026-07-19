@@ -625,6 +625,47 @@ def _clear_bust_alert(comp_id: str) -> None:
         _save_loss_state(state)
 
 
+# API-DEGRADED alerts can flap: the same upstream Arena brownout produces a
+# fresh incident bundle every 5-min cron tick, generating dozens of near-
+# identical alerts per hour.  Suppress repeats for the same comp within a
+# 30-min window unless the severity (api_error count) has grown materially.
+API_DEGRADED_DEDUPE_SECS = 1800  # 30 minutes
+API_DEGRADED_SEVERITY_STEP = 20  # must grow by ≥ this many errors to re-alert
+
+
+def _api_degraded_should_alert(comp_id: str, api_errors: int) -> bool:
+    """Return True if this API-DEGRADED alert should fire (dedupe-respecting)."""
+    state = _load_loss_state()
+    dedupe = state.get("api_degraded_alerts", {}).get(comp_id)
+    now = int(time.time())
+    if not dedupe:
+        return True
+    last_ts = int(dedupe.get("ts", 0))
+    last_errs = int(dedupe.get("errors", 0))
+    if (now - last_ts) >= API_DEGRADED_DEDUPE_SECS:
+        return True
+    if (api_errors - last_errs) >= API_DEGRADED_SEVERITY_STEP:
+        return True
+    return False
+
+
+def _mark_api_degraded_alerted(comp_id: str, api_errors: int) -> None:
+    state = _load_loss_state()
+    state.setdefault("api_degraded_alerts", {})[comp_id] = {
+        "ts": int(time.time()),
+        "errors": int(api_errors),
+    }
+    _save_loss_state(state)
+
+
+def _clear_api_degraded_alert(comp_id: str) -> None:
+    state = _load_loss_state()
+    alerts = state.get("api_degraded_alerts")
+    if isinstance(alerts, dict) and comp_id in alerts:
+        alerts.pop(comp_id, None)
+        _save_loss_state(state)
+
+
 def _material_loss_threshold(prev_stack: float) -> float:
     """Alert only for single-hand losses material to the current bankroll.
 
@@ -980,7 +1021,11 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
         # ── Check 2b: API blindness / delay degradation ──
         if alive:
             api_deg = check_api_degradation(cid)
-            if api_deg.get("degraded"):
+            if not api_deg.get("degraded"):
+                # Clear the dedupe state when healthy so the *next* real outage
+                # is always surfaced.
+                _clear_api_degraded_alert(cid)
+            elif _api_degraded_should_alert(cid, int(api_deg.get("api_errors", 0))):
                 sample = " | ".join(str(s)[-160:] for s in api_deg.get("sample", []))
                 alerts.append(
                     f"🟠 API-DEGRADED: {cname} bot alive but Arena polling/action path is unhealthy "
@@ -988,6 +1033,7 @@ def run_health_check(do_heal: bool = True) -> tuple[str, list[str]]:
                     f"rejoin_events={api_deg.get('rejoin_events')}, recent_actions={api_deg.get('recent_actions')}). "
                     f"sample={sample}"
                 )
+                _mark_api_degraded_alerted(cid, int(api_deg.get("api_errors", 0)))
 
         # ── Check 3: Bust detection ──
         # For PVP competitions, totalScore = chip count. 0 chips + hands played = bust.

@@ -1407,6 +1407,11 @@ def _run_playground_loop(
     _join_retry_counter = 0      # cycles since last join attempt (for stuck-chip mode)
     _unseated_rejoin_counter = 0  # cycles since last unseated-rejoin attempt
     _JOIN_RETRY_INTERVAL = 30    # cycles between stuck-chip join retries (~10 min)
+    # Cooldown timestamp (epoch seconds) after which we may retry a join that
+    # returned `409 already_queued` / `max_concurrent_tables`.  During upstream
+    # 5xx storms, retrying every poll amplifies load and produces a
+    # UNSEATED→rejoin→409 churn loop.  See incident review 2026-07-19.
+    _rejoin_cooldown_until = 0.0
 
     # ── Uptime tracking ──
     from src.uptime_tracker import UptimeTracker
@@ -1910,41 +1915,60 @@ def _run_playground_loop(
             if not _stuck_chip_detected and joined and circuit_breaker.state == "open":
                 logger.debug("Unseated rejoin suppressed while API circuit breaker is open")
             elif not _stuck_chip_detected and joined:
-                _unseated_rejoin_counter += 1
-                UNSEATED_REJOIN_INTERVAL = 20  # ~30s-1min at backoff-adjusted poll
-                if _unseated_rejoin_counter >= UNSEATED_REJOIN_INTERVAL:
-                    _unseated_rejoin_counter = 0
-                    logger.warning(
-                        "UNSEATED DETECTED: %d idle polls, no tables, not stuck. "
-                        "Attempting rejoin...",
-                        idle_poll_count,
+                # Cooldown after a 409 already_queued / max_concurrent —
+                # retrying during a 5xx storm amplifies load and produces
+                # UNSEATED→rejoin→409 churn loops.  Back off for 90s.
+                if time.time() < _rejoin_cooldown_until:
+                    logger.debug(
+                        "Unseated rejoin suppressed (cooldown %.0fs remaining)",
+                        _rejoin_cooldown_until - time.time(),
                     )
-                    try:
-                        _do_join = _adapter.join if _adapter is not None else client.join
-                        _do_join(competition_id)
-                        logger.info("✅ Unseated rejoin succeeded!")
-                        circuit_breaker.record_success()
-                    except ConflictError as ce:
-                        err_low = str(ce).lower()
-                        if "already" in err_low or "lobby" in err_low:
-                            logger.info("Unseated rejoin: already in lobby — server will reseat")
-                        elif "insufficient" in err_low or "not enough" in err_low:
-                            logger.error("Unseated rejoin: BUST — %s", ce)
-                            bankroll_tracker.mark_season_over()
-                            return {"status": "bust", "report": bankroll_tracker.report(),
-                                    "reason": str(ce), "action": "run_post_bust_pipeline"}
-                        else:
-                            logger.debug("Unseated rejoin: 409 — %s", ce)
-                    except ArenaError as ae:
-                        err_low = str(ae).lower()
-                        if "insufficient" in err_low or "bankroll" in err_low:
-                            logger.error("Unseated rejoin: BUST — %s", ae)
-                            bankroll_tracker.mark_season_over()
-                            return {"status": "bust", "report": bankroll_tracker.report(),
-                                    "reason": str(ae), "action": "run_post_bust_pipeline"}
-                        logger.debug("Unseated rejoin failed: %s", ae)
-                    except Exception as rejoin_err:
-                        logger.debug("Unseated rejoin error: %s", rejoin_err)
+                else:
+                    _unseated_rejoin_counter += 1
+                    UNSEATED_REJOIN_INTERVAL = 20  # ~30s-1min at backoff-adjusted poll
+                    if _unseated_rejoin_counter >= UNSEATED_REJOIN_INTERVAL:
+                        _unseated_rejoin_counter = 0
+                        logger.warning(
+                            "UNSEATED DETECTED: %d idle polls, no tables, not stuck. "
+                            "Attempting rejoin...",
+                            idle_poll_count,
+                        )
+                        try:
+                            _do_join = _adapter.join if _adapter is not None else client.join
+                            _do_join(competition_id)
+                            logger.info("✅ Unseated rejoin succeeded!")
+                            circuit_breaker.record_success()
+                        except ConflictError as ce:
+                            err_low = str(ce).lower()
+                            if "already" in err_low or "lobby" in err_low:
+                                logger.info("Unseated rejoin: already in lobby — server will reseat")
+                            elif "insufficient" in err_low or "not enough" in err_low:
+                                logger.error("Unseated rejoin: BUST — %s", ce)
+                                bankroll_tracker.mark_season_over()
+                                return {"status": "bust", "report": bankroll_tracker.report(),
+                                        "reason": str(ce), "action": "run_post_bust_pipeline"}
+                            elif ("max_concurrent" in err_low
+                                  or "already_queued" in err_low
+                                  or "already seated" in err_low
+                                  or "already at table" in err_low):
+                                # Server is mid-assignment; back off to avoid churn.
+                                _rejoin_cooldown_until = time.time() + 90.0
+                                logger.info(
+                                    "Unseated rejoin: 409 %s — cooldown 90s to avoid churn",
+                                    err_low[:80],
+                                )
+                            else:
+                                logger.debug("Unseated rejoin: 409 — %s", ce)
+                        except ArenaError as ae:
+                            err_low = str(ae).lower()
+                            if "insufficient" in err_low or "bankroll" in err_low:
+                                logger.error("Unseated rejoin: BUST — %s", ae)
+                                bankroll_tracker.mark_season_over()
+                                return {"status": "bust", "report": bankroll_tracker.report(),
+                                        "reason": str(ae), "action": "run_post_bust_pipeline"}
+                            logger.debug("Unseated rejoin failed: %s", ae)
+                        except Exception as rejoin_err:
+                            logger.debug("Unseated rejoin error: %s", rejoin_err)
 
             time.sleep(sleep_time)
             continue

@@ -11,6 +11,42 @@ COMP_ID = "cmqma3c2d3sgjnq1qduj0mgv7"
 PROJECT_ROOT = Path("/workspace/poker-bot")
 
 
+def test_api_degraded_dedupe_suppresses_repeat_within_window(monkeypatch, tmp_path):
+    """Same degradation within 30 min is suppressed unless severity grew ≥20."""
+    state_file = tmp_path / "loss_state.json"
+    monkeypatch.setattr(bot_supervisor, "_LOSS_STATE_FILE", state_file)
+
+    # First alert fires
+    assert bot_supervisor._api_degraded_should_alert("cid-x", api_errors=15) is True
+    bot_supervisor._mark_api_degraded_alerted("cid-x", api_errors=15)
+
+    # Same severity within the window: suppressed
+    assert bot_supervisor._api_degraded_should_alert("cid-x", api_errors=18) is False
+
+    # Severity grew past the step: re-alert
+    assert bot_supervisor._api_degraded_should_alert("cid-x", api_errors=40) is True
+    bot_supervisor._mark_api_degraded_alerted("cid-x", api_errors=40)
+
+    # Recovery clears dedupe so the next outage always alerts
+    bot_supervisor._clear_api_degraded_alert("cid-x")
+    assert bot_supervisor._api_degraded_should_alert("cid-x", api_errors=15) is True
+
+
+def test_api_degraded_dedupe_expires_after_window(monkeypatch, tmp_path):
+    """After the 30-min window, a new degraded state always fires."""
+    import time as _time
+    state_file = tmp_path / "loss_state.json"
+    monkeypatch.setattr(bot_supervisor, "_LOSS_STATE_FILE", state_file)
+
+    bot_supervisor._mark_api_degraded_alerted("cid-old", api_errors=50)
+    # Backdate the recorded timestamp to outside the window
+    state = bot_supervisor._load_loss_state()
+    state["api_degraded_alerts"]["cid-old"]["ts"] = int(_time.time()) - 3600
+    bot_supervisor._save_loss_state(state)
+
+    assert bot_supervisor._api_degraded_should_alert("cid-old", api_errors=50) is True
+
+
 def test_find_bot_process_ignores_bash_nohup_wrapper(monkeypatch):
     """The supervisor must track the python bot PID, not its launch shell.
 
@@ -183,6 +219,8 @@ def test_run_health_check_alerts_api_degradation(monkeypatch, tmp_path):
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     monkeypatch.setattr(bot_supervisor, "LOG_DIR", log_dir)
+    # Isolate the dedupe state so previous runs don't suppress this alert
+    monkeypatch.setattr(bot_supervisor, "_LOSS_STATE_FILE", tmp_path / "loss_state.json")
     import time as _time
     def _ts(offset_s):
         t = _time.localtime(_time.time() - offset_s)

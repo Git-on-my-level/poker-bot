@@ -127,7 +127,12 @@ def _normalize_to_internal(action: str) -> str:
 # Deadline safety
 # ---------------------------------------------------------------------------
 
-DEADLINE_SAFETY_SECONDS = 2.0  # if less than this remains, use fast fallback
+DEADLINE_SAFETY_SECONDS = 3.0  # if less than this remains, use fast fallback
+# Rationale: the fast fallback itself takes ~50-100ms, and the Arena submit
+# round-trip can take 500ms+ under load.  At 2.0s the action was landing as
+# `Conflict: It is not this agent's turn` because the deadline expired
+# mid-flight.  3.0s gives enough buffer for the submit to complete.  See
+# incident review 2026-07-19.
 
 
 def _seconds_until_deadline(table_state: Dict[str, Any]) -> float:
