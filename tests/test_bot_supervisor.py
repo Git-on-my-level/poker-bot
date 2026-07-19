@@ -158,20 +158,23 @@ def test_api_degradation_flags_process_alive_but_api_blind(monkeypatch, tmp_path
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     monkeypatch.setattr(bot_supervisor, "LOG_DIR", log_dir)
+    # Use timestamps within the last few minutes so the recency filter passes.
+    import time as _time
+    now = _time.localtime()
+    def _ts(offset_s):
+        t = _time.localtime(_time.time() - offset_s)
+        return f"{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}"
+    lines = []
+    for i in range(12):
+        lines.append(f"{_ts(i*3)} [src.arena_client] WARNING: Server error 500 ({i+1} consecutive) — backing off")
+        lines.append(f"{_ts(i*3+1)} [poker-bot] ERROR: Failed to get pending actions: Server error 500")
     log = log_dir / f"bot_{comp_id}.log"
-    log.write_text("\n".join([
-        "03:28:33 [src.arena_client] WARNING: Server error 500 (1 consecutive) — backing off 2.0s",
-        "03:28:35 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-        "03:29:15 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
-        "03:29:19 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-        "03:30:34 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
-        "03:30:38 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-    ]))
+    log.write_text("\n".join(lines))
 
-    result = bot_supervisor.check_api_degradation(comp_id, tail_lines=20)
+    result = bot_supervisor.check_api_degradation(comp_id, tail_lines=100)
 
     assert result["degraded"] is True
-    assert result["api_errors"] >= 6
+    assert result["api_errors"] >= 10
 
 
 def test_run_health_check_alerts_api_degradation(monkeypatch, tmp_path):
@@ -180,14 +183,15 @@ def test_run_health_check_alerts_api_degradation(monkeypatch, tmp_path):
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     monkeypatch.setattr(bot_supervisor, "LOG_DIR", log_dir)
-    (log_dir / f"bot_{comp_id}.log").write_text("\n".join([
-        "03:28:33 [src.arena_client] WARNING: Server error 500 (1 consecutive) — backing off 2.0s",
-        "03:28:35 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-        "03:29:15 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
-        "03:29:19 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-        "03:30:34 [src.arena_client] WARNING: Server error 500 (2 consecutive) — backing off 4.0s",
-        "03:30:38 [poker-bot] ERROR: Failed to get pending actions: Server error 500",
-    ]))
+    import time as _time
+    def _ts(offset_s):
+        t = _time.localtime(_time.time() - offset_s)
+        return f"{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}"
+    lines = []
+    for i in range(12):
+        lines.append(f"{_ts(i*3)} [src.arena_client] WARNING: Server error 500 ({i+1} consecutive) — backing off")
+        lines.append(f"{_ts(i*3+1)} [poker-bot] ERROR: Failed to get pending actions: Server error 500")
+    (log_dir / f"bot_{comp_id}.log").write_text("\n".join(lines))
     monkeypatch.setattr(bot_supervisor, "get_client", lambda: object())
     monkeypatch.setattr(bot_supervisor, "discover_competitions", lambda _client: [comp])
     monkeypatch.setattr(bot_supervisor, "bot_alive", lambda _cid: True)

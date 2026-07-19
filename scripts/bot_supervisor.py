@@ -80,14 +80,12 @@ def log_file_for(comp_id: str) -> Path:
     return LOG_DIR / f"bot_{comp_id}.log"
 
 
-def check_api_degradation(comp_id: str, *, tail_lines: int = 350) -> dict:
-    """Detect when a live bot is process-alive but Arena/API blind.
+def check_api_degradation(comp_id: str, tail_lines: int = 400) -> dict:
+    """Detect Arena API degradation from the bot's recent log tail.
 
-    Process liveness is not sufficient during Arena outages: repeated
-    pending-actions/status 5xxs or deadline-pressure fallbacks mean the bot may
-    miss decision windows while the supervisor otherwise reports healthy.
-    This is deterministic and log-derived so cron/watchdogs can alert without
-    an LLM.
+    Counts only log lines with a recent timestamp (within the last 15 min)
+    so that a resolved outage does not keep triggering alerts on every cron
+    tick.  Returns ``degraded: True`` only when there is a *current* problem.
     """
     lf = log_file_for(comp_id)
     if not lf.exists():
@@ -97,22 +95,38 @@ def check_api_degradation(comp_id: str, *, tail_lines: int = 350) -> dict:
     except Exception as exc:
         return {"degraded": False, "reason": f"log_read_error: {exc}"}
 
+    # Filter to recent lines only (timestamp pattern HH:MM:SS within 15 min)
+    now = time.time()
+    recent_lines = []
+    for ln in lines:
+        m = re.match(r"(\d{2}):(\d{2}):(\d{2})", ln)
+        if m:
+            hh, mm, ss = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            # Approximate: compare wall-clock HH:MM:SS to now
+            now_tm = time.localtime(now)
+            line_epoch = now - ((now_tm.tm_hour - hh) * 3600 + (now_tm.tm_min - mm) * 60 + (now_tm.tm_sec - ss))
+            if abs(now - line_epoch) <= 900:  # 15 minutes
+                recent_lines.append(ln)
+        else:
+            recent_lines.append(ln)  # keep unparseable lines
+
     api_error_pat = re.compile(
         r"(Server error 5\d\d|Failed to get pending actions|Failed to poll benchmark status|Request failed:|Rate limited 429)"
     )
     deadline_pat = re.compile(r"(Deadline pressure|deadline expired|Conflict: It is not this agent's turn)")
     rejoin_pat = re.compile(r"UNSEATED DETECTED|Attempting rejoin|Join-retry")
 
-    api_errors = [ln for ln in lines if api_error_pat.search(ln)]
-    deadline_events = [ln for ln in lines if deadline_pat.search(ln)]
-    rejoin_events = [ln for ln in lines if rejoin_pat.search(ln)]
-    recent_actions = [ln for ln in lines if "Action submitted:" in ln]
+    api_errors = [ln for ln in recent_lines if api_error_pat.search(ln)]
+    deadline_events = [ln for ln in recent_lines if deadline_pat.search(ln)]
+    rejoin_events = [ln for ln in recent_lines if rejoin_pat.search(ln)]
+    recent_actions = [ln for ln in recent_lines if "Action submitted:" in ln]
 
+    # Tightened: require sustained degradation, not transient blips.
+    # Arena 500s are common during server-side load; only alert when the bot
+    # is actually unable to function (many errors AND no recent actions).
     degraded = (
-        len(api_errors) >= 6
-        or len(deadline_events) >= 3
-        or (len(api_errors) >= 3 and not recent_actions)
-        or (len(api_errors) >= 3 and len(rejoin_events) >= 2)
+        (len(api_errors) >= 10 and not recent_actions)
+        or len(deadline_events) >= 5
     )
     return {
         "degraded": degraded,
