@@ -1,0 +1,28 @@
+{
+  "accepted": false,
+  "action": "raise",
+  "amount": 1665.0,
+  "bb": 2.0,
+  "competition_id": "",
+  "hand_id": "",
+  "legal_actions": [
+    "ALL_IN",
+    "CALL",
+    "FOLD",
+    "RAISE"
+  ],
+  "max_amount": 333.0,
+  "min_amount": 666.0,
+  "mode": "shadow",
+  "my_stack": 333.0,
+  "num_players": 2,
+  "position": "",
+  "pot": 0.0,
+  "rejection_detail": "Raise amount 1665.0 exceeds observed stack 333.0",
+  "rejection_reason": "AMOUNT_EXCEEDS_STACK",
+  "source": "runtime",
+  "street": "",
+  "table_id": "",
+  "timestamp": "2026-07-19T18:53:59.497560+00:00",
+  "to_call": 666.0
+}
