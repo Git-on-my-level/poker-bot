@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Autonomous season promotion: PG S9 shadow canary → Tournament S8.
+Autonomous season promotion: PG S10 shadow canary → Tournament S9.
 
 Checks the promotion gate for PG S9. When GO:
-  1. Pays Tournament S8 entry (0.01 MON via Arena wallet API)
+  1. Pays Tournament S9 entry (0.01 MON via Arena wallet API)
   2. Joins T S8 with txHash
   3. Launches T S8 bot via canonical supervisor
   4. Reports success and exits (idempotent — safe to re-run)
@@ -19,9 +19,9 @@ ROOT = Path("/workspace/poker-bot")
 sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
-PG_S9 = "cmrt1wzu40jm911suskj9qebe"
-T_S8 = "cmrt1wha30j1q13bo0eeih20p"
-T_S8_NAME = "[Poker] Tournament S8"
+PG_S10 = "cms0bwufmf3n8kyykdpxi6d2i"
+T_S9 = "cms0bwhu6dw4xv7fhgismf70l"
+T_S9_NAME = "[Poker] Tournament S9"
 BASE = "https://api.dev.fun/api/arena"
 
 def load_creds():
@@ -82,7 +82,7 @@ def run_gate(comp_id):
 def pay_and_join_tournament():
     """Pay 0.01 MON entry, join T S8 with txHash."""
     # Step 1: Attempt join to get 402 payment requirements
-    code, body = api("POST", "/texas/join", json={"competitionId": T_S8})
+    code, body = api("POST", "/texas/join", json={"competitionId": T_S9})
     if code == 200:
         # Already joined somehow
         return True, "Already joined", body
@@ -111,7 +111,7 @@ def pay_and_join_tournament():
 
     # Step 3: Retry join with txHash
     code3, join_body = api("POST", "/texas/join", json={
-        "competitionId": T_S8, "txHash": tx_hash
+        "competitionId": T_S9, "txHash": tx_hash
     })
     if code3 == 200:
         return True, tx_hash, join_body
@@ -120,22 +120,22 @@ def pay_and_join_tournament():
 def launch_tournament_bot():
     """Launch T S8 bot via canonical supervisor."""
     from scripts.bot_supervisor import start_bot, bot_alive
-    ok, pid = start_bot(T_S8, T_S8_NAME)
+    ok, pid = start_bot(T_S9, T_S9_NAME)
     if ok and pid:
         time.sleep(3)
-        alive = bot_alive(T_S8)
+        alive = bot_alive(T_S9)
         return alive, pid
     return False, None
 
 def main():
     # ── Check if T S8 is already live ──
-    t_status = get_status(T_S8)
+    t_status = get_status(T_S9)
     t_chips = t_status.get("totalChips", 0)
     t_state = t_status.get("chipState", "")
 
     if t_state in ("available", "locked_in_play") and t_chips > 0:
         # Already entered — check if bot is running
-        if check_bot_alive(T_S8):
+        if check_bot_alive(T_S9):
             # Everything done — silent
             return
         else:
@@ -148,13 +148,13 @@ def main():
             return
 
     # ── Check PG S9 canary health ──
-    pg_status = get_status(PG_S9)
+    pg_status = get_status(PG_S10)
     pg_chips = pg_status.get("totalChips", 0)
     pg_hands = pg_status.get("totalHands", 0)
     pg_state = pg_status.get("chipState", "")
 
     # Dead bot check
-    if not check_bot_alive(PG_S9):
+    if not check_bot_alive(PG_S10):
         print(f"PG S9: Bot process DEAD (chips={pg_chips}, hands={pg_hands}). Restart needed.")
         return
 
@@ -164,7 +164,7 @@ def main():
         return
 
     # Count evidence
-    accepted, rejected = count_evidence(PG_S9)
+    accepted, rejected = count_evidence(PG_S10)
 
     # Rejection check — blocker
     if rejected > 0:
@@ -174,7 +174,7 @@ def main():
         for f in reversed(files):
             try:
                 d = json.load(open(f))
-                if d.get("competition_id") == PG_S9 and d.get("accepted") is not True:
+                if d.get("competition_id") == PG_S10 and d.get("accepted") is not True:
                     print(f"  Latest rejection: {d.get('rejection_reason')} — {d.get('rejection_detail','')[:120]}")
                     break
             except:
@@ -182,7 +182,7 @@ def main():
         return
 
     # Run the actual gate
-    report = run_gate(PG_S9)
+    report = run_gate(PG_S10)
 
     if not report.go:
         # Gate not ready — check if we're close
@@ -194,7 +194,7 @@ def main():
         return
 
     # ════════ GATE IS GO — PROMOTE ════════
-    print(f"PROMOTION GATE GO for PG S9 ({accepted} clean samples). Entering Tournament S8...")
+    print(f"PROMOTION GATE GO for PG S9 ({accepted} clean samples). Entering Tournament S9...")
 
     # Pay and join
     success, detail, body = pay_and_join_tournament()
@@ -205,7 +205,7 @@ def main():
 
     # Verify join
     time.sleep(2)
-    t_status = get_status(T_S8)
+    t_status = get_status(T_S9)
     t_chips = t_status.get("totalChips", 0)
     t_state = t_status.get("chipState", "")
 

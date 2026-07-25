@@ -854,6 +854,17 @@ def preflop_decision(
                 reasoning=(f"Fold {hand} (group {group}) from {position.value} "
                            f"facing {facing_amt:.1f}BB raise — PVP raise-war guard"),
             )
+        # Tournament S9 (Jul 25): 99 (group 3) 3-bet escalation bled 411 chips
+        # across two tables — kept re-raising 9–15BB wars instead of folding.
+        # Group ≤4 (premiums/speculative pairs) must also fold at ≥8BB facing.
+        if is_pvp and facing_amt >= 8.0 and group <= 4 and not premium_allowed:
+            return PreflopDecision(
+                action=ActionType.FOLD,
+                amount=None,
+                confidence=0.84,
+                reasoning=(f"Fold {hand} (group {group}) from {position.value} "
+                           f"facing {facing_amt:.1f}BB raise — PVP pair/speculative raise-war guard"),
+            )
         if is_pvp and facing_amt >= 10.0 and group >= 5:
             return PreflopDecision(
                 action=ActionType.FOLD,

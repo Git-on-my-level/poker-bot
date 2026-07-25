@@ -562,6 +562,54 @@ class TestPVPTournamentPreflopRiskGuards:
         )
         assert d.action == ActionType.RAISE
 
+    # ── Tournament S9 regression (Jul 25): 99 3-bet escalation bleed ──
+    # Two tables lost 167 + 244 chips because 99 (group 3) kept 3-betting
+    # escalating raise wars to 9–15BB before the guard finally fired.
+    # The PVP raise-war guard at 15BB fired one tick too late for medium pairs.
+
+    def test_pvp_99_btn_folds_8bb_raise_war_not_escalate(self):
+        """Tournament S9: 99 at BTN must FOLD (not 3-bet) facing ≥8BB.
+
+        Real incident: 99 at BTN facing 9.1BB → 3-bet to 118 chips.
+        Next orbit facing 14.5BB → 3-bet to 172 chips.  Then folded.
+        Total bleed: 167 chips on one table, 244 on another.
+        """
+        d = decide(
+            "99",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=93.1,
+            raise_size_bb=9.1,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.FOLD
+        assert "raise-war guard" in d.reasoning or "PVP" in d.reasoning
+
+    def test_pvp_99_btn_folds_14bb_raise_war_escalation(self):
+        """Same incident: 99 at BTN facing 14.5BB MUST fold, not 3-bet to 172."""
+        d = decide(
+            "99",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=87.7,
+            raise_size_bb=14.5,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.FOLD
+        assert "raise-war guard" in d.reasoning or "PVP" in d.reasoning
+
+    def test_pvp_99_btn_still_threebets_normal_3bb_open(self):
+        """Counter-test: 99 must still 3-bet a normal 3BB open (no over-correction)."""
+        d = decide(
+            "99",
+            Position.BTN,
+            PotState.FACING_RAISE,
+            big_blinds=99.0,
+            raise_size_bb=3.0,
+            profile=_pvp_profile(),
+        )
+        assert d.action == ActionType.RAISE
+
 
 class TestPvpRaiseWarSpeculativeGuards:
     def test_pvp_btn_54s_folds_to_15bb_raise(self):
