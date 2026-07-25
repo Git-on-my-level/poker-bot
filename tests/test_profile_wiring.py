@@ -435,3 +435,45 @@ class TestFullPipeline:
         # Both should produce a bet; aggressive should be at least as large
         assert size_aggressive >= size_default, \
             f"Aggressive value c-bet ({size_aggressive}) should be >= default ({size_default})"
+
+
+# ---------------------------------------------------------------------------
+# Test: Tournament proxy must be disabled in the canonical PVP profile
+# ---------------------------------------------------------------------------
+
+class TestTournamentProxyDisabled:
+    """PG S10 regression (Jul 25): the virtual stack=333 proxy masked real
+    bankroll depletion. Bot played 231 hands at virtual 333 while real chips
+    went 1000→0. The canonical profile MUST have the proxy disabled.
+    """
+
+    def test_canonical_pvp_profile_has_proxy_disabled(self):
+        """The strategy_profile_pvp_v4.yaml must have tournament_proxy.enabled=false."""
+        profile = StrategyProfile.load("strategy_profile_pvp_v4.yaml")
+        assert profile.get("tournament_proxy.enabled", False) is False, (
+            "tournament_proxy.enabled must be false in the canonical PVP profile. "
+            "The virtual stack masks real bankroll depletion (PG S10 incident)."
+        )
+
+    def test_proxy_does_not_override_real_stack_when_disabled(self):
+        """When proxy is disabled, apply_policy_stack_context must use real stack."""
+        from src.tournament_context import apply_policy_stack_context
+
+        table_state = {
+            "my_stack": 750.0,
+            "stack": 750.0,
+            "bb": 10.0,
+            "pot": 30.0,
+            "to_call": 0.0,
+            "total_chips": 750.0,
+            "_tournament_proxy_enabled": False,  # proxy OFF
+            "allowed_actions": ["fold", "call", "raise"],
+            "street": "preflop",
+            "position": "BTN",
+            "num_players": 4,
+        }
+
+        result = apply_policy_stack_context(table_state)
+        # Real stack must be preserved, not overridden by any proxy value
+        assert result["my_stack"] == 750.0
+        assert result.get("_proxy_stack_chips") is None or result.get("_proxy_stack_chips", 0) == 0

@@ -319,7 +319,10 @@ preflop:
   vpip_target_tag: 0.24
 pvp_mode: true
 tournament_proxy:
-  enabled: true
+  # DISABLED (Jul 25, PG S10): the virtual stack masked real bankroll
+  # depletion — bot played 231 hands at virtual 333 while real chips went
+  # 1000→0. Playground is a real game now; bot must see its real stack.
+  enabled: false
   virtual_stack_chips: 333
   target_big_blind_chips: 10
 risk_overlay:
