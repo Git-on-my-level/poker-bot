@@ -87,3 +87,24 @@ Thumbs.db
 dist/
 build/
 *.egg-info/
+
+# Runtime state (competition/agent IDs, operational data) — not for public repo
+.post-bust-reports/
+.pvp-profile-backups/
+.pvp-improvements.jsonl
+.pvp-improvements.jsonl
+.tmp_*
+tmp_*.md
+data/admission_pause.json
+data/deploy-*.log
+data/optimizations.jsonl*
+data/postmortem_engineering_analysis.md
+data/release_*.json
+data/safety_guard/
+data/safety_guard_quarantine/
+data/tournament_halts/
+data/uptime.jsonl*
+data/arena_monitor_latest.json
+data/arena_monitor_report.md
+data/runtime_adapter.sqlite3*
+data/release_pvp-*.json

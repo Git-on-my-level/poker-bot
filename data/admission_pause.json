@@ -1,7 +1,0 @@
-{
-  "paused": false,
-  "reason": "Explicit user-authorized go-live for new seasons. Playground S9 shadow canary → promote → Tournament S8. Release 3ccb1bf pinned.",
-  "created_at": "2026-07-21T19:05:00Z",
-  "authority": "Explicit user instruction: go live on new seasons (PG S9, T S8)",
-  "exempt_competition_ids": []
-}
