@@ -108,3 +108,13 @@ data/arena_monitor_latest.json
 data/arena_monitor_report.md
 data/runtime_adapter.sqlite3*
 data/release_pvp-*.json
+
+# Stale/legacy root files (superseded, kept locally for reference only)
+strategy_profile.yaml
+strategy_profile_pvp.yaml
+strategy_profile_pvp_v3.yaml
+bot-status.sh
+bust_review.py
+health_check_analysis.py
+health_check_v5.py
+self_improve.py
